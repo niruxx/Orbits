@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Build a deterministic release archive and a checksum-pinned AUR recipe; never publish."""
+import argparse
 import ast
 import hashlib
 import os
 from pathlib import Path
+import re
+import shlex
 import shutil
 import tarfile
 
@@ -18,12 +21,19 @@ def build(root=ROOT, output=None):
     version = next(node.value.value for node in tree.body if isinstance(node,ast.Assign)
                    and any(isinstance(t,ast.Name) and t.id=='VERSION' for t in node.targets))
     archive = output/f'orbits-{version}.tar.xz'
-    excluded = {'.git','__pycache__','dist','build','_build','.venv','.pytest_cache'}
+    excluded = {'.git', '__pycache__', 'dist', 'build', '_build', '.venv', '.pytest_cache'}
+    allowed = {
+        'orbits', 'tests', 'data', 'po', 'packaging', 'docs', '.github', 'README.md',
+        'LICENSE', 'meson.build', 'orbits-run', 'install.sh', 'roadmap.md',
+        '.gitignore', '.gitattributes',
+    }
+    arch_sources = {('packaging', 'arch', 'PKGBUILD'), ('packaging', 'arch', 'orbits.install')}
     with tarfile.open(archive, 'w:xz', format=tarfile.PAX_FORMAT) as bundle:
         for path in sorted(root.rglob('*')):
             relative = path.relative_to(root)
-            allowed = {'orbits','tests','data','po','packaging','.github','README.md','LICENSE','meson.build','orbits-run','install.sh','roadmap.md','.gitignore','.gitattributes'}
             if relative.parts[0] not in allowed or any(part in excluded for part in relative.parts) or path.is_dir() or path.suffix=='.pyc':
+                continue
+            if relative.parts[:2] == ('packaging', 'arch') and relative.parts not in arch_sources:
                 continue
             if output.resolve() in path.resolve().parents:
                 continue
@@ -43,12 +53,8 @@ def build(root=ROOT, output=None):
     recipe = (root/'packaging/aur/PKGBUILD.in').read_text().replace('@VERSION@',version).replace('@SHA256@',digest)
     (aur/'PKGBUILD').write_text(recipe)
     shutil.copyfile(root/'packaging/arch/orbits.install',aur/'orbits.install')
-    import shlex
     fields = []
-    for line in recipe.splitlines():
-        if '=' not in line or line.lstrip().startswith('#'):
-            continue
-        key, value = line.split('=', 1)
+    for key, value in re.findall(r'^([a-z0-9]+)=(\([^)]*\)|[^\n]*)', recipe, re.MULTILINE):
         if key not in {'pkgver','pkgrel','pkgdesc','arch','url','license','depends','makedepends','optdepends','source','sha256sums','install'}:
             continue
         value = value.strip().removeprefix('(').removesuffix(')')
@@ -60,4 +66,7 @@ def build(root=ROOT, output=None):
 
 
 if __name__ == '__main__':
-    print(build())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, help='directory for the archive and AUR recipe')
+    args = parser.parse_args()
+    print(build(output=args.output))

@@ -34,15 +34,9 @@ Preview the GDM greeter with a custom gradient and see the login and lock-screen
 
 Orbits targets **GNOME 47+**. Running from source requires **Python 3.11+**, PyGObject, GTK **4.14+**, libadwaita **1.7+**, polkit, `glib-compile-resources`, Fontconfig, Pillow, and FontTools. Asset processing requires bubblewrap with working unprivileged user namespaces. GDM is required for login-screen customization, and scheduled wallpaper or Look changes require systemd user services.
 
-### Arch Linux
+### Linux packages
 
-From the repository root, install the dependencies and build the package.
-
-```sh
-sudo pacman -S bubblewrap python-gobject gtk4 libadwaita polkit glib2 fontconfig python-pillow python-fonttools
-cd packaging/arch
-makepkg -si
-```
+Install a package for Arch Linux, Debian 13, or Fedora 44 using your distribution’s package manager. See the [packaging guide](packaging/README.md) for package filenames, installation commands, and local builds.
 
 ### Run from source
 

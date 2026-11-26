@@ -15,7 +15,7 @@ class BootErrorTests(unittest.TestCase):
         self.adw=types.SimpleNamespace(Bin=object,AlertDialog=Mock(),ResponseAppearance=Mock())
         self.helper=Mock()
         net=types.SimpleNamespace()
-        boot=types.SimpleNamespace()
+        boot=types.SimpleNamespace(Loader=object)
         repository=types.SimpleNamespace(Adw=self.adw,Gio=Mock(),GLib=Mock(),Gtk=Mock(),Gdk=Mock(),GObject=Mock())
         stubs={'gi.repository':repository,'orbits.boot':boot,'orbits.net':net,
                'orbits.config':types.SimpleNamespace(settings={}),

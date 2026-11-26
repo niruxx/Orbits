@@ -203,6 +203,30 @@ class ThemeTests(unittest.TestCase):
         for name in (h.UPDATE_RUNNER, h.UPDATE_STATE, h.PACMAN_HOOK, h.APT_HOOK, h.UPDATE_PATH):
             self.assertFalse(Path(name).exists())
 
+    def test_package_removal_restores_the_theme_and_preserves_login_settings(self):
+        h = self.helper
+        original = Path(h.GRESOURCE).read_bytes()
+        h.DCONF_FILE = str(self.root / 'orbits-dconf')
+        Path(h.DCONF_FILE).write_text('Orbits settings')
+        h.DATA_DIR = str(self.root / 'assets')
+        Path(h.DATA_DIR).mkdir()
+        logo = Path(h.DATA_DIR, 'gdm-logo.png')
+        logo.touch()
+        h.apply_theme('a {}', None)
+        h.LOCK_FILE = str(self.root / 'lock')
+        h.UNDO_DIR = str(self.root / 'undo')
+        with patch.object(h.os, 'geteuid', return_value=0), \
+                patch.object(h, 'edit_custom_conf') as edit_conf, \
+                patch.object(h, 'dconf_update') as dconf_update:
+            self.assertEqual(h.main(['helper.py', 'uninstall']), 0)
+        self.assertFalse(Path(h.UNDO_DIR).exists())
+        self.assertEqual(Path(h.GRESOURCE).read_bytes(), original)
+        self.assertFalse(Path(h.BACKUP).exists())
+        self.assertFalse(Path(h.DCONF_FILE).exists())
+        self.assertFalse(logo.exists())
+        edit_conf.assert_not_called()
+        dconf_update.assert_called_once()
+
     def test_package_update_rebuilds_from_new_base_without_touching_login_settings(self):
         h = self.helper
         self.enable_updates()

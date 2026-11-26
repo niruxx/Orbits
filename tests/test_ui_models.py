@@ -162,10 +162,10 @@ class LiveGridTests(unittest.TestCase):
         try:
             import gi
             gi.require_version('Gtk', '4.0')
-            from gi.repository import Gtk, GLib
+            from gi.repository import Gdk, Gtk, GLib
         except (ImportError, ValueError, AttributeError) as error:
             raise unittest.SkipTest(f'GTK introspection unavailable: {error}')
-        if not Gtk.init_check():
+        if not Gtk.init_check() or Gdk.Display.get_default() is None:
             raise unittest.SkipTest('No GTK display available')
         cls.Gtk, cls.GLib = Gtk, GLib
         spec = importlib.util.spec_from_file_location('live_item_grid', ROOT/'orbits/ui/item_grid.py')

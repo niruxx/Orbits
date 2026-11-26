@@ -3,6 +3,7 @@
 
 usage: helper.py apply <spec.json>
        helper.py reset
+       helper.py uninstall              # system package manager only
        helper.py reapply             # root package hook / systemd only
        helper.py updates-disable
        helper.py undo <identifier>
@@ -39,6 +40,7 @@ import xml.etree.ElementTree as ET
 
 from gi.repository import Gio, GLib
 
+LOCK_FILE = "/run/lock/orbits-gdm.lock"
 SHELL_DIR = "/usr/share/gnome-shell"
 GRESOURCE = os.path.join(SHELL_DIR, "gnome-shell-theme.gresource")
 BACKUP = GRESOURCE + ".orbits-backup"
@@ -1739,7 +1741,7 @@ def cmd_apply(spec_path):
     save_update_theme(theme, bool(spec.get("auto_reapply")))
 
 
-def cmd_reset():
+def cleanup_gdm_theme():
     disable_updates()
     restore_theme()
     if os.path.exists(DCONF_FILE):
@@ -1751,6 +1753,10 @@ def cmd_reset():
                 os.unlink(os.path.join(DATA_DIR, name))
         if not os.listdir(DATA_DIR):
             os.rmdir(DATA_DIR)
+
+
+def cmd_reset():
+    cleanup_gdm_theme()
     if os.path.exists(gdm_conf_path()):
         edit_custom_conf({"AutomaticLoginEnable": None, "AutomaticLogin": None})
 
@@ -1759,15 +1765,18 @@ def main(argv):
     if os.geteuid() != 0:
         print("This helper must run as root (via pkexec).", file=sys.stderr)
         return 2
+    if len(argv) == 2 and argv[1] == "uninstall" and "PKEXEC_UID" in os.environ:
+        print("Package cleanup requires a direct root invocation.", file=sys.stderr)
+        return 2
     lock = None
     undo_token = None
     success = False
     try:
         if len(argv) >= 2 and argv[1] not in ("boot-list", "plymouth-preview"):
             import fcntl
-            lock = open("/run/lock/orbits-gdm.lock", "a")
+            lock = open(LOCK_FILE, "a")
             fcntl.flock(lock, fcntl.LOCK_EX)
-        if len(argv) >= 2 and argv[1] in ("apply", "reset", "reapply", "updates-disable", "undo"):
+        if len(argv) >= 2 and argv[1] in ("apply", "reset", "uninstall", "reapply", "updates-disable", "undo"):
             require_writable(SHELL_DIR, "/etc")
         elif len(argv) >= 2 and argv[1].startswith("font-"):
             require_writable(SYSTEM_FONTS)
@@ -1790,6 +1799,10 @@ def main(argv):
             disable_updates()
         elif len(argv) == 2 and argv[1] == "reset":
             cmd_reset()
+        elif len(argv) == 2 and argv[1] == "uninstall":
+            cleanup_gdm_theme()
+            if os.path.exists(BACKUP) and os.path.exists(GRESOURCE) and not is_ours(GRESOURCE):
+                os.unlink(BACKUP)
         elif len(argv) == 4 and argv[1] == "font-install":
             cmd_font_install(argv[2], argv[3])
         elif len(argv) == 3 and argv[1] == "font-remove":

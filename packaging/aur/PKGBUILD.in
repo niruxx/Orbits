@@ -1,18 +1,37 @@
 # Generated from the release archive by packaging/build-release.py.
 pkgname=orbits
 pkgver=@VERSION@
-pkgrel=1
-pkgdesc='Wallpapers, fonts, themes, desktop Looks and GDM login screen manager'
+pkgrel=16
+pkgdesc="GTK4 manager for wallpapers, fonts, themes, app colors, desktop Looks and the GDM login screen"
 arch=('any')
-url='https://github.com/niruxx/Orbits'
+url="https://github.com/niruxx/Orbits"
 license=('GPL-3.0-or-later')
-depends=('python' 'python-gobject' 'gtk4' 'libadwaita' 'bubblewrap' 'python-pillow' 'python-fonttools' 'fontconfig' 'polkit' 'dconf' 'gsettings-desktop-schemas')
+depends=('python' 'python-gobject' 'gtk4>=4.14' 'libadwaita>=1.7' 'glib2' 'gdk-pixbuf2' 'pango' 'hicolor-icon-theme'
+         'bubblewrap' 'python-pillow' 'python-fonttools' 'fontconfig' 'polkit' 'dconf' 'gsettings-desktop-schemas')
+optdepends=('clamav: optional malware scanning and virus definition updates' 'minisign: pinned publisher verification' 'xdg-desktop-portal: desktop screenshots for saved Looks'
+            'gtk3: Plymouth X11 renderer runtime'
+            'python-pillow-heif: HEIC and multi-frame dynamic wallpaper import'
+            'gdm: login screen customization'
+            'gnome-shell: login and lock screen theming'
+            'gnome-shell-extensions: User Themes extension for Shell themes'
+            'plymouth: boot splash themes'
+            'xfconf: XFCE appearance support')
 makedepends=('meson' 'ninja' 'gettext')
-optdepends=('minisign: pinned publisher verification' 'gdm: login screen customization' 'gnome-shell: Shell themes and greeter previews' 'xfconf: XFCE desktop support' 'xdg-desktop-portal: screenshots')
-source=("$url/releases/download/v$pkgver/orbits-$pkgver.tar.xz")
-sha256sums=('@SHA256@')
 install=orbits.install
 
-build() { arch-meson "orbits-$pkgver" build; meson compile -C build; }
-check() { meson test -C build --print-errorlogs; }
-package() { DESTDIR="$pkgdir" meson install -C build; }
+source=("$url/releases/download/v$pkgver/orbits-$pkgver.tar.xz")
+sha256sums=('@SHA256@')
+
+build() {
+  arch-meson "orbits-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build --no-rebuild
+  python -m compileall -q -o 0 -o 1 -d /usr/lib/orbits "${pkgdir}/usr/lib/orbits"
+}

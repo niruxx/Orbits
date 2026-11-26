@@ -1,0 +1,56 @@
+name: Native packages
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: arch
+            image: docker.io/library/archlinux:base-devel
+          - target: debian
+            image: docker.io/library/debian:trixie
+          - target: fedora
+            image: quay.io/fedora/fedora:44
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies on Arch
+        if: matrix.target == 'arch'
+        run: |
+          pacman -Syu --noconfirm --needed meson ninja gettext python python-gobject gtk4 libadwaita glib2 gdk-pixbuf2 pango hicolor-icon-theme bubblewrap python-pillow python-fonttools fontconfig polkit dconf gsettings-desktop-schemas
+          useradd --create-home builder
+          mkdir -p dist/arch
+          chown builder dist/arch
+      - name: Install build dependencies on Debian
+        if: matrix.target == 'debian'
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential dpkg-dev xz-utils
+          apt-get build-dep -y --no-install-recommends ./packaging
+      - name: Install build dependencies on Fedora
+        if: matrix.target == 'fedora'
+        run: |
+          dnf -y install rpm-build redhat-rpm-config dnf5-plugins
+          dnf -y builddep packaging/fedora/orbits.spec
+      - name: Build packages on Arch
+        if: matrix.target == 'arch'
+        run: runuser -u builder -- sh packaging/build-native.sh arch
+      - name: Build packages on Debian or Fedora
+        if: matrix.target != 'arch'
+        run: sh packaging/build-native.sh "${{ matrix.target }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbits-${{ matrix.target }}
+          path: dist/${{ matrix.target }}/*
+          if-no-files-found: error

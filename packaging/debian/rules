@@ -7,3 +7,9 @@ override_dh_auto_configure:
 
 override_dh_auto_test:
 	dh_auto_test -- --print-errorlogs
+
+execute_after_dh_auto_install:
+	rm -f debian/orbits/usr/share/doc/orbits/LICENSE
+
+override_dh_python3:
+	dh_python3 --no-shebang-rewrite

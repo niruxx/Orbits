@@ -3,22 +3,5 @@ post_install() {
 }
 
 pre_remove() {
-  /usr/bin/python3 -I /usr/lib/orbits/orbits/gdm/helper.py updates-disable || return 1
-  theme=/usr/share/gnome-shell/gnome-shell-theme.gresource
-  if [ -f "$theme.orbits-backup" ] && python3 -c "
-import sys
-from gi.repository import Gio
-Gio.Resource.load(sys.argv[1]).lookup_data('/org/gnome/shell/theme/orbits.marker', 0)" "$theme" 2>/dev/null; then
-    cp -f "$theme.orbits-backup" "$theme"
-    echo ":: Restored the original GNOME Shell login theme."
-  fi
-  rm -f "$theme.orbits-backup"
-  if [ -f /etc/dconf/db/gdm.d/99-orbits ]; then
-    rm -f /etc/dconf/db/gdm.d/99-orbits
-    dconf update 2>/dev/null || true
-    echo ":: Removed Orbits login screen settings."
-  fi
-  rm -f /usr/share/orbits/gdm-logo.*
-  rmdir /usr/share/orbits 2>/dev/null || true
-  echo ":: System-wide fonts (/usr/share/fonts/orbits) and themes installed for all users were kept."
+  /usr/bin/python3 -I /usr/lib/orbits/orbits/gdm/helper.py uninstall
 }

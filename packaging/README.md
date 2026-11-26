@@ -1,44 +1,50 @@
-# Building packages
+# Orbits packages
 
-Run `meson setup build --prefix=/usr`, `meson compile -C build`, and
-`meson test -C build --print-errorlogs`. For inspection without installing on the
-host, use `DESTDIR=/tmp/orbits-stage meson install -C build`.
+Choose the package for your distribution. From the directory containing the package, run the corresponding command.
 
-The core test target requires Pillow and FontTools. GTK, PyGObject, libadwaita,
-fontconfig, dconf and polkit are runtime dependencies; the complete desktop suite
-is also available through `sh tests/run.sh` on a suitably equipped machine.
+| Distribution | Install Orbits 0.3.0 |
+| --- | --- |
+| Arch Linux | `sudo pacman -U ./orbits-0.3.0-16-any.pkg.tar.zst` |
+| Debian 13 (trixie) | `sudo apt install ./orbits_0.3.0-1_all.deb` |
+| Fedora 44 | `sudo dnf install ./orbits-0.3.0-1.fc44.noarch.rpm` |
+
+After installing, launch Orbits from your app grid or run `orbits`. On removal, the package restores the GDM theme and clears Orbits-managed greeter settings. System-wide fonts and themes installed through Orbits are kept.
+
+## Build from a checkout
+
+Run each build on its target distribution. The script runs the Meson test suite and writes packages to `dist/<distribution>/`. Pass a second argument to choose a different output directory.
+
+### Arch Linux
+
+```sh
+sudo pacman -S --needed base-devel meson ninja gettext python python-gobject gtk4 libadwaita glib2 gdk-pixbuf2 pango hicolor-icon-theme bubblewrap python-pillow python-fonttools fontconfig polkit dconf gsettings-desktop-schemas
+sh packaging/build-native.sh arch
+```
+
+For a development build directly from the checkout, run `makepkg -si` in `packaging/arch/` as a regular user.
+
+### Debian 13
+
+```sh
+sudo apt install build-essential dpkg-dev xz-utils
+sudo apt-get build-dep ./packaging
+sh packaging/build-native.sh debian
+```
+
+The output includes the binary package and Debian source package files.
+
+### Fedora 44
+
+```sh
+sudo dnf install rpm-build redhat-rpm-config dnf5-plugins
+sudo dnf builddep packaging/fedora/orbits.spec
+sh packaging/build-native.sh fedora
+```
+
+The output includes both the binary RPM and source RPM.
 
 ## Releases and AUR
 
-`python3 packaging/build-release.py` creates a deterministic
-`dist/orbits-<version>.tar.xz`, its SHA256 file, and `dist/aur/` containing PKGBUILD,
-.SRCINFO and install hooks. The recipe points to a GitHub release asset and pins
-the exact generated archive hash; it does not use SKIP checksums. Generate it
-from the final release tree. Publish the archive under a matching `v<version>`
-tag before building the AUR package. Tag pushes run the source-release workflow;
-this does not submit anything to AUR. The generated AUR files can then be
-reviewed and submitted separately. `packaging/arch/PKGBUILD` remains the local
-checkout build for development. Release metadata is versioned at 0.3.0.
+`python3 packaging/build-release.py` creates the upstream archive, its SHA-256 checksum, and a checksum-pinned AUR recipe in `dist/aur/`. To update the AUR recipe, generate it from the tagged release tree and use the corresponding GitHub release archive.
 
-## Debian / Ubuntu
-
-On a distribution with GTK >= 4.14 and libadwaita >= 1.7:
-
-1. Extract the release archive and copy `packaging/debian/` to `debian/` in it.
-2. Place the upstream archive beside the source directory as
-   `orbits_0.3.0.orig.tar.xz`.
-3. Install the Build-Depends from debian/control, then run
-   `dpkg-buildpackage -us -uc`.
-
-The maintainer field is a placeholder for a distribution maintainer to replace.
-The removal script restores Orbits' GDM settings before removing the helper.
-
-## Fedora
-
-Place the release archive in `~/rpmbuild/SOURCES/` and run
-`rpmbuild -ba packaging/fedora/orbits.spec` with the listed BuildRequires.
-The RPM includes the launcher, policy, translations and Shell search provider.
-
-Meson builds and staged installation are checked in this environment. Debian and
-RPM recipes still require actual distribution builds and desktop integration
-checks; no packages or releases are published by local build commands.
+The native-package workflow builds all three distributions on pull requests and also supports manual runs. A push of a matching `v<version>` tag builds the packages and attaches them and the upstream archive to the GitHub release.

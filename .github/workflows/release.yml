@@ -1,12 +1,20 @@
-name: Release source archive
+name: Release Orbits
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
+
 jobs:
-  source:
+  packages:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    uses: ./.github/workflows/packages.yml
+
+  release:
+    needs: packages
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,6 +22,10 @@ jobs:
         run: |
           python3 -c 'from orbits import VERSION; import os; assert os.environ["GITHUB_REF_NAME"] == "v" + VERSION'
       - run: python3 packaging/build-release.py
-      - run: gh release create "$GITHUB_REF_NAME" dist/*.tar.xz dist/*.sha256 --generate-notes
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: orbits-*
+          path: dist/packages
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.tar.xz dist/*.sha256 dist/packages/*/* --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
