@@ -5,6 +5,7 @@ from pathlib import Path
 from gi.repository import Adw, Gio, GLib, Gtk
 
 from orbits.config import THUMB_CACHE, WALLPAPER_DIR, cache_size, download_dir, settings, trim_cache
+from orbits.desktop import detect, supports_lock_wallpaper
 from orbits.library import get_library
 from orbits.fonts import FONT_SOURCES
 from orbits.themes import KINDS
@@ -163,12 +164,14 @@ class PreferencesDialog(Adw.PreferencesDialog):
         page.add(self.publisher_group)
 
         lib = Adw.PreferencesGroup(title=tr("Library"))
-        lib.add(_switch(tr("Show in GNOME Settings"),
-                        tr("List installed wallpapers under Settings → Appearance"),
-                        'register_in_gnome', lambda: get_library().refresh_gnome_registration()))
-        lib.add(_switch(tr("Also Set Lock Screen"),
-                        tr("“Set as Wallpaper” updates the lock screen background too"),
-                        'apply_lockscreen_too'))
+        if detect() == "gnome":
+            lib.add(_switch(tr("Show in GNOME Settings"),
+                            tr("List installed wallpapers under Settings → Appearance"),
+                            'register_in_gnome', lambda: get_library().refresh_gnome_registration()))
+        if supports_lock_wallpaper():
+            lib.add(_switch(tr("Also Set Lock Screen"),
+                            tr("“Set as Wallpaper” updates the lock screen background too"),
+                            'apply_lockscreen_too'))
         lib.add(_combo(tr("Start Page"), tr("Shown when Orbits opens"),
                        [(s.id, s.name) for s in SOURCES] + [("library", "Library")]
                        + [(s.id, s.name) for s in FONT_SOURCES] + [("my-fonts", "My Fonts")]

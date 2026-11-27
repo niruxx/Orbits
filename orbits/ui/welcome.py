@@ -24,8 +24,7 @@ PAGES = [
         "body": "Install and uninstall with one click.",
         "features": [
             ("folder-download-symbolic", "Install", "Packages are unpacked, light & dark variants detected"),
-            ("preferences-desktop-wallpaper-symbolic", "Apply", "Set desktop and lock screen backgrounds instantly"),
-            ("emblem-system-symbolic", "Integrated", "Everything also appears in GNOME Settings → Appearance"),
+            ("preferences-desktop-wallpaper-symbolic", "Apply", "Set your desktop wallpaper from the Library"),
         ],
     },
     {

@@ -122,12 +122,19 @@ to the next wallpaper. It uses a window rather than depending on a tray implemen
 
 ## Desktop support and translations
 
-Cinnamon uses its native appearance and background settings, Budgie uses shared GNOME desktop
-settings, and XFCE uses `xfconf-query` for GTK themes, icons, cursors, fonts and monitor wallpapers.
-Install `xfconf` for XFCE support. XFCE monitor properties must first be initialized in Desktop
-Settings. Separate dark and lock-screen wallpapers are desktop-dependent; independent lock-screen
-application is currently limited to GNOME/Budgie. Shell themes require a GNOME Shell session.
-Cinnamon font keys absent from its own schema fall back to shared GNOME application settings.
+- **Budgie** uses shared GNOME desktop settings for wallpaper, GTK themes, icons, cursors, and fonts.
+  In Budgie 10.10's Wayland session, Orbits applies a single static wallpaper. Time-of-day slideshows,
+  spanning, separate dark wallpapers, and independent lock-screen wallpapers are unavailable there.
+- **Cinnamon** uses its native appearance and background settings. Font keys absent from its own
+  schema fall back to shared GNOME application settings.
+- **Xfce** uses `xfconf-query` for GTK themes, icons, cursors, fonts, and monitor wallpapers.
+  Install `xfconf` and set a wallpaper in Xfce Desktop Settings to initialize the monitor properties.
+  Use static image files for desktop wallpapers.
+
+Separate lock-screen wallpaper settings are available in GNOME and Budgie X11 sessions where the
+session locker uses them. Shell themes require GNOME Shell. Login-screen edits require GDM.
+When a Look includes a wallpaper or Shell theme that the session cannot apply, Orbits reports it
+and applies the supported parts of the Look.
 
 The UI uses gettext, with an initial Spanish catalogue and English fallback. See
 [po/README.md](../po/README.md) for translation instructions. Icon buttons have descriptive tooltips;
@@ -141,8 +148,9 @@ publish a release or submit an AUR package.
 
 ## Requirements
 
-GNOME 47+ (tested on GNOME Shell 51), Python 3.11+, PyGObject, GTK ≥ 4.14, libadwaita ≥ 1.7,
-polkit (`pkexec`), `glib-compile-resources`, fontconfig, Pillow, FontTools and GDM.
+Python 3.11+, PyGObject, GTK ≥ 4.14, libadwaita ≥ 1.7, GNOME desktop GSettings schemas,
+polkit (`pkexec`), `glib-compile-resources`, fontconfig, Pillow, and FontTools.
+The GNOME integration targets GNOME 47+ (tested on GNOME Shell 51). Login-screen edits require GDM.
 Wallpaper rotation requires systemd user services; HEIC import optionally requires pillow-heif.
 
 Arch: `sudo pacman -S bubblewrap python-gobject gtk4 libadwaita polkit glib2 fontconfig python-pillow python-fonttools`

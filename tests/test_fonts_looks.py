@@ -371,6 +371,25 @@ class LooksStorageTests(unittest.TestCase):
         self.assertEqual(list(applier._missing()),[])
         self.fonts.system_families.assert_not_called()
 
+    @patch("orbits.desktop.detect", return_value="budgie")
+    @patch.dict(os.environ, {"XDG_SESSION_TYPE": "wayland"})
+    def test_budgie_look_skips_gnome_shell_and_applies_other_settings(self, _detect):
+        look = self.look()
+        light = self.root / "wall.png"
+        light.touch()
+        look["wallpaper"]["light"] = str(light)
+        look["shell_theme"] = "Custom Shell"
+        look["assets"]["themes"] = {"shell:Custom Shell": {"key": "theme-shell:1"}}
+        self.looks._iface_keys = lambda: []
+        applier = self.looks.LookApplier(look, types.SimpleNamespace(pages={}),
+                                         components={"themes", "wallpaper"})
+        self.assertEqual(list(applier._missing()), [])
+        with patch("orbits.desktop.set_wallpaper") as apply_wallpaper:
+            applier._apply_settings()
+            apply_wallpaper.assert_called_once_with(str(light), None, "zoom")
+        self.themes.apply.assert_not_called()
+        self.assertEqual(applier.notes, ["Shell themes require a GNOME Shell session"])
+
     def test_empty_selection_creates_no_snapshot_or_changes(self):
         self.looks.get_store=Mock()
         done=Mock();applier=self.looks.LookApplier(self.look(),types.SimpleNamespace(),done=done,components=set())

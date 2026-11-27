@@ -8,6 +8,19 @@ from unittest.mock import Mock,patch
 from orbits import themes,undo
 
 
+class ThemeDesktopTests(unittest.TestCase):
+    def test_theme_apply_read_and_reset_use_the_desktop_adapter(self):
+        target = Mock()
+        with patch("orbits.desktop.interface_settings", return_value=target), \
+             patch.object(undo, "_listeners", []):
+            themes.apply("icons", "Papirus")
+            target.set_string.assert_called_once_with("icon-theme", "Papirus")
+            target.get_string.return_value = "Papirus"
+            self.assertEqual(themes.current("icons"), "Papirus")
+            themes.restore_default("icons")
+            target.reset.assert_called_once_with("icon-theme")
+
+
 class Settings:
     def __init__(self,defaults,values):
         self.defaults=defaults

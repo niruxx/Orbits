@@ -1,18 +1,48 @@
 """Desktop settings adapters; session detection never executes shell command text."""
 import os
 from pathlib import Path
+import re
 import subprocess
 
 
 def detect():
-    names = (os.environ.get('XDG_CURRENT_DESKTOP','')+':'+os.environ.get('DESKTOP_SESSION','')).lower()
-    if 'cinnamon' in names:
-        return 'cinnamon'
-    if 'xfce' in names:
-        return 'xfce'
-    if 'budgie' in names:
-        return 'budgie'
-    return 'gnome'
+    names = os.environ.get("XDG_CURRENT_DESKTOP", "").lower().split(":")
+    current = {name.strip().removeprefix("x-") for name in names if name.strip()}
+    session = re.split(r"[-_]", os.environ.get("DESKTOP_SESSION", "").lower())
+    # A session may advertise GNOME for compatibility, e.g. Budgie:GNOME.
+    for desktop in ("budgie", "cinnamon", "xfce"):
+        if desktop in current or (desktop in session and (not current or "gnome" in current)):
+            return desktop
+    if "gnome" in current or (not current and "gnome" in session):
+        return "gnome"
+    return "unknown"
+
+
+def budgie_wayland():
+    if detect() != "budgie":
+        return False
+    session_type = os.environ.get("XDG_SESSION_TYPE")
+    return session_type == "wayland" if session_type else bool(os.environ.get("WAYLAND_DISPLAY"))
+
+
+def supports_lock_wallpaper():
+    return detect() in ("gnome", "budgie") and not budgie_wayland()
+
+
+def supports_slideshows():
+    return detect() != "xfce" and not budgie_wayland()
+
+
+def supports_spanned_wallpaper():
+    return not budgie_wayland()
+
+
+def wallpaper_limitation(path, options="zoom"):
+    if Path(path).suffix.lower() == ".xml" and not supports_slideshows():
+        return "Time-of-day wallpapers are unavailable on this desktop. Choose an image instead."
+    if options == "spanned" and not supports_spanned_wallpaper():
+        return "Budgie on Wayland cannot span a wallpaper across monitors."
+    return ""
 
 
 def xfconf(channel, prop, value=None, type_='string'):
@@ -28,14 +58,39 @@ def xfconf(channel, prop, value=None, type_='string'):
     return result.stdout.strip()
 
 
+def xfconf_properties(channel):
+    result = subprocess.run(["xfconf-query", "-c", channel, "-l"],
+                            capture_output=True, text=True, check=True)
+    return [line for line in result.stdout.splitlines() if line.startswith("/")]
+
+
+def reset_xfconf(channel, prop):
+    result = subprocess.run(["xfconf-query", "-c", channel, "-p", prop, "--reset"],
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or "Could not reset Xfce settings")
+
+
 class XfceInterface:
-    keys = {'gtk-theme':('/Net/ThemeName','s'), 'icon-theme':('/Net/IconThemeName','s'),
-            'cursor-theme':('/Gtk/CursorThemeName','s'), 'cursor-size':('/Gtk/CursorThemeSize','i'),
-            'font-name':('/Gtk/FontName','s'), 'document-font-name':('/Gtk/FontName','s'),
-            'monospace-font-name':('/Gtk/MonospaceFontName','s'), 'text-scaling-factor':('/Xft/DPI','i')}
+    keys = {
+        "gtk-theme": ("/Net/ThemeName", "s", "Adwaita"),
+        "icon-theme": ("/Net/IconThemeName", "s", "Adwaita"),
+        "cursor-theme": ("/Gtk/CursorThemeName", "s", ""),
+        "cursor-size": ("/Gtk/CursorThemeSize", "i", "0"),
+        "font-name": ("/Gtk/FontName", "s", "Sans 10"),
+        "document-font-name": ("/Gtk/FontName", "s", "Sans 10"),
+        "monospace-font-name": ("/Gtk/MonospaceFontName", "s", "Monospace 10"),
+        "text-scaling-factor": ("/Xft/DPI", "i", "-1"),
+    }
 
     def get_string(self, key):
-        return xfconf('xsettings',self.keys[key][0])
+        prop, _, default = self.keys[key]
+        try:
+            return xfconf("xsettings", prop)
+        except RuntimeError:
+            if prop in xfconf_properties("xsettings"):
+                raise
+            return default
 
     def set_string(self, key, value):
         xfconf('xsettings',self.keys[key][0],value)
@@ -74,6 +129,9 @@ class XfceInterface:
     def has_key(self, key):
         return key in self.keys
 
+    def reset(self, key):
+        reset_xfconf("xsettings", self.keys[key][0])
+
 
 class SettingsUnion:
     """Use a desktop's native keys and fall back only for keys it does not define."""
@@ -104,40 +162,27 @@ class SettingsUnion:
         from gi.repository import GLib
         return self.set_value(key, GLib.Variant('d',value))
     def connect(self, signal, callback):
-        return self.primary.connect(signal,callback)
+        key = signal.partition("::")[2]
+        return (self.target(key) if key else self.primary).connect(signal, callback)
     def bind(self, key, widget, prop, flags):
         return self.target(key).bind(key,widget,prop,flags)
 
+    def is_writable(self, key):
+        return self.target(key).is_writable(key)
 
-class CinnamonBackground:
-    def __init__(self, settings):self.settings=settings
-    def get_string(self,key):
-        if key=='picture-uri-dark' and not self.settings.get_property('settings-schema').has_key(key):
-            key='picture-uri'
-        return self.settings.get_string(key)
-    def set_string(self,key,value):
-        if key=='picture-uri-dark' and not self.settings.get_property('settings-schema').has_key(key):
-            return True
-        return self.settings.set_string(key,value)
-    def __getattr__(self,key):return getattr(self.settings,key)
+    def reset(self, key):
+        self.target(key).reset(key)
 
 
 class XfceBackground:
     def get_string(self,key):
-        from urllib.parse import urlparse
         if key=='picture-options':return 'zoom'
-        result=subprocess.run(['xfconf-query','-c','xfce4-desktop','-l'],capture_output=True,text=True,check=True)
-        prop=next((p for p in result.stdout.splitlines() if p.endswith('/last-image')),None)
+        prop=next((p for p in xfconf_properties("xfce4-desktop")
+                   if p.startswith('/backdrop/') and p.endswith('/last-image')),None)
         path=xfconf('xfce4-desktop',prop) if prop else ''
         return Path(path).as_uri() if path and Path(path).is_absolute() else ''
     def get_property(self,name):return self
     def has_key(self,key):return key in ('picture-uri','picture-options')
-    def get_value(self,key):
-        from gi.repository import GLib
-        return GLib.Variant('s',self.get_string(key))
-    def set_value(self,key,value):
-        from urllib.parse import unquote,urlparse
-        if key=='picture-uri' and value.unpack():xfce_wallpaper(unquote(urlparse(value.unpack()).path))
     def connect(self,*args):return 0
 
 
@@ -152,14 +197,38 @@ def interface_settings():
 
 def background_settings():
     from gi.repository import Gio
-    if detect()=='xfce':return XfceBackground()
-    if detect()=='cinnamon':return CinnamonBackground(Gio.Settings.new('org.cinnamon.desktop.background'))
-    return Gio.Settings.new('org.gnome.desktop.background')
+    desktop = detect()
+    if desktop == "xfce":
+        return XfceBackground()
+    if desktop == "cinnamon":
+        return Gio.Settings.new("org.cinnamon.desktop.background")
+    return Gio.Settings.new("org.gnome.desktop.background")
+
+
+def set_wallpaper(light, dark=None, options="zoom"):
+    from gi.repository import GLib
+
+    if reason := wallpaper_limitation(light, options):
+        raise ValueError(reason)
+    if detect() == "xfce":
+        xfce_wallpaper(light, options)
+        return
+    bg = background_settings()
+    light_uri = GLib.filename_to_uri(light)
+    values = {"picture-options": options, "picture-uri": light_uri}
+    if not budgie_wayland() and bg.get_property("settings-schema").has_key("picture-uri-dark"):
+        values["picture-uri-dark"] = GLib.filename_to_uri(dark) if dark else light_uri
+    bg.delay()
+    for key, value in values.items():
+        if not bg.set_string(key, value):
+            bg.revert()
+            raise RuntimeError(f"Could not set wallpaper setting “{key}”.")
+    bg.apply()
 
 
 def xfce_wallpaper(path, options='zoom'):
-    result = subprocess.run(['xfconf-query','-c','xfce4-desktop','-l'], capture_output=True, text=True, check=True)
-    props = [p for p in result.stdout.splitlines() if p.startswith('/backdrop/') and p.endswith('/last-image')]
+    props = [p for p in xfconf_properties("xfce4-desktop")
+             if p.startswith('/backdrop/') and p.endswith('/last-image')]
     if not props:
         raise RuntimeError('XFCE has no configured monitor backgrounds; open Desktop Settings first')
     previous = {p:xfconf('xfce4-desktop',p) for p in props}

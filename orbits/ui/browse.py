@@ -255,7 +255,11 @@ class BrowsePage(Adw.Bin):
         if self._on_apply:
             self._on_apply(entry)
             return
-        self.lib.apply(entry["files"][0], desktop=True, lockscreen=settings.get("apply_lockscreen_too"))
+        try:
+            self.lib.apply(entry["files"][0], desktop=True, lockscreen=settings.get("apply_lockscreen_too"))
+        except Exception as error:
+            self.window.toast(str(error), timeout=6)
+            return
         self.window.toast(tr('Wallpaper set to “{value0}”').format(value0=entry['title']))
 
     def _open_detail(self, item):

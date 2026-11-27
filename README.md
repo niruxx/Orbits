@@ -2,7 +2,7 @@
 
 ![Orbits — Desktop customization for GNOME](docs/images/banner.svg)
 
-Personalize your GNOME desktop with a GTK4 and libadwaita app. Discover wallpapers and fonts, preview a new color palette or login screen, and save your setup as a reusable **Look**.
+Personalize your Linux desktop with a GTK4 and libadwaita app. Discover wallpapers and fonts, preview a new color palette, and save your setup as a reusable **Look**.
 
 [✨ Features](#-features) · [📸 Screenshots](#-screenshots) · [🚀 Get started](#-get-started) · [💬 FAQ](#-faq) · [📚 Reference](docs/reference.md)
 
@@ -32,7 +32,7 @@ Preview the GDM greeter with a custom gradient and see the login and lock-screen
 
 ## 🚀 Get started
 
-Orbits targets **GNOME 47+**. Running from source requires **Python 3.11+**, PyGObject, GTK **4.14+**, libadwaita **1.7+**, polkit, `glib-compile-resources`, Fontconfig, Pillow, and FontTools. Asset processing requires bubblewrap with working unprivileged user namespaces. GDM is required for login-screen customization, and scheduled wallpaper or Look changes require systemd user services.
+Orbits targets **GNOME 47+** and supports selected appearance settings on **Budgie, Cinnamon, and Xfce**. Running from source requires **Python 3.11+**, PyGObject, GTK **4.14+**, libadwaita **1.7+**, the GNOME desktop GSettings schemas, polkit, `glib-compile-resources`, Fontconfig, Pillow, and FontTools. Asset processing requires bubblewrap with working unprivileged user namespaces. GDM is required for login-screen customization, and scheduled wallpaper or Look changes require systemd user services.
 
 ### Linux packages
 
@@ -52,7 +52,7 @@ Run `./install.sh` to add Orbits to your app grid for the current user. Use `./i
 
 ### Does Orbits work outside GNOME?
 
-Selected appearance settings also work on Cinnamon, Budgie, and XFCE. XFCE requires `xfconf`, and its monitor wallpaper settings must first be initialized in Desktop Settings. Open **Main Menu → System Check** to see which features your session supports.
+Yes. You can apply desktop wallpapers, GTK themes, icons, cursors, and fonts on Budgie, Cinnamon, and Xfce. Budgie on Wayland supports static desktop wallpapers. Xfce requires `xfconf`, and you need to set a wallpaper in Xfce Desktop Settings before Orbits can apply one. See the [desktop support reference](docs/reference.md#desktop-support-and-translations) for feature limits or open **Main Menu → System Check**.
 
 ### When will Orbits ask for my password?
 

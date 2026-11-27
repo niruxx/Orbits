@@ -4,6 +4,7 @@ The real library/source code runs against temporary files, with no desktop write
 """
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import types
@@ -33,20 +34,36 @@ class StorageTests(unittest.TestCase):
         self.config = types.SimpleNamespace(DATA_DIR=self.root, CONFIG_DIR=self.root,
             BG_PROPERTIES_DIR=self.root/"backgrounds", download_dir=lambda:self.wallpapers, settings=self.settings)
         class Settings:
-            def __init__(self):
-                self.values={}
+            def __init__(self, values):
+                self.values = values
+                self.pending = None
             def get_string(self,key):
                 return self.values.get(key,"")
             def set_string(self,key,value):
-                self.values[key]=value
+                target = self.values if self.pending is None else self.pending
+                target[key] = value
+                return True
+            def get_property(self, name):
+                return self
+            def has_key(self, key):
+                return key in ("picture-options", "picture-uri", "picture-uri-dark")
+            def delay(self):
+                self.pending = {}
+            def apply(self):
+                self.values.update(self.pending)
+                self.pending = None
+            def revert(self):
+                self.pending = None
             def connect(self,*args):
                 pass
         class Object:
             def emit(self,*args):
                 pass
+        schemas = {}
         self.repository=types.SimpleNamespace(
             GLib=types.SimpleNamespace(filename_to_uri=lambda value:Path(value).as_uri(), get_user_config_dir=lambda:str(self.root)),
-            Gio=types.SimpleNamespace(Settings=types.SimpleNamespace(new=lambda _schema:Settings(),sync=lambda:None)),
+            Gio=types.SimpleNamespace(Settings=types.SimpleNamespace(
+                new=lambda schema: Settings(schemas.setdefault(schema, {})), sync=lambda:None)),
             GObject=types.SimpleNamespace(Object=Object,SignalFlags=types.SimpleNamespace(RUN_FIRST=0)))
         self.net=types.SimpleNamespace(get_json=Mock())
         self.patch=patch.dict('sys.modules',{
@@ -99,6 +116,7 @@ class StorageTests(unittest.TestCase):
         second.set_favorite("two",True)
         self.assertEqual(set(json.loads(self.library.LIBRARY_FILE.read_text())),{"two"})
 
+    @patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": "GNOME", "DESKTOP_SESSION": "gnome"})
     def test_generated_spanned_wallpaper_applies_correct_mode(self):
         library=self.library.Library()
         path=self.root/"composite.png"
@@ -107,6 +125,28 @@ class StorageTests(unittest.TestCase):
         library.apply(entry["files"][0])
         self.assertEqual(library._bg.get_string("picture-options"),"spanned")
         self.assertNotEqual(entry["files"][0]["light"],str(path))
+
+    @patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": "Budgie:GNOME", "DESKTOP_SESSION": "",
+                             "XDG_SESSION_TYPE": "wayland"})
+    def test_budgie_applies_static_wallpaper_with_an_old_lock_screen_preference(self):
+        library = self.library.Library()
+        light, dark = self.root / "light.png", self.root / "dark.png"
+        library.apply({"light": str(light), "dark": str(dark)}, lockscreen=True)
+        self.assertEqual(library._bg.values, {"picture-options": "zoom", "picture-uri": light.as_uri()})
+        with self.assertRaisesRegex(RuntimeError, "lock-screen wallpapers"):
+            library.apply({"light": str(light)}, desktop=False, lockscreen=True)
+        with self.assertRaisesRegex(ValueError, "Time-of-day wallpapers"):
+            library.apply({"light": str(self.root / "daily.xml")})
+        self.assertEqual(library._bg.get_string("picture-uri"), light.as_uri())
+
+    @patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": "Budgie", "XDG_SESSION_TYPE": "wayland"})
+    def test_budgie_rotation_filters_unsupported_library_wallpapers(self):
+        files = []
+        for name, option in (("static.png", "zoom"), ("daily.xml", "zoom"), ("spanned.png", "spanned")):
+            path = self.root / name
+            path.touch()
+            files.append({"light": str(path), "options": option})
+        self.assertEqual(rotation.candidates([{"files": files}], {}), files[:1])
 
     def test_failed_timer_configuration_restores_previous_files(self):
         path=self.root/"rotation.json"

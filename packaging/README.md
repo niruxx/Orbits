@@ -4,7 +4,7 @@ Choose the package for your distribution. From the directory containing the pack
 
 | Distribution | Install Orbits 0.3.0 |
 | --- | --- |
-| Arch Linux | `sudo pacman -U ./orbits-0.3.0-16-any.pkg.tar.zst` |
+| Arch Linux | `sudo pacman -U ./orbits-0.3.0-17-any.pkg.tar.zst` |
 | Debian 13 (trixie) | `sudo apt install ./orbits_0.3.0-1_all.deb` |
 | Fedora 44 | `sudo dnf install ./orbits-0.3.0-1.fc44.noarch.rpm` |
 

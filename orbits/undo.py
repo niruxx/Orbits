@@ -87,25 +87,38 @@ class FilesState:
 class DesktopState:
     def __init__(self):
         from gi.repository import Gio
-        from orbits.desktop import interface_settings, background_settings, detect
+        from orbits.desktop import (XfceInterface, background_settings, budgie_wayland, detect,
+                                    interface_settings, supports_lock_wallpaper, xfconf, xfconf_properties)
         from orbits.config import CONFIG_DIR
         self.settings = []
         self.xfce = []
-        if detect() == 'xfce':
-            from orbits.desktop import xfconf
-            import subprocess
-            result = subprocess.run(['xfconf-query','-c','xfce4-desktop','-l'], capture_output=True, text=True, check=True)
-            for prop in result.stdout.splitlines():
+        desktop = detect()
+        objects = []
+        if desktop == 'xfce':
+            existing = set(xfconf_properties("xsettings"))
+            properties = {prop: kind for prop, kind, _ in XfceInterface.keys.values()}
+            for prop, kind in properties.items():
+                value = xfconf("xsettings", prop) if prop in existing else None
+                self.xfce.append(("xsettings", prop, value, "int" if kind == "i" else "string"))
+            for prop in xfconf_properties("xfce4-desktop"):
                 if prop.startswith('/backdrop/') and prop.endswith(('/last-image','/image-style')):
-                    self.xfce.append((prop, xfconf('xfce4-desktop',prop)))
-        objects = [(interface_settings(), ['gtk-theme','icon-theme','cursor-theme','cursor-size','font-name',
-                   'document-font-name','monospace-font-name','text-scaling-factor','accent-color','color-scheme']),
-                   (background_settings(), ['picture-uri','picture-uri-dark','picture-options'])]
-        for schema, keys in [('org.gnome.desktop.screensaver',['picture-uri','picture-options']),
-                             ('org.gnome.desktop.sound',['theme-name','event-sounds']),
-                             ('org.gnome.shell.extensions.user-theme',['name']),
-                             ('org.gnome.shell',['enabled-extensions'])]:
-            source = Gio.SettingsSchemaSource.get_default()
+                    kind = "int" if prop.endswith("/image-style") else "string"
+                    self.xfce.append(("xfce4-desktop", prop, xfconf("xfce4-desktop", prop), kind))
+        else:
+            objects.append((interface_settings(), ['gtk-theme','icon-theme','cursor-theme','cursor-size','font-name',
+                            'document-font-name','monospace-font-name','text-scaling-factor','accent-color','color-scheme']))
+            keys = ["picture-uri", "picture-options"]
+            if not budgie_wayland():
+                keys.append("picture-uri-dark")
+            objects.append((background_settings(), keys))
+        schemas = [('org.gnome.desktop.sound', ['theme-name','event-sounds'])]
+        if supports_lock_wallpaper():
+            schemas.append(('org.gnome.desktop.screensaver', ['picture-uri','picture-options']))
+        if desktop == 'gnome':
+            schemas.extend([('org.gnome.shell.extensions.user-theme', ['name']),
+                            ('org.gnome.shell', ['enabled-extensions'])])
+        source = Gio.SettingsSchemaSource.get_default()
+        for schema, keys in schemas:
             if source and source.lookup(schema, True):
                 objects.append((Gio.Settings.new(schema),keys))
         for settings, keys in objects:
@@ -118,12 +131,16 @@ class DesktopState:
 
     def restore(self):
         from gi.repository import Gio
-        from orbits.desktop import xfconf
+        from orbits.desktop import reset_xfconf, xfconf, xfconf_properties
         self.files.restore()
         for settings, key, value in self.settings:
             settings.set_value(key, value)
-        for prop, value in self.xfce:
-            xfconf('xfce4-desktop',prop,value,'int' if prop.endswith('image-style') else 'string')
+        existing = set(xfconf_properties("xsettings")) if self.xfce else set()
+        for channel, prop, value, kind in self.xfce:
+            if value is not None:
+                xfconf(channel, prop, value, kind)
+            elif prop in existing:
+                reset_xfconf(channel, prop)
         Gio.Settings.sync()
 
     def cleanup(self):

@@ -1,7 +1,7 @@
 # Generated from the release archive by packaging/build-release.py.
 pkgname=orbits
 pkgver=@VERSION@
-pkgrel=16
+pkgrel=17
 pkgdesc="GTK4 manager for wallpapers, fonts, themes, app colors, desktop Looks and the GDM login screen"
 arch=('any')
 url="https://github.com/niruxx/Orbits"

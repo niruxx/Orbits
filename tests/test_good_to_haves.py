@@ -286,9 +286,24 @@ class UndoTests(unittest.TestCase):
 
 class DesktopTests(unittest.TestCase):
     def test_session_detection(self):
-        for value, expected in [('X-Cinnamon','cinnamon'),('Budgie:GNOME','budgie'),('XFCE','xfce'),('GNOME','gnome')]:
-            with patch.dict(os.environ,{'XDG_CURRENT_DESKTOP':value,'DESKTOP_SESSION':''}):
+        for current, session, expected in (
+                ("X-Cinnamon", "", "cinnamon"), ("Budgie:GNOME", "", "budgie"),
+                ("XFCE", "", "xfce"), ("GNOME", "ubuntu", "gnome"),
+                ("GNOME", "budgie-desktop", "budgie"), ("", "budgie-desktop", "budgie"),
+                ("MATE", "gnome", "unknown"), ("KDE", "budgie-desktop", "unknown")):
+            with patch.dict(os.environ, {'XDG_CURRENT_DESKTOP':current, 'DESKTOP_SESSION':session}):
                 self.assertEqual(desktop.detect(),expected)
+
+    def test_budgie_wayland_wallpaper_features(self):
+        with patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": "Budgie:GNOME", "DESKTOP_SESSION": "",
+                                     "XDG_SESSION_TYPE": "wayland"}):
+            self.assertFalse(desktop.supports_lock_wallpaper())
+            self.assertTrue(desktop.wallpaper_limitation("/tmp/daily.XML"))
+            self.assertTrue(desktop.wallpaper_limitation("/tmp/monitors.png", "spanned"))
+            self.assertFalse(desktop.wallpaper_limitation("/tmp/static.png"))
+            with patch.dict(os.environ, {"XDG_SESSION_TYPE": "x11", "WAYLAND_DISPLAY": "wayland-0"}):
+                self.assertTrue(desktop.supports_lock_wallpaper())
+                self.assertFalse(desktop.wallpaper_limitation("/tmp/daily.xml"))
 
     def test_xfce_automatic_dpi_has_normal_text_scaling(self):
         repository=types.SimpleNamespace(GLib=types.SimpleNamespace(Variant=lambda kind,value:value))

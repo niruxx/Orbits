@@ -90,13 +90,16 @@ def load_config():
 
 
 def candidates(items, config):
+    from orbits.desktop import wallpaper_limitation
+
     out = []
     for entry in items:
         if config.get("collection") and config["collection"] not in entry.get("collections", []):
             continue
         if config.get("favorites") and not entry.get("favorite"):
             continue
-        out.extend(rec for rec in entry["files"] if Path(rec["light"]).is_file())
+        out.extend(rec for rec in entry["files"] if Path(rec["light"]).is_file()
+                   and not wallpaper_limitation(rec["light"], rec.get("options", "zoom")))
     return out
 
 

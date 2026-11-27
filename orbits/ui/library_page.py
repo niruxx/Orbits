@@ -283,10 +283,14 @@ class LibraryDialog(Adw.Dialog):
         buttons.append(rm)
         more = Gtk.MenuButton(icon_name="view-more-symbolic", css_classes=["circular"], tooltip_text=tr("More"))
         pop = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        for label, cb in [("Set as Lock Screen", self._lock), ("Use for Login Screen", self._gdm),
-                          ("Edit Before Applying", self._edit), ("Use for App Colors", self._colors),
-                          ("Collections…", self._collections), ("Show in Files", self._show_file)]:
-            b = Gtk.Button(label=label, css_classes=["flat"])
+        from orbits.desktop import supports_lock_wallpaper
+        actions = [("Use for Login Screen", self._gdm), ("Edit Before Applying", self._edit),
+                   ("Use for App Colors", self._colors), ("Collections…", self._collections),
+                   ("Show in Files", self._show_file)]
+        if supports_lock_wallpaper():
+            actions.insert(0, ("Set as Lock Screen", self._lock))
+        for label, cb in actions:
+            b = Gtk.Button(label=tr(label), css_classes=["flat"])
             b.connect("clicked", lambda _b, cb=cb: (more.popdown(), cb()))
             pop.append(b)
         more.set_popover(Gtk.Popover(child=pop))

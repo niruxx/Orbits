@@ -29,9 +29,6 @@ MAX_UNPACKED = 1 << 30  # refuse archives that expand past 1 GiB
 LIBRARY_FILE = DATA_DIR / "library.json"
 BG_XML = BG_PROPERTIES_DIR / "orbits-wallpapers.xml"
 
-BG_SCHEMA = "org.gnome.desktop.background"
-LOCK_SCHEMA = "org.gnome.desktop.screensaver"
-
 
 def _slug(text):
     return re.sub(r"[^A-Za-z0-9._-]+", "-", text).strip("-")[:60] or "wallpaper"
@@ -120,7 +117,6 @@ class Library(GObject.Object):
             del self.items[key]
         from orbits.desktop import background_settings
         self._bg = background_settings()
-        self._lockscreen = Gio.Settings.new(LOCK_SCHEMA)
         self._bg.connect("changed::picture-uri", self._background_changed)
 
     def _background_changed(self, *_):
@@ -268,7 +264,11 @@ class Library(GObject.Object):
     def sorted_items(self):
         return sorted(self.items.values(), key=lambda i: i.get("installed_at", 0), reverse=True)
 
-    def current_uri(self):
+    def current_uri(self, dark=False):
+        from orbits.desktop import budgie_wayland
+
+        if dark and not budgie_wayland() and self._bg.get_property("settings-schema").has_key("picture-uri-dark"):
+            return self._bg.get_string("picture-uri-dark") or self._bg.get_string("picture-uri")
         return self._bg.get_string("picture-uri")
 
     def is_current(self, entry):
@@ -418,29 +418,22 @@ class Library(GObject.Object):
     # ---- apply --------------------------------------------------------
     @reversible("Wallpaper updated")
     def apply(self, file_rec: dict, desktop=True, lockscreen=False):
+        from orbits.desktop import set_wallpaper, supports_lock_wallpaper
         from orbits.integrity import verify_tree
+
+        if lockscreen and not supports_lock_wallpaper():
+            if not desktop:
+                raise RuntimeError("Separate lock-screen wallpapers are unavailable on this desktop.")
+            lockscreen = False
         for kind in ('light', 'dark'):
             if file_rec.get(kind):
                 verify_tree(Path(file_rec[kind]).parent)
-        from orbits.desktop import detect, xfce_wallpaper
-        if lockscreen and detect() == "cinnamon":
-            raise RuntimeError("Cinnamon manages the lock-screen background separately")
-        if detect() == "xfce":
-            if lockscreen:
-                raise RuntimeError("Separate lock-screen backgrounds are not supported on XFCE")
-            if desktop:
-                xfce_wallpaper(file_rec["light"], file_rec.get("options", "zoom"))
-            self._notify_apply()
-            return
-        light = GLib.filename_to_uri(file_rec["light"])
-        dark = GLib.filename_to_uri(file_rec["dark"]) if file_rec.get("dark") else light
         if desktop:
-            self._bg.set_string("picture-options", file_rec.get("options", "zoom"))
-            self._bg.set_string("picture-uri", light)
-            self._bg.set_string("picture-uri-dark", dark)
+            set_wallpaper(file_rec["light"], file_rec.get("dark"), file_rec.get("options", "zoom"))
         if lockscreen:
-            self._lockscreen.set_string("picture-options", "zoom")
-            self._lockscreen.set_string("picture-uri", light)
+            lock = Gio.Settings.new("org.gnome.desktop.screensaver")
+            lock.set_string("picture-options", "zoom")
+            lock.set_string("picture-uri", GLib.filename_to_uri(file_rec["light"]))
         Gio.Settings.sync()
         self._notify_apply()
 

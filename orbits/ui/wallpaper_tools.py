@@ -52,16 +52,20 @@ def body_box():
 
 class WallpaperToolsDialog(Adw.Dialog):
     def __init__(self, page):
+        from orbits.desktop import supports_slideshows, supports_spanned_wallpaper
+
         super().__init__(title=tr("Wallpaper Tools"), content_width=720, content_height=600)
         self.page = page
         body = body_box()
         group = Adw.PreferencesGroup(title=tr("Library Tools"))
         action(group, "Wallpaper Rotation", lambda: RotationDialog(page).present(page.window),
                "Rotate a collection, store search or Bing Daily while Orbits is closed")
-        action(group, "Time-of-Day Wallpaper", lambda: SlideshowDialog(page).present(page.window),
-               "Choose images and the time each starts; import HEIC files with the Library Import button")
-        action(group, "Per-Monitor Wallpapers", lambda: MonitorDialog(page).present(page.window),
-               "Compose one spanned wallpaper using monitor positions")
+        if supports_slideshows():
+            action(group, "Time-of-Day Wallpaper", lambda: SlideshowDialog(page).present(page.window),
+                   "Choose images and the time each starts; import HEIC files with the Library Import button")
+        if supports_spanned_wallpaper():
+            action(group, "Per-Monitor Wallpapers", lambda: MonitorDialog(page).present(page.window),
+                   "Compose one spanned wallpaper using monitor positions")
         action(group, "Find Exact Duplicates", self.duplicates, "Compare image contents; files are never deleted automatically")
         body.append(group)
         shell(self, body)
@@ -84,6 +88,8 @@ class WallpaperToolsDialog(Adw.Dialog):
 
 class RotationDialog(Adw.Dialog):
     def __init__(self, page):
+        from orbits.desktop import supports_lock_wallpaper
+
         super().__init__(title=tr("Wallpaper Rotation"), content_width=640, content_height=650)
         self.page, self.config = page, rotation.load_config()
         body = body_box()
@@ -109,7 +115,8 @@ class RotationDialog(Adw.Dialog):
         selection.add(self.source)
         self.query = entry(selection, "Store Search", self.config.get("query", ""))
         self.lock = Adw.SwitchRow(title=tr("Also Set Lock Screen"), active=bool(self.config.get("lockscreen")))
-        selection.add(self.lock)
+        if supports_lock_wallpaper():
+            selection.add(self.lock)
         body.append(selection)
         action(selection, "Rotate Now", self.rotate)
         shell(self, body, self.save)
@@ -140,8 +147,7 @@ class RotationDialog(Adw.Dialog):
                 return
             current = self.page.lib.current_uri()
             files = [record for record in files if Path(record["light"]).as_uri() != current] or files
-            self.page.lib.apply(random.choice(files), lockscreen=config["lockscreen"])
-            self.page.window.toast(tr("Wallpaper rotated"))
+            self._apply(random.choice(files), config)
         else:
             source = next(s for s in self.sources if s.id == ("bing" if config["mode"] == "bing" else config["source"]))
             def fetched(result, error):
@@ -154,12 +160,20 @@ class RotationDialog(Adw.Dialog):
                     if err:
                         self.page.window.toast(str(err), timeout=6)
                     else:
-                        self.page.lib.apply(record["files"][0], lockscreen=config["lockscreen"])
+                        self._apply(record["files"][0], config)
                 if self.page.lib.is_installed(item.key):
                     installed(self.page.lib.items[item.key], None)
                 else:
                     self.page.lib.install(item, None, installed)
             net.run_async(source.fetch, fetched, config["query"], "", "", 1)
+
+    def _apply(self, record, config):
+        try:
+            self.page.lib.apply(record, lockscreen=config["lockscreen"])
+        except Exception as error:
+            self.page.window.toast(str(error), timeout=6)
+            return
+        self.page.window.toast(tr("Wallpaper rotated"))
 
 
 class SlideshowDialog(Adw.Dialog):

@@ -82,12 +82,18 @@ def capture(name, include_login=False):
         v = iface.get_value(k).unpack()
         interface[k] = v
 
-    from orbits.desktop import background_settings
+    from orbits.desktop import background_settings, budgie_wayland, supports_lock_wallpaper
     bg = background_settings()
-    lock = Gio.Settings.new("org.gnome.desktop.screensaver")
-    light, dark = _uri_path(bg.get_string("picture-uri")), _uri_path(bg.get_string("picture-uri-dark"))
+    light = _uri_path(bg.get_string("picture-uri"))
+    dark = None
+    if not budgie_wayland() and bg.get_property("settings-schema").has_key("picture-uri-dark"):
+        dark = _uri_path(bg.get_string("picture-uri-dark"))
     wallpaper = {"light": light, "dark": dark if dark != light else None,
                  "options": bg.get_string("picture-options")}
+    lockscreen = None
+    if supports_lock_wallpaper():
+        lock = Gio.Settings.new("org.gnome.desktop.screensaver")
+        lockscreen = _uri_path(lock.get_string("picture-uri"))
 
     # remember where store-installed themes and fonts came from
     assets = {"themes": {}, "fonts": {}}
@@ -110,7 +116,7 @@ def capture(name, include_login=False):
     look = {
         "format": FORMAT, "name": name, "created": time.time(),
         "interface": interface, "wallpaper": wallpaper,
-        "lockscreen": _uri_path(lock.get_string("picture-uri")),
+        "lockscreen": lockscreen,
         "shell_theme": used["shell"],
         "libadwaita_theme": lib_theme if not cstate else None,
         "app_colors": {"preset": cstate.get("preset"), "palette": cstate.get("palette")} if cstate else None,
@@ -405,12 +411,15 @@ class LookApplier:
 
     def _missing(self):
         from orbits import themes
+        from orbits.desktop import detect
         from orbits.fonts import get_font_library
         from orbits.fonts import system_families
 
         installed = {k: {t.name for t in themes.installed(k)} for k in ("gtk", "shell", "icons", "cursors")}
         for spec, ref in self.look.get("assets", {}).get("themes", {}).items():
             kind, name = spec.split(":", 1)
+            if kind == "shell" and detect() != "gnome":
+                continue
             selected = "themes" in self.components or ("colors" in self.components and kind == "gtk" and name == self.look.get("libadwaita_theme"))
             if selected and name not in installed.get(kind, set()):
                 yield ("theme", kind, name, ref)
@@ -472,6 +481,7 @@ class LookApplier:
     @reversible("Look applied")
     def _apply_selected_settings(self):
         from orbits import colors, themes
+        from orbits.desktop import detect, set_wallpaper, supports_lock_wallpaper, wallpaper_limitation
         from orbits.fonts import system_families
 
         look = self.look
@@ -479,7 +489,8 @@ class LookApplier:
         if 'themes' in self.components:
             requested = {kind: (look.get('interface') or {}).get(key)
                          for kind, key in (('gtk', 'gtk-theme'), ('icons', 'icon-theme'), ('cursors', 'cursor-theme'))}
-            requested['shell'] = look.get('shell_theme')
+            if detect() == "gnome":
+                requested['shell'] = look.get('shell_theme')
             for kind, name in requested.items():
                 for candidate in themes.installed(kind):
                     if candidate.name == name and getattr(candidate, 'path', None):
@@ -517,13 +528,17 @@ class LookApplier:
 
         shell = look.get("shell_theme")
         if "themes" in self.components and shell is not None:
-            try:
-                if shell == "" or shell in {t.name for t in themes.installed("shell")}:
-                    themes.apply("shell", shell)
-                else:
-                    self.notes.append(f"shell theme “{shell}” isn't installed")
-            except RuntimeError as e:
-                self.notes.append(str(e))
+            if detect() != "gnome":
+                if shell:
+                    self.notes.append("Shell themes require a GNOME Shell session")
+            else:
+                try:
+                    if shell == "" or shell in {t.name for t in themes.installed("shell")}:
+                        themes.apply("shell", shell)
+                    else:
+                        self.notes.append(f"shell theme “{shell}” isn't installed")
+                except RuntimeError as e:
+                    self.notes.append(str(e))
 
         if "colors" in self.components:
             if look.get("app_colors"):
@@ -542,21 +557,18 @@ class LookApplier:
                 elif themes.libadwaita_state()[0]:
                     themes.remove_libadwaita()
 
-        from orbits.desktop import background_settings, detect, xfce_wallpaper
         wp = look.get("wallpaper", {})
         light = wp.get("light")
         if "wallpaper" in self.components and light and Path(light).is_file():
-            if detect() == "xfce":
-                xfce_wallpaper(light,wp.get("options") or "zoom")
+            options = wp.get("options") or "zoom"
+            if reason := wallpaper_limitation(light, options):
+                self.notes.append(reason)
             else:
-                bg=background_settings()
-                bg.set_string("picture-options",wp.get("options") or "zoom")
-                bg.set_string("picture-uri",GLib.filename_to_uri(light))
-                dark=wp.get("dark")
-                bg.set_string("picture-uri-dark",GLib.filename_to_uri(dark if dark and Path(dark).is_file() else light))
+                dark = wp.get("dark")
+                set_wallpaper(light, dark if dark and Path(dark).is_file() else None, options)
         lock = look.get("lockscreen")
         if "lockscreen" in self.components and lock and Path(lock).is_file():
-            if detect() in ('gnome','budgie'):
+            if supports_lock_wallpaper():
                 Gio.Settings.new("org.gnome.desktop.screensaver").set_string("picture-uri",GLib.filename_to_uri(lock))
             else:
                 self.notes.append("Separate lock-screen backgrounds are not supported on this desktop")

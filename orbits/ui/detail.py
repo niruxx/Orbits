@@ -194,12 +194,13 @@ class DetailDialog(Adw.Dialog):
             menu = Gtk.MenuButton(icon_name="view-more-symbolic", css_classes=["circular"], valign=Gtk.Align.CENTER,
                                   tooltip_text=tr("More"))
             pop = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            for label, cb in [
-                ("Set as Lock Screen", lambda: self.lib.apply(entry["files"][0], desktop=False, lockscreen=True)),
-                ("Use for Login Screen", lambda: (self.close(),
-                                                  self.page.window.use_for_login_screen(entry["files"][0]["light"]))),
-            ]:
-                mb = Gtk.Button(label=label, css_classes=["flat"])
+            from orbits.desktop import supports_lock_wallpaper
+            actions = [("Use for Login Screen", lambda: (self.close(),
+                        self.page.window.use_for_login_screen(entry["files"][0]["light"])))]
+            if supports_lock_wallpaper():
+                actions.insert(0, ("Set as Lock Screen", lambda: self._apply_lock_wallpaper(entry["files"][0])))
+            for label, cb in actions:
+                mb = Gtk.Button(label=tr(label), css_classes=["flat"])
                 mb.connect("clicked", lambda _b, cb=cb: (menu.popdown(), cb()))
                 pop.append(mb)
             menu.set_popover(Gtk.Popover(child=pop))
@@ -210,6 +211,12 @@ class DetailDialog(Adw.Dialog):
             self._btn("Install", [], lambda: self._install(None), "folder-download-symbolic")
             self._btn(self.page.apply_label, ["suggested-action"], lambda: self.page.install(self.item, apply=True),
                       self.page.apply_icon)
+
+    def _apply_lock_wallpaper(self, record):
+        try:
+            self.lib.apply(record, desktop=False, lockscreen=True)
+        except Exception as error:
+            self.page.window.toast(str(error), timeout=6)
 
     def _uninstall_theme(self, key, after=None):
         def done(ok,message):

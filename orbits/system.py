@@ -57,13 +57,26 @@ def _mkinitcpio_hooks():
 
 
 def run_checks() -> list[Check]:
+    from orbits.desktop import budgie_wayland, detect
     from orbits.gdm import helper
     from orbits.privileged import POLICY
 
     rel = os_release()
     checks = [Check("General", "System", True, f"{rel.get('PRETTY_NAME', 'Unknown Linux')}", "info")]
-    shell = _gnome_shell_version()
-    checks.append(Check("General", "GNOME Shell", bool(shell), shell or "Not found — most features need GNOME"))
+    desktop = detect()
+    name = {"gnome": "GNOME", "budgie": "Budgie", "cinnamon": "Cinnamon", "xfce": "Xfce"}.get(desktop)
+    checks.append(Check("General", "Desktop session", bool(name), name or "Unknown desktop", "info"))
+    if desktop == "gnome":
+        shell = _gnome_shell_version()
+        checks.append(Check("General", "GNOME Shell", bool(shell), shell or "Version unavailable"))
+    if desktop == "xfce":
+        has_xfconf = bool(shutil.which("xfconf-query"))
+        checks.append(Check("General", "Xfce settings", has_xfconf, "Install xfconf to apply appearance settings"
+                            if not has_xfconf else "Wallpaper requires monitor settings initialized in Desktop Settings"))
+    if budgie_wayland():
+        checks.append(Check("General", "Budgie wallpaper", True,
+                            "Static images only. Spanning and separate dark or lock-screen wallpapers are unavailable.",
+                            "info"))
     checks.append(Check("General", "Administrator access (pkexec)", bool(shutil.which("pkexec")),
                         "" if shutil.which("pkexec") else "Install polkit to make system-wide changes"))
     checks.append(Check("General", "Polkit policy", os.path.exists(POLICY),
@@ -115,7 +128,8 @@ def run_checks() -> list[Check]:
 
     ok, enabled, msg = themes.shell_status()
     checks.append(Check("Themes", "User Themes extension", ok and not msg,
-                        msg or ("Enabled" if enabled else "Installed — enabled automatically when needed")))
+                        msg or ("Enabled" if enabled else "Installed — enabled automatically when needed"),
+                        "" if desktop == "gnome" else "info"))
     checks.append(Check("Themes", "Flatpak", bool(shutil.which("flatpak")),
                         "Can apply app colors to Flatpak apps" if shutil.which("flatpak") else "Not installed",
                         "info"))

@@ -38,7 +38,6 @@ NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+ ()-]{0,100}$")
 MAX_UNPACKED = 2 << 30
 USER_THEME_UUID = "user-theme@gnome-shell-extensions.gcampax.github.com"
 USER_THEME_SCHEMA = "org.gnome.shell.extensions.user-theme"
-IFACE = "org.gnome.desktop.interface"
 
 
 # ---------------------------------------------------------------- theme kinds
@@ -230,7 +229,8 @@ def _plymouth_name(d):
 
 # ---------------------------------------------------------------- current / apply
 def _iface():
-    return Gio.Settings.new(IFACE)
+    from orbits.desktop import interface_settings
+    return interface_settings()
 
 
 def _user_theme_settings():
@@ -274,6 +274,9 @@ def current(kind_id):
     if kind_id == "cursors":
         return _iface().get_string("cursor-theme")
     if kind_id == "shell":
+        from orbits.desktop import detect
+        if detect() != "gnome":
+            return None
         s = _user_theme_settings()
         return s.get_string("name") if s else ""
     if kind_id == "plymouth":
@@ -377,7 +380,7 @@ def restore_default(kind_id):
     else:
         raise ValueError('Default theme restoration is not supported for this theme type')
     if target is not None:
-        if not target.is_writable(key):
+        if hasattr(target, "is_writable") and not target.is_writable(key):
             raise RuntimeError('This theme setting is locked by the system administrator')
         target.reset(key)
     if kind_id=='gtk' and LIBADWAITA_MARKER.exists():

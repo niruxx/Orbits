@@ -299,8 +299,7 @@ class ColorsPage(Adw.Bin):
     def _current_wallpaper(self):
         from orbits.library import get_library
         lib = get_library()
-        dark = colors.prefers_dark()
-        uri = Gio.Settings.new("org.gnome.desktop.background").get_string("picture-uri-dark" if dark else "picture-uri")
+        uri = lib.current_uri(dark=colors.prefers_dark())
         path = Gio.File.new_for_uri(uri).get_path() if uri else None
         if path and Path(path).suffix == ".xml":
             path = next((rec.get("preview") for e in lib.items.values() for rec in e["files"] if rec["light"] == path), None)
