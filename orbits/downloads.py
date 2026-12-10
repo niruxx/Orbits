@@ -1,7 +1,7 @@
 """Queued, resumable transfers. No GTK or desktop dependencies."""
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from orbits.security import MAX_DOWNLOAD, inspect_archive
+from orbits.security import MAX_DOWNLOAD
 from orbits.rejections import ScanRejected,discard_owned
 import hashlib
 import json
@@ -290,7 +290,10 @@ class DownloadManager:
                 raise
             if job.interrupt.is_set():
                 return None
-        inspect_archive(source)
+        # Archive parsing belongs to the item-specific installer. Probing every
+        # payload here treated plain images and fonts as archives and required
+        # the archive sandbox even when no archive was involved. Installers
+        # validate archives through safe_archive.extract before consuming them.
         job.destination.parent.mkdir(parents=True, exist_ok=True)
         import tempfile
         with tempfile.NamedTemporaryFile(dir=job.destination.parent,prefix='.orbits-delivery-',delete=False) as output:
