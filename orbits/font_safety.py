@@ -60,13 +60,15 @@ def inspect_font(path, face=0):
     return result
 
 
-def render_font(path, text='Aa', size=24, face=0, variations=None, features=None):
+def render_font(path, text='Aa', size=24, face=0, variations=None, features=None, width=0):
     if not isinstance(text, str) or len(text) > 2048 or type(size) not in (int, float) or not 8 <= size <= 96 or type(face) is not int or not 0 <= face < 256:
         raise ValueError('Invalid font preview parameters')
+    if type(width) is not int or not 0 <= width <= 2040:
+        raise ValueError('Invalid font preview width')
     variations = variations or {}
     if not isinstance(variations, dict) or len(variations) > 64 or any(not isinstance(key, str) or len(key) != 4 or type(value) not in (int, float) or not math.isfinite(value) for key, value in variations.items()):
         raise ValueError('Invalid font preview variations')
     features = features or []
     if not isinstance(features, list) or len(features) > 100 or any(not isinstance(tag, str) or not tag.lstrip('-').isalnum() or len(tag.lstrip('-')) != 4 for tag in features):
         raise ValueError('Invalid font preview features')
-    return _process(path, 'render', {'text': text, 'size': int(size), 'face': face, 'variations': variations, 'features': features})
+    return _process(path, 'render', {'text': text, 'size': int(size), 'face': face, 'variations': variations, 'features': features, 'width': width})

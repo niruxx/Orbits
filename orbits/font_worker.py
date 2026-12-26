@@ -71,6 +71,22 @@ def inspect_font(path, face=0):
         raise ValueError(f"Could not read font {path.name}: {error}") from error
 
 
+def wrap(text, width, font, shaping):
+    """Break lines between words so that they fit; a single long word is left alone."""
+    lines = []
+    for paragraph in text.split('\n'):
+        line = ''
+        for word in paragraph.split(' '):
+            longer = f'{line} {word}' if line else word
+            if line and font.getlength(longer, **shaping) > width:
+                lines.append(line)
+                line = word
+            else:
+                line = longer
+        lines.append(line)
+    return '\n'.join(lines)
+
+
 def main():
     resource.setrlimit(resource.RLIMIT_AS, (1024**3, 1024**3))
     resource.setrlimit(resource.RLIMIT_CPU, (25, 25))
@@ -94,7 +110,8 @@ def main():
         draw = ImageDraw.Draw(image)
         from PIL import features
         shaping = {'features': options.get('features', [])} if features.check('raqm') else {}
-        draw.multiline_text((8, 8), options['text'], fill=(128, 128, 128, 255), font=font, spacing=8, **shaping)
+        text = wrap(options['text'], options['width'], font, shaping) if options.get('width') else options['text']
+        draw.multiline_text((8, 8), text, fill=(128, 128, 128, 255), font=font, spacing=8, **shaping)
         bounds = image.getbbox() or (0, 0, 1, 1)
         image = image.crop((0, 0, min(2048, bounds[2]+8), min(512, bounds[3]+8)))
         (output/'pixels.rgba').write_bytes(image.tobytes())

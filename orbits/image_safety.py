@@ -12,7 +12,7 @@ import threading
 import zlib
 
 MAX_INPUT = 512 * 1024**2
-_decoder_slots = threading.BoundedSemaphore(2)
+_decoder_slots = threading.BoundedSemaphore(4 if (os.cpu_count() or 1) >= 8 else 2)
 
 
 def _read_regular(path, limit):
