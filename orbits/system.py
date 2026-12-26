@@ -101,21 +101,28 @@ def run_checks() -> list[Check]:
         checks.append(Check("General", "SELinux", True, "Files Orbits writes are relabelled automatically", "info"))
 
     # login screen
-    gdm = bool(shutil.which("gdm") or shutil.which("gdm3") or os.path.exists("/usr/sbin/gdm3"))
-    checks.append(Check("Login Screen", "GDM", gdm, "" if gdm else "GDM isn't installed; the Login Screen page "
-                                                                   "has no effect"))
-    mode, path, name = helper.theme_location()
-    if mode == "alternatives":
-        detail = f"Managed with update-alternatives ({name}); Orbits adds its own choice and never edits " \
-                 "distribution files"
-    else:
-        detail = f"{path}" + ("" if os.path.exists(path) else " (missing)")
-    checks.append(Check("Login Screen", "Theme location", os.path.exists(os.path.realpath(path)), detail))
-    tool = shutil.which("glib-compile-resources")
-    checks.append(Check("Login Screen", "glib-compile-resources", bool(tool),
-                        "" if tool else "Needed to build the login theme (glib2 / libglib2.0-bin)"))
-    checks.append(Check("Login Screen", "dconf", bool(shutil.which("dconf")),
-                        "" if shutil.which("dconf") else "Needed for GDM settings"))
+    from orbits import login
+    names = {"gdm": "GDM", "sddm": "SDDM", "plasmalogin": "Plasma Login Manager"}
+    installed, running = login.installed(), login.active()
+    for manager in installed:
+        checks.append(Check("Login Screen", names[manager], True, "Starts with this system" if manager == running
+                            else "Installed, but this system starts another login manager", "info"))
+    if not installed:
+        checks.append(Check("Login Screen", "Login manager", False, "Orbits can customize GDM, SDDM and Plasma "
+                                                                    "Login Manager; none is installed"))
+    if "gdm" in installed:
+        mode, path, name = helper.theme_location()
+        if mode == "alternatives":
+            detail = f"Managed with update-alternatives ({name}); Orbits adds its own choice and never edits " \
+                     "distribution files"
+        else:
+            detail = f"{path}" + ("" if os.path.exists(path) else " (missing)")
+        checks.append(Check("Login Screen", "Theme location", os.path.exists(os.path.realpath(path)), detail))
+        tool = shutil.which("glib-compile-resources")
+        checks.append(Check("Login Screen", "glib-compile-resources", bool(tool),
+                            "" if tool else "Needed to build the login theme (glib2 / libglib2.0-bin)"))
+        checks.append(Check("Login Screen", "dconf", bool(shutil.which("dconf")),
+                            "" if shutil.which("dconf") else "Needed for GDM settings"))
 
     # boot splash
     ply = bool(shutil.which("plymouth-set-default-theme"))

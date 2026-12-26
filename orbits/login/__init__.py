@@ -1,7 +1,7 @@
 """Login screens. Each display manager has its own backend; none shares settings with the lock screen.
 
-A backend offers: values, tabs(), set(), build(), reset(), preview_command() and limitations().
-GDM keeps its original implementation in orbits.gdm.
+A backend offers: values, tabs(), set(), write_spec(), save_choices(), reset(), preview() and limitations().
+GDM keeps its original implementation in orbits.gdm; orbits.login.gdm presents it through the same interface.
 """
 import os
 from pathlib import Path
@@ -60,4 +60,7 @@ def backend(name):
     if name == "plasmalogin":
         from orbits.login.plasma import PlasmaLogin
         return PlasmaLogin()
+    if name == "gdm":
+        from orbits.login.gdm import GdmLogin
+        return GdmLogin()
     raise ValueError(f"Unsupported login manager: {name}")

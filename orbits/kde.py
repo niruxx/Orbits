@@ -561,6 +561,7 @@ class State:
         values["desktop"] = current_desktop_theme()
         values["sounds"] = read("kdeglobals", "Sounds", "Theme", "ocean")
         values["lock"] = {key: read("kscreenlockerrc", LOCK_IMAGE, key) or None for key in ("Image", "PreviewImage")}
+        values["lock_options"] = lock_options()
         return values
 
     def restore(self):
@@ -583,6 +584,8 @@ class State:
         attempt(now["sounds"] != old["sounds"], write, "kdeglobals", "Sounds", "Theme", old["sounds"])
         for key, value in old["lock"].items():
             attempt(now["lock"][key] != value, write, "kscreenlockerrc", LOCK_IMAGE, key, value)
+        for key, value in old["lock_options"].items():
+            attempt(now["lock_options"][key] != value, set_lock_option, key, value)
         if self.wallpapers is not None:
             try:
                 if wallpapers() != self.wallpapers:
