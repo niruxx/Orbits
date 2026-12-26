@@ -71,6 +71,8 @@ def validate_theme_file(path, relative, kind):
     text_name = name.startswith(('readme', 'license', 'copying', 'authors', 'ofl', 'changelog', 'copyright')) or name in {'gtkrc', 'metadata', 'theme.txt', 'theme.conf', '.orbits.json'}
     if kind == 'plasma-themes' and name in {'colors', 'plasmarc'}:
         text_name = True
+    if kind == 'plasma-decorations' and re.fullmatch(r'[\w .()+-]+rc', name):
+        text_name = True
     # Cursor files normally have no extension; identify their binary signature.
     if suffix not in TEXT_SUFFIXES | BINARY_SUFFIXES and not text_name and not header.startswith(b'Xcur'):
         raise ValueError(f'Unsupported theme asset type: {relative}')
@@ -121,15 +123,65 @@ def expand_svgz(root):
     for index, path in enumerate(sorted(Path(root).rglob('*.svgz'))):
         if index >= 2000 or path.is_symlink() or not path.is_file():
             raise ValueError('Invalid compressed theme artwork')
-        stream = zlib.decompressobj(31)
-        data = stream.decompress(path.read_bytes(), limit)
+        raw = path.read_bytes()
+        if raw.startswith(b'\x1f\x8b'):
+            stream = zlib.decompressobj(31)
+            data, complete = stream.decompress(raw, limit), stream.eof
+        else:  # plain SVG with a compressed name
+            data, complete = raw, len(raw) <= limit
         total += len(data)
-        if not stream.eof or total > 256 * 1024**2:
+        if not complete or total > 256 * 1024**2:
             raise ValueError('Compressed theme artwork exceeds its size limit')
         target = path.with_suffix('.svg')
         if not target.exists():
             target.write_bytes(data)
         path.unlink()
+
+
+def strip_svg_metadata(root):
+    """Drop comments, RDF metadata and external DTD names, which editors add and renderers ignore.
+
+    The result still has to pass validate_theme_tree, so anything that could load a resource is refused there.
+    """
+    for path in Path(root).rglob('*.svg'):
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 8 * 1024**2:
+            continue  # refused by validation
+        try:
+            text = path.read_text(encoding='utf-8-sig')
+        except UnicodeDecodeError:
+            continue
+        clean = re.sub(r'<!--.*?-->', '', text, flags=re.S)
+        clean = re.sub(r'<!DOCTYPE\s+svg(?:\s+PUBLIC\s+"[^"\[\]]*")?(?:\s+SYSTEM)?(?:\s+"[^"\[\]]*")?\s*>', '', clean)
+        clean = re.sub(r'<(?:svg:)?metadata\b[^>]*/>|<((?:svg:)?metadata)\b[^>]*>.*?</\1\s*>', '', clean, flags=re.S)
+        if clean != text:
+            path.write_text(clean, encoding='utf-8')
+
+
+def validate_package_tree(root):
+    """Limits for packages of QML and JavaScript, installed only with the user's consent.
+
+    Scripts are expected here; compiled programs and libraries, links and special files are not.
+    """
+    import os
+    root = Path(root)
+    count, total = 0, 0
+    for directory, dirs, files in os.walk(root, followlinks=False):
+        for name in dirs + files:
+            path = Path(directory)/name
+            if path.is_symlink():
+                raise ValueError('Package links are not supported')
+            if path.is_dir():
+                continue
+            if not path.is_file():
+                raise ValueError('Package contains a special file')
+            count += 1
+            total += path.stat().st_size
+            if count > 10000 or total > 1024**3 or path.stat().st_size > 512 * 1024**2:
+                raise ValueError('Package exceeds its size limits')
+            with path.open('rb') as stream:
+                header = stream.read(4)
+            if header.startswith((b'\x7fELF', b'MZ', b'\xca\xfe\xba\xbe', b'\xcf\xfa\xed\xfe')) or re.search(r'\.so(?:\.\d+)*$', name.lower()):
+                raise ValueError(f'Compiled programs are not allowed in a package: {path.relative_to(root)}')
 
 
 def validate_theme_tree(root, kind):

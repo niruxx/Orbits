@@ -12,13 +12,14 @@ FocusScope {
     function focusSearch() { search.forceActiveFocus() }
     DropArea { anchors.fill: parent; onDropped: drop => { if (drop.hasUrls) page.library.importFiles(drop.urls.map(String)) } }
     ColumnLayout {
-        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: 22 }
+        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: Theme.pageTop }
         spacing: 16
         PageHeader {
+            squeeze: 100
             Layout.fillWidth: true
             title: App.tr("Library")
             subtitle: App.tr("{n} installed wallpapers").replace("{n}", page.library.total)
-            SearchField { id: search; implicitWidth: 260; delay: 80; placeholderText: App.tr("Search your library…"); onSearched: t => page.library.setQuery(t) }
+            SearchField { id: search; Layout.fillWidth: true; Layout.preferredWidth: 260; delay: 80; placeholderText: App.tr("Search your library…"); onSearched: t => page.library.setQuery(t) }
             DropDown { visible: page.library.collections.length > 0; name: App.tr("Collection"); options: [{value: "", label: App.tr("All Collections")}].concat(page.library.collections.map(c => ({value: c, label: c}))); value: page.library.collection; onPicked: v => page.library.setCollection(v) }
             AppButton { symbol: "import"; text: App.tr("Import"); onClicked: Pick.files(App.tr("Import Wallpapers"), Pick.imageFilter, true, urls => page.library.importFiles(urls)) }
             MenuButton {

@@ -11,12 +11,14 @@ Flickable {
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     contentHeight: column.implicitHeight + 48
-    T.ScrollBar.vertical: Bar {}
+    property Item header: null
+    Component.onCompleted: { for (const child of column.children) if (child instanceof PageHeader) { child.pin = flick; header = child } }
+    T.ScrollBar.vertical: Bar { topPadding: flick.header ? flick.header.height + Theme.pageTop + 12 : 2 }
+    SmoothWheel { view: flick }
     ColumnLayout {
         id: column
         width: Math.min(flick.width - Theme.margin * 2, flick.maximum)
         x: Math.max(Theme.margin, (flick.width - width) / 2)
-        y: 8
         spacing: 26
     }
 }

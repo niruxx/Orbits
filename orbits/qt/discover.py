@@ -10,7 +10,7 @@ from orbits.sources import SOURCES
 
 FILTERS = {"all": ("All", "grid"), "wallpaper": ("Wallpapers", "image"), "theme": ("Themes", "palette"), "icons": ("Icons", "icons"),
            "cursors": ("Cursors", "cursor")}
-THEME_KINDS = ("plasma-colors", "plasma-themes", "gtk", "shell", "icons", "cursors")
+THEME_KINDS = ("plasma-global", "kwin-effects", "plasma-decorations", "plasma-widgets", "plasma-colors", "plasma-themes", "gtk", "shell", "icons", "cursors")
 
 
 class HomePage(Controller):
@@ -34,7 +34,7 @@ class HomePage(Controller):
             browse = Browse(self.app, source, self.app.library.lib)
             self.sections.append({"id": source.id, "kind": "wallpaper", "title": tr(source.name), "page": source.id, "browse": browse})
         for kind in THEME_KINDS:
-            if kind.startswith("plasma-") and desktop != "kde" or kind == "shell" and desktop != "gnome":
+            if kind.startswith(("plasma-", "kwin-")) and desktop != "kde" or kind == "shell" and desktop != "gnome":
                 continue
             page = self.app.themePage(kind)
             browse = ThemeBrowse(self.app, page.discover.source, page.manager, page, "theme")

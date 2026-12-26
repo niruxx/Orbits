@@ -18,9 +18,13 @@ from orbits.qt.core import Preview, file_url, plain, tr
 
 QML = PACKAGE_DIR / "qml"
 KIND_ICONS = {"gtk": "window", "gtk1": "window", "gtk2": "window", "shell": "panel", "icons": "icons", "cursors": "cursor", "plymouth": "power",
-              "sounds": "sound", "terminal": "terminal", "plasma-colors": "palette", "plasma-themes": "panel"}
+              "sounds": "sound", "terminal": "terminal", "plasma-colors": "palette", "plasma-themes": "panel", "plasma-global": "looks",
+              "plasma-decorations": "window", "kwin-effects": "sparkles", "kwin-scripts": "code", "kwin-switchers": "stack", "plasma-splash": "play",
+              "plasma-widgets": "icons", "plasma-wallpapers": "image"}
 SOURCE_ICONS = {"kde": "bag", "wallhaven": "image", "bing": "sun", "nasa": "planet", "openverse": "globe", "reddit": "reddit"}
-THEME_ORDER = ("gtk", "gtk1", "gtk2", "plasma-global", "plasma-colors", "plasma-themes", "shell", "sounds", "terminal", "icons", "cursors", "plymouth")
+PLASMA_ORDER = ("plasma-global", "plasma-colors", "plasma-themes", "plasma-decorations", "kwin-effects", "kwin-scripts", "kwin-switchers",
+                "plasma-splash", "plasma-widgets", "plasma-wallpapers")
+THEME_ORDER = ("gtk", "gtk1", "gtk2", "shell", "sounds", "terminal", "icons", "cursors", "plymouth")
 
 
 def navigation():
@@ -28,12 +32,11 @@ def navigation():
     from orbits.sources import SOURCES
     from orbits.themes import KINDS
     item = lambda id_, title, icon: {"id": id_, "title": tr(title), "icon": icon}
-    themes = []
-    for kind in (*THEME_ORDER, *(k for k in KINDS if k not in THEME_ORDER)):
-        if kind == "plasma-global":
-            themes.append(item("plasma-global", "Global Themes", "looks"))
-        else:
-            themes.append(item("theme-" + kind, KINDS[kind].title, KIND_ICONS.get(kind, "palette")))
+    from orbits.desktop import detect
+    pages = lambda kinds: [item("theme-" + kind, KINDS[kind].title, KIND_ICONS.get(kind, "palette")) for kind in kinds]
+    themes = {"title": tr("Themes"), "items": [*pages((*THEME_ORDER, *(k for k in KINDS if k not in THEME_ORDER + PLASMA_ORDER))),
+                                               item("app-colors", "App Colors", "drop"), item("bootloader", "Bootloader Themes", "disk")]}
+    plasma = {"title": tr("KDE Plasma"), "items": pages(PLASMA_ORDER)}
     return [
         {"title": tr("Discover"), "items": [item("home", "Home", "home")]},
         {"title": tr("Wallpapers"), "items": [item(s.id, s.name, SOURCE_ICONS.get(s.id, "image")) for s in SOURCES]},
@@ -41,11 +44,33 @@ def navigation():
                                               item("updates", "Updates", "updates"), item("downloads", "Downloads", "download")]},
         {"title": tr("Fonts"), "items": [*(item(s.id, s.name, "code" if s.id == "nerd-fonts" else "font") for s in FONT_SOURCES),
                                          item("my-fonts", "My Fonts", "type")]},
-        {"title": tr("Themes"), "items": [*themes, item("app-colors", "App Colors", "drop"), item("bootloader", "Bootloader Themes", "disk")]},
+        *((plasma, themes) if detect() == "kde" else (themes, plasma)),
         {"title": tr("System"), "items": [item("gdm", "Login Screen", "user"), item("lock-screen", "Lock Screen", "lock"),
                                           item("system-check", "System Check", "check-system")]},
         {"title": tr("Settings"), "items": [item("settings", "Settings", "settings")]},
     ]
+
+
+def window_buttons():
+    """Title bar buttons as the desktop arranges them: {"left": [...], "right": [...]}."""
+    from orbits.desktop import detect
+    desktop, left, right = detect(), [], ["minimize", "maximize", "close"]
+    if desktop == "kde":
+        from orbits import kde
+        names = {"I": "minimize", "A": "maximize", "X": "close"}
+        left, right = ([names[c] for c in kde.read("kwinrc", "org.kde.kdecoration2", key, default) if c in names]
+                       for key, default in (("ButtonsOnLeft", "MS"), ("ButtonsOnRight", "HIAX")))
+    elif desktop in ("gnome", "budgie", "cinnamon"):
+        schema = "org.cinnamon.desktop.wm.preferences" if desktop == "cinnamon" else "org.gnome.desktop.wm.preferences"
+        source = Gio.SettingsSchemaSource.get_default()
+        if source is not None and source.lookup(schema, True):
+            sides = (Gio.Settings.new(schema).get_string("button-layout") + ":").split(":")
+            left, right = ([n for n in side.split(",") if n in ("minimize", "maximize", "close")] for side in sides[:2])
+    elif desktop in ("niri", "hyprland"):
+        right = ["close"]
+    if "close" not in left + right:
+        right.append("close")
+    return {"left": left, "right": right}
 
 
 class App(QObject):
@@ -66,7 +91,7 @@ class App(QObject):
         self.service, self.window = service, None
         self._navigation = navigation()
         self._pages = {i["id"]: i for g in self._navigation for i in g["items"]}
-        start = settings.get("default_source")
+        start = self._alias(settings.get("default_source"))
         self._page = start if start in self._pages else "kde"
         self._callbacks, self._next, self._themes, self._browse = {}, 1, {}, {}
         self._rejections, self._seen = [], []
@@ -182,11 +207,6 @@ class App(QObject):
         from orbits.qt.themes import BootPage
         return self._lazy("boot", BootPage)
 
-    @Property("QObject*", constant=True)
-    def globalThemes(self):
-        from orbits.qt.themes import GlobalThemes
-        return self._lazy("global-themes", GlobalThemes)
-
     def themePage(self, kind):
         from orbits.qt.themes import ThemePage
         if kind not in self._themes:
@@ -226,10 +246,16 @@ class App(QObject):
             return "FontBrowsePage"
         return {"home": "HomePage", "looks": "LooksPage", "library": "LibraryPage", "updates": "UpdatesPage", "downloads": "DownloadsPage",
                 "my-fonts": "FontsPage", "app-colors": "ColorsPage", "bootloader": "BootPage", "gdm": "LoginPage", "lock-screen": "LockPage",
-                "plasma-global": "GlobalThemesPage", "system-check": "SystemCheckPage", "settings": "SettingsPage"}[page]
+                "system-check": "SystemCheckPage", "settings": "SettingsPage"}[page]
+
+    @staticmethod
+    def _alias(page):
+        """Page ids from earlier versions."""
+        return {"plasma-global": "theme-plasma-global"}.get(page, page)
 
     @Slot(str)
     def navigate(self, page):
+        page = self._alias(page)
         if page in self._pages:
             self._page = page
             self.pageChanged.emit()
@@ -439,6 +465,10 @@ class App(QObject):
     def saveWindowSize(self, width, height):
         settings.data["window_width"], settings.data["window_height"] = width, height
         settings.save()
+
+    @Property("QVariantMap", constant=True)
+    def windowButtons(self):
+        return window_buttons()
 
     @Property(bool, constant=True)
     def firstRun(self):

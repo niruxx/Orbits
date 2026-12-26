@@ -19,7 +19,7 @@ GridView {
     cellHeight: Math.ceil(cardHeight + gap)
     clip: true
     reuseItems: true
-    cacheBuffer: Math.max(0, height / 2)
+    cacheBuffer: Math.max(0, height)
     boundsBehavior: Flickable.StopAtBounds
     keyNavigationEnabled: true
     activeFocusOnTab: true
@@ -31,5 +31,7 @@ GridView {
     onContentYChanged: if (contentHeight - contentY - height < height) nearEnd()
     onCountChanged: Qt.callLater(() => { if (contentHeight < height) nearEnd() })
     T.ScrollBar.vertical: Bar {}
-    add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.normal } }
+    SmoothWheel { view: grid }
+    add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.slow; easing.type: Easing.OutCubic } }
+    removeDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: Theme.slow; easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic } }
 }

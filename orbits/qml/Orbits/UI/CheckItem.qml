@@ -11,7 +11,7 @@ T.CheckBox {
     indicator: Rectangle {
         width: 20; height: 20; radius: 5
         anchors.verticalCenter: parent.verticalCenter
-        color: control.checked ? Theme.accent : control.hovered ? Theme.hover : "transparent"
+        color: control.checked ? Theme.accent : control.hovered ? Theme.hover : Theme.clear(Theme.hover)
         border { width: control.checked ? 0 : 1.5; color: Theme.faint }
         Icon { anchors.centerIn: parent; name: "check"; size: 15; color: Theme.accentInk; visible: control.checked }
         FocusRing { target: control; radius: 8 }

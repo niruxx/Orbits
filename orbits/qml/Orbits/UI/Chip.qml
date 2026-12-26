@@ -24,6 +24,7 @@ T.Button {
         radius: height / 2
         color: control.checked ? Theme.accent : control.down ? Theme.pressed : control.hovered ? Theme.hover : Theme.field
         border { width: control.checked ? 0 : 1; color: Theme.border }
+        Behavior on color { ColorAnimation { duration: Theme.fast } }
         FocusRing { target: control; radius: 19 }
     }
 }

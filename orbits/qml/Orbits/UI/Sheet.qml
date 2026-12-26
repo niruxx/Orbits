@@ -24,9 +24,9 @@ T.Popup {
     implicitHeight: header.implicitHeight + column.implicitHeight + (footerRow.children.length ? footerBox.implicitHeight : 0) + 50
     padding: 0
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
-    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.normal } NumberAnimation { property: "scale"; from: 0.98; to: 1; duration: Theme.normal; easing.type: Easing.OutCubic } }
-    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast } }
-    T.Overlay.modal: Rectangle { color: Theme.scrim }
+    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.normal; easing.type: Easing.OutCubic } NumberAnimation { property: "scale"; from: 0.95; to: 1; duration: Theme.slow; easing.type: Easing.OutCubic } }
+    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast; easing.type: Easing.OutCubic } NumberAnimation { property: "scale"; to: 0.97; duration: Theme.fast; easing.type: Easing.InCubic } }
+    T.Overlay.modal: Rectangle { color: Theme.scrim; radius: Theme.windowRadius; Behavior on opacity { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } } }
     background: Rectangle { color: Theme.background; radius: Theme.radiusLarge; border { width: 1; color: Theme.border } }
     contentItem: ColumnLayout {
         spacing: 0
@@ -57,6 +57,7 @@ T.Popup {
             boundsBehavior: Flickable.StopAtBounds
             interactive: contentHeight > height
             T.ScrollBar.vertical: Bar {}
+            SmoothWheel { view: flick }
             ColumnLayout { id: column; x: 24; y: 4; width: flick.width - 48; spacing: sheet.spacing }
         }
         Rectangle {

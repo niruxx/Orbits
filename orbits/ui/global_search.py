@@ -19,7 +19,7 @@ class SearchDialog(Adw.Dialog):
                 self.records.append(dict(id='font:system:'+family, kind='font', title=family,
                                          page='my-fonts', detail=_("System Font"), key=family))
         managed = {record['key'] for record in self.records if record['kind']=='theme'}
-        for kind in themes.KINDS:
+        for kind in (k for k in themes.KINDS if k not in themes.ADDON_KINDS):
             for theme in themes.installed(kind):
                 if theme.meta.get('key') not in managed:
                     self.records.append(dict(id=f'theme:{kind}:{theme.name}', kind='theme', title=theme.display,

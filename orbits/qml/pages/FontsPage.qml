@@ -21,14 +21,17 @@ FocusScope {
         reuseItems: true
         bottomMargin: 32
         model: page.fonts.familyRows
-        T.ScrollBar.vertical: Bar {}
+        T.ScrollBar.vertical: Bar { topPadding: 72 }
+        SmoothWheel { view: list }
         header: ColumnLayout {
+            z: 3
             x: Theme.margin
             width: list.width - Theme.margin * 2
             spacing: 26
             PageHeader {
+                pin: list
                 Layout.fillWidth: true
-                Layout.topMargin: 22
+                Layout.topMargin: Theme.pageTop
                 title: App.tr("My Fonts")
                 subtitle: App.tr("Manage and apply fonts")
                 AppButton { symbol: "import"; text: App.tr("Import"); onClicked: Pick.files(App.tr("Import Fonts"), [App.tr("Fonts and ZIP archives") + " (*.ttf *.otf *.ttc *.otc *.zip)"], true, urls => page.fonts.importFiles(urls)) }

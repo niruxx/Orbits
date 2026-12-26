@@ -18,21 +18,25 @@ FocusScope {
         anchors.fill: parent
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        cacheBuffer: 400
+        cacheBuffer: 1600
         spacing: 30
         bottomMargin: 32
         model: page.ids
-        T.ScrollBar.vertical: Bar {}
+        T.ScrollBar.vertical: Bar { topPadding: 72 }
+        SmoothWheel { view: list }
         header: ColumnLayout {
+            z: 3
             width: list.width - Theme.margin * 2
             x: Theme.margin
             spacing: 18
             PageHeader {
+                pin: list
+                squeeze: 140
                 Layout.fillWidth: true
-                Layout.topMargin: 22
+                Layout.topMargin: Theme.pageTop
                 title: App.tr("Home")
                 subtitle: App.tr("Discover wallpapers, themes, icons and more")
-                SearchField { id: search; placeholderText: App.tr("Search every store…"); implicitWidth: 300; delay: 500; text: page.home.query; onSearched: t => page.home.setQuery(t); Component.onCompleted: page.searchItem = search }
+                SearchField { id: search; placeholderText: App.tr("Search every store…"); Layout.fillWidth: true; Layout.preferredWidth: 300; delay: 500; text: page.home.query; onSearched: t => page.home.setQuery(t); Component.onCompleted: page.searchItem = search }
                 DropDown { name: App.tr("Source"); options: page.home.sources; value: page.home.source; onPicked: v => page.home.setSource(v) }
                 IconButton { outlined: true; symbol: "refresh"; text: App.tr("Refresh"); onClicked: page.home.refresh() }
             }

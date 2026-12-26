@@ -71,7 +71,7 @@ Sheet {
                     Accessible.name: modelData.name
                     onClicked: sheet.fonts.copy(modelData.character)
                     contentItem: Txt { text: glyph.modelData.character; font.pixelSize: 21; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    background: Rectangle { radius: 6; color: glyph.hovered ? Theme.hover : "transparent"; FocusRing { target: glyph } }
+                    background: Rectangle { radius: 6; color: glyph.hovered ? Theme.hover : Theme.clear(Theme.hover); FocusRing { target: glyph } }
                     Tip { text: glyph.modelData.name; shown: glyph.hovered }
                 }
             }

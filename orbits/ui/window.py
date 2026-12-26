@@ -77,9 +77,9 @@ class OrbitsWindow(Adw.ApplicationWindow):
                     ("collection", "downloads", "Downloads", "folder-download-symbolic")]
         entries += [("fonts", s.id, s.name, s.icon) for s in FONT_SOURCES]
         entries += [("fonts", "my-fonts", "My Fonts", "preferences-desktop-font-symbolic")]
-        from orbits.themes import KINDS
+        from orbits.themes import ADDON_KINDS, KINDS
 
-        entries += [("themes", f"theme-{k.id}", k.title, k.icon) for k in KINDS.values()]
+        entries += [("themes", f"theme-{k.id}", k.title, k.icon) for k in KINDS.values() if k.id not in ADDON_KINDS]
         entries += [("themes", "app-colors", "App Colors", "preferences-color-symbolic")]
         entries += [("themes", "bootloader", "Bootloader Themes", "drive-harddisk-symbolic")]
         entries += [("system", "gdm", "Login Screen", "system-lock-screen-symbolic")]

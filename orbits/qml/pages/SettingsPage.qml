@@ -13,7 +13,7 @@ FocusScope {
     PageScroll {
         anchors.fill: parent
         maximum: 860
-        PageHeader { Layout.fillWidth: true; Layout.topMargin: 14; title: App.tr("Settings"); subtitle: App.tr("Changes are saved immediately") }
+        PageHeader { Layout.fillWidth: true; Layout.topMargin: Theme.pageTop; title: App.tr("Settings"); subtitle: App.tr("Changes are saved immediately") }
         ChipRow { Layout.fillWidth: true; name: App.tr("Settings"); options: page.tabs.map(t => ({value: t.id, label: t.title})); value: page.tab; onPicked: v => page.tab = v }
         FormView { Layout.fillWidth: true; form: page.settings; sections: (page.tabs.find(t => t.id === page.tab) ?? page.tabs[0]).sections }
     }

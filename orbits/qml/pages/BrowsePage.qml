@@ -11,7 +11,7 @@ FocusScope {
     function focusSearch() { view.focusSearch() }
     Catalogue {
         id: view
-        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: 22 }
+        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: Theme.pageTop }
         browse: page.browse
         title: page.browse.title
         subtitle: page.browse.subtitle

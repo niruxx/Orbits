@@ -181,3 +181,4 @@ orbits/qml/pages/ThemesPage.qml
 orbits/qml/pages/Toasts.qml
 orbits/qml/pages/UpdatesPage.qml
 orbits/qml/pages/Welcome.qml
+orbits/qml/Orbits/UI/WindowButtons.qml

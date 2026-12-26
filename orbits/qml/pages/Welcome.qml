@@ -17,13 +17,15 @@ Rectangle {
         {icon: "check", title: App.tr("You're All Set"), body: App.tr("Where would you like to start?"), start: true}]
     readonly property var current: steps[step]
     color: Theme.background
+    radius: Theme.windowRadius
     focus: true
     function next() { if (step === steps.length - 1) done(""); else step++ }
     Keys.onRightPressed: next()
     Keys.onLeftPressed: if (step > 0) step--
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true }
+    WindowDrag { width: parent.width; height: 64 }
     IconButton { x: 16; y: 16; visible: welcome.step > 0; symbol: "chevron-left"; text: App.tr("Back"); onClicked: welcome.step-- }
-    AppButton { anchors { right: parent.right; top: parent.top; margins: 16 } kind: "flat"; text: App.tr("Skip"); visible: !welcome.current.start; onClicked: welcome.done("") }
+    AppButton { anchors { right: parent.right; top: parent.top; margins: 16; rightMargin: Theme.controlsWidth } kind: "flat"; text: App.tr("Skip"); visible: !welcome.current.start; onClicked: welcome.done("") }
     ColumnLayout {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -30

@@ -152,7 +152,7 @@ def desktop_themes():
 
 
 def global_themes():
-    """Installed Global Themes only: they contain QML, so Orbits never downloads them."""
+    """Installed Global Themes."""
     out = []
     for name, path in _found("plasma/look-and-feel", "*").items():
         if not (path / "contents").is_dir():
@@ -562,6 +562,8 @@ class State:
         values["sounds"] = read("kdeglobals", "Sounds", "Theme", "ocean")
         values["lock"] = {key: read("kscreenlockerrc", LOCK_IMAGE, key) or None for key in ("Image", "PreviewImage")}
         values["lock_options"] = lock_options()
+        from orbits.plasma_addons import snapshot
+        values["addons"] = snapshot()
         return values
 
     def restore(self):
@@ -586,6 +588,8 @@ class State:
             attempt(now["lock"][key] != value, write, "kscreenlockerrc", LOCK_IMAGE, key, value)
         for key, value in old["lock_options"].items():
             attempt(now["lock_options"][key] != value, set_lock_option, key, value)
+        from orbits.plasma_addons import restore
+        attempt(now["addons"] != old["addons"], restore, old["addons"])
         if self.wallpapers is not None:
             try:
                 if wallpapers() != self.wallpapers:

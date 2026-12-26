@@ -20,6 +20,7 @@ FocusScope {
         spacing: 14
         PageHeader {
             id: header
+            squeeze: 180
             Layout.fillWidth: true
             title: view.title
             subtitle: view.subtitle
@@ -91,6 +92,7 @@ FocusScope {
                 onAtYEndChanged: if (atYEnd) view.browse.loadMore()
                 Keys.onReturnPressed: if (currentIndex >= 0) view.browse.openDetail(view.browse.rows.get(currentIndex).key)
                 T.ScrollBar.vertical: Bar {}
+                SmoothWheel { view: list }
                 delegate: T.ItemDelegate {
                     id: line
                     required property int index
@@ -105,7 +107,7 @@ FocusScope {
                     height: 68
                     Accessible.name: title + ", " + author
                     onClicked: view.browse.openDetail(key)
-                    background: Rectangle { radius: Theme.radius; color: line.hovered ? Theme.hover : "transparent"; FocusRing { visible: line.ListView.isCurrentItem && list.activeFocus; inset: 0 } }
+                    background: Rectangle { radius: Theme.radius; color: line.hovered ? Theme.hover : Theme.clear(Theme.hover); FocusRing { visible: line.ListView.isCurrentItem && list.activeFocus; inset: 0 } }
                     contentItem: RowLayout {
                         spacing: 14
                         Thumb { Layout.leftMargin: 8; implicitWidth: 84; implicitHeight: 54; radius: 6; decode: 320; source: line.image; behind: line.hovered ? Theme.hover : Theme.background }

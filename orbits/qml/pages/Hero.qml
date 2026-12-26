@@ -13,7 +13,23 @@ Item {
     readonly property var browse: item ? App.homePage.browse(item.source) : null
     visible: item !== null
     implicitHeight: visible ? Math.max(200, Math.min(300, width / 3.6)) : 0
-    Thumb { id: image; anchors.fill: parent; source: hero.item?.image ?? ""; decode: 1920; rounded: false }
+    // Stacked in order, each fading over the one before it, so the background never shows through.
+    Repeater {
+        model: hero.items.length
+        Thumb {
+            required property int index
+            readonly property bool near: Math.abs(index - hero.index) <= 1
+            property bool wanted: near
+            onNearChanged: if (near) wanted = true
+            anchors.fill: parent
+            source: wanted ? hero.items[index]?.image ?? "" : ""
+            decode: 1920
+            rounded: false
+            opacity: index <= hero.index ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Theme.slow; easing.type: Easing.InOutQuad } }
+        }
+    }
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
@@ -53,7 +69,7 @@ Item {
                 implicitWidth: 24; implicitHeight: 24
                 Accessible.name: modelData.reason
                 onClicked: hero.index = index
-                background: Item { Rectangle { anchors.centerIn: parent; width: dot.index === hero.index ? 20 : 8; height: 8; radius: 4; color: "#ffffff"; opacity: dot.index === hero.index ? 1 : 0.55 } FocusRing { target: dot; radius: 12 } }
+                background: Item { Rectangle { anchors.centerIn: parent; width: dot.index === hero.index ? 20 : 8; Behavior on width { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } } height: 8; radius: 4; color: "#ffffff"; opacity: dot.index === hero.index ? 1 : 0.55 } FocusRing { target: dot; radius: 12 } }
             }
         }
     }

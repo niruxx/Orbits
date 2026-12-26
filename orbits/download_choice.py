@@ -1,7 +1,7 @@
 """Remember a store item's file name, never a possibly stale signed download URL."""
 import re
 
-_ARCHIVE = re.compile(r'\.(zip|tar(\.\w+)?|tgz|txz|tbz2?)$', re.I)
+_ARCHIVE = re.compile(r'\.(zip|tar(\.\w+)?|tgz|txz|tbz2?|kwinscript|plasmoid)$', re.I)
 
 
 def select_download(item, explicit=None, *, prefer_archive=False):

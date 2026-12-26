@@ -10,5 +10,5 @@ Rectangle {
     clip: true
     Accessible.role: Accessible.ProgressBar
     Accessible.name: Math.round(value * 100) + "%"
-    Rectangle { height: parent.height; radius: 2; color: Theme.accent; width: Math.max(0.04, Math.min(1, line.value)) * parent.width; Behavior on width { NumberAnimation { duration: Theme.normal } } }
+    Rectangle { height: parent.height; radius: 2; color: Theme.accent; width: Math.max(0.04, Math.min(1, line.value)) * parent.width; Behavior on width { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } } }
 }

@@ -53,8 +53,19 @@ QtObject {
     readonly property int gap: 8
     readonly property int margin: 28
     readonly property int sidebarWidth: 264
-    readonly property int fast: App.appearance.reduce_motion ? 0 : 110
-    readonly property int normal: App.appearance.reduce_motion ? 0 : 180
+    readonly property int fast: App.appearance.reduce_motion ? 0 : 150
+    readonly property int normal: App.appearance.reduce_motion ? 0 : 260
+    readonly property int slow: App.appearance.reduce_motion ? 0 : 380
+    readonly property int sidebarRail: 64
+    // Height of the row with the window buttons in narrow windows, where pages start below it.
+    readonly property int titleBar: 48
+    // Distance from the top of the window to a page's first line. The window buttons share that line.
+    readonly property int pageTop: 14
+    // Space the window buttons take from the right edge; the main window sets both.
+    property real controlsWidth: 0
+    property real controlsInset: 0
+    // Corner radius of the window; the main window sets it to 0 when maximized or decorated by the desktop.
+    property real windowRadius: 0
 
     readonly property int small: 12
     readonly property int body: 14
@@ -81,5 +92,7 @@ QtObject {
                 return mix(c, goal, t)
         return goal
     }
+    // The invisible version of a color. Fading from "transparent" would pass through gray, because that is invisible black.
+    function clear(c) { c = asColor(c); return Qt.rgba(c.r, c.g, c.b, 0) }
     function hex(c) { return asColor(c).toString().slice(-6) }
 }

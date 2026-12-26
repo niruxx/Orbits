@@ -18,7 +18,7 @@ FocusScope {
             Layout.fillHeight: true
             maximum: 860
             spacing: 22
-            PageHeader { Layout.fillWidth: true; Layout.topMargin: 14; title: App.tr("Lock Screen"); subtitle: App.tr("Shown when your session is locked; separate from the login screen") }
+            PageHeader { Layout.fillWidth: true; Layout.topMargin: Theme.pageTop; title: App.tr("Lock Screen"); subtitle: App.tr("Shown when your session is locked; separate from the login screen") }
             EmptyState { Layout.fillWidth: true; Layout.topMargin: 60; visible: !page.lock.supported; icon: "lock"; title: App.tr("Not Available on This Desktop"); text: page.lock.explanation }
             Item {
                 Layout.alignment: Qt.AlignHCenter

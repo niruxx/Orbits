@@ -56,6 +56,8 @@ class Kind:
     search_dirs: tuple
     system_base: str    # helper destination key: themes | icons | plymouth
     default: str        # value meaning "GNOME default"
+    code: bool = False      # contains QML or JavaScript: installing needs consent
+    switches: bool = False  # any number can be on at the same time
 
     def matches(self, d: Path) -> bool:
         return _MATCHERS[self.id](d)
@@ -124,14 +126,37 @@ def _is_plasma_theme(d):
         and any((d / f).exists() for f in ("widgets", "colors", "dialogs"))
 
 
+def _package(kind):
+    def matches(d):
+        from orbits.plasma_addons import is_package
+        return is_package(kind, d)
+    return matches
+
+
+def _is_decoration(d):
+    from orbits.plasma_addons import is_decoration
+    return is_decoration(d)
+
+
+ADDON_KINDS = ("plasma-global", "plasma-decorations", "kwin-effects", "kwin-scripts", "kwin-switchers", "plasma-splash",
+               "plasma-widgets", "plasma-wallpapers")
 _MATCHERS = {"gtk": _is_gtk, "shell": _is_shell, "icons": _is_icons, "cursors": _is_cursors,
              "plymouth": _is_plymouth, "gtk2": _is_gtk2, "gtk1": _is_gtk1, "sounds": _is_sounds, "terminal": _is_terminal,
-             "plasma-colors": _is_plasma_colors, "plasma-themes": _is_plasma_theme}
+             "plasma-colors": _is_plasma_colors, "plasma-themes": _is_plasma_theme,
+             "plasma-decorations": _is_decoration, **{k: _package(k) for k in ADDON_KINDS if k != "plasma-decorations"}}
 
 THEME_DIRS = (USER_THEMES, HOME / ".themes", Path("/usr/local/share/themes"), Path("/usr/share/themes"))
 ICON_DIRS = (USER_ICONS, HOME / ".icons", Path("/usr/local/share/icons"), Path("/usr/share/icons"))
 
 SOUND_DIRS = (USER_SOUNDS, Path("/usr/local/share/sounds"), Path("/usr/share/sounds"))
+
+
+
+def _addon(identifier, title, noun, icon, category, tagline, folders, default, **flags):
+    bases = (DATA_HOME, Path("/usr/local/share"), Path("/usr/share"))
+    return Kind(identifier, title, noun, icon, category, tagline, DATA_HOME / folders[0],
+                tuple(base / folder for base in bases for folder in folders), "", default, **flags)
+
 
 KINDS = {
     "gtk2": Kind("gtk2", "GTK2 Themes", "GTK2 theme", "applications-graphics-symbolic", "136",
@@ -160,8 +185,16 @@ KINDS = {
                           "Panels, widgets and the application launcher", USER_PLASMA_THEMES,
                           (USER_PLASMA_THEMES, Path("/usr/local/share/plasma/desktoptheme"),
                            Path("/usr/share/plasma/desktoptheme")), "", "default"),
+    "plasma-global": _addon("plasma-global", "Global Themes", "Global Theme", "user-desktop-symbolic", "722", "Complete Plasma looks in one step", ("plasma/look-and-feel",), "org.kde.breeze.desktop", code=True),
+    "plasma-decorations": _addon("plasma-decorations", "Window Decorations", "window decoration", "focus-windows-symbolic", "717", "Title bars and window buttons for every app", ("aurorae/themes",), "Breeze"),
+    "kwin-effects": _addon("kwin-effects", "Desktop Effects", "desktop effect", "applications-graphics-symbolic", "719", "KWin animations for windows and desktops", ("kwin/effects", "kwin-wayland/effects"), "", code=True, switches=True),
+    "kwin-scripts": _addon("kwin-scripts", "KWin Scripts", "KWin script", "utilities-terminal-symbolic", "720", "Tiling, snapping and other window management", ("kwin/scripts", "kwin-wayland/scripts"), "", code=True, switches=True),
+    "kwin-switchers": _addon("kwin-switchers", "Task Switchers", "task switcher", "focus-windows-symbolic", "721", "The window list shown with Alt+Tab", ("kwin/tabbox", "kwin-wayland/tabbox"), "thumbnail_grid", code=True),
+    "plasma-splash": _addon("plasma-splash", "Splash Screens", "splash screen", "system-reboot-symbolic", "716", "Shown while Plasma signs you in", ("plasma/look-and-feel",), "org.kde.breeze.desktop", code=True),
+    "plasma-widgets": _addon("plasma-widgets", "Plasma Widgets", "widget", "view-app-grid-symbolic", "705", "Add-ons for panels and the desktop", ("plasma/plasmoids",), "", code=True),
+    "plasma-wallpapers": _addon("plasma-wallpapers", "Wallpaper Plugins", "wallpaper plugin", "preferences-desktop-wallpaper-symbolic", "715", "Animated and interactive desktop backgrounds", ("plasma/wallpapers",), "org.kde.image", code=True),
 }
-PLASMA_KINDS = ("plasma-colors", "plasma-themes")
+PLASMA_KINDS = ("plasma-colors", "plasma-themes", *ADDON_KINDS)
 
 
 class ThemeStoreSource(OcsSource):
@@ -200,6 +233,7 @@ class InstalledTheme:
     managed: bool       # installed by Orbits (and so safe to remove)
     display: str
     meta: dict
+    info: object = None  # plasma_addons.Info for packages
 
     @property
     def removable(self):
@@ -229,7 +263,7 @@ def installed(kind_id) -> list[InstalledTheme]:
                 continue
             seen.add(d.name)
             marker = _read_marker(d)
-            display = d.name
+            display, info = d.name, None
             if kind_id in ("icons", "cursors"):
                 kf = _index_theme(d)
                 if kf:
@@ -237,11 +271,21 @@ def installed(kind_id) -> list[InstalledTheme]:
                         display = kf.get_string("Icon Theme", "Name") or d.name
                     except GLib.Error:
                         pass
+            elif kind_id in ADDON_KINDS and kind_id != "plasma-decorations":
+                from orbits.plasma_addons import read_info
+                info = read_info(d)
+                if info.internal:
+                    continue
+                display = info.name
             elif kind_id == "plymouth":
                 display = _plymouth_name(d) or d.name
             user = str(d).startswith(str(HOME))
             out.append(InstalledTheme(kind_id, d.name, d, "user" if user else "system", marker is not None,
-                                      display, marker or {}))
+                                      display, marker or {}, info))
+    if kind_id == "kwin-effects":
+        from orbits.plasma_addons import builtin_effects
+        out += [InstalledTheme(kind_id, name, None, "system", False, info.name, {}, info)
+                for name, info in builtin_effects().items() if name not in seen]
     return out
 
 
@@ -301,7 +345,26 @@ def plymouth_current():
     return KINDS["plymouth"].default
 
 
+def active(kind_id):
+    """The names in use: several for effects, scripts and wallpaper plugins, otherwise at most one."""
+    if kind_id not in ADDON_KINDS:
+        return {current(kind_id)}
+    from orbits.desktop import detect
+    if detect() != "kde":
+        return set()
+    from orbits import kde, plasma_addons as addons
+    if KINDS[kind_id].switches:
+        return addons.enabled(kind_id, KINDS[kind_id].search_dirs)
+    if kind_id == "plasma-wallpapers":
+        return addons.current_wallpaper_plugins()
+    getter = {"plasma-global": kde.current_global_theme, "plasma-decorations": addons.current_decoration,
+              "kwin-switchers": addons.current_switcher, "plasma-splash": addons.current_splash}.get(kind_id)
+    return {getter()} if getter else set()
+
+
 def current(kind_id):
+    if kind_id in ADDON_KINDS:
+        return next(iter(sorted(active(kind_id))), None) if not KINDS[kind_id].switches else None
     if kind_id in ("gtk1", "gtk2"):
         return legacy_current(kind_id)
     if kind_id in PLASMA_KINDS or kind_id == "sounds":
@@ -365,6 +428,31 @@ def _enable_user_theme_extension():
         return True
 
 
+def _require_plasma(kind):
+    from orbits.desktop import detect
+    if detect() != "kde":
+        raise RuntimeError(f"{kind.title} require a KDE Plasma session")
+
+
+def _verify_installed(kind, name):
+    from orbits.integrity import verify_tree
+    for base in kind.search_dirs:
+        if (base / name).is_dir():
+            verify_tree(base / name)
+            return
+
+
+@reversible("Desktop add-on changed")
+def switch(kind_id, name, on):
+    """Turn a KWin effect or script on or off. Returns the names it replaced."""
+    from orbits.plasma_addons import set_enabled
+    kind = KINDS[kind_id]
+    _require_plasma(kind)
+    if on:
+        _verify_installed(kind, name)
+    return set_enabled(kind_id, name, on, kind.search_dirs)
+
+
 @reversible("Theme applied")
 def apply(kind_id, name):
     """Apply a user-session theme. Plymouth goes through the privileged helper instead."""
@@ -380,11 +468,13 @@ def apply(kind_id, name):
         raise RuntimeError("This color scheme changed after it was installed. Reinstall it before applying.")
     if kind_id in ("gtk1", "gtk2"):
         apply_legacy(kind_id, name)
+    elif kind_id in ADDON_KINDS:
+        from orbits import plasma_addons
+        _require_plasma(kind)
+        plasma_addons.apply(kind_id, name, kind.search_dirs)
     elif kind_id in PLASMA_KINDS:
         from orbits import kde
-        from orbits.desktop import detect
-        if detect() != "kde":
-            raise RuntimeError(f"{kind.title} require a KDE Plasma session")
+        _require_plasma(kind)
         (kde.apply_color_scheme if kind_id == "plasma-colors" else kde.apply_desktop_theme)(name)
     elif kind_id == "sounds":
         from orbits.desktop import detect
@@ -670,6 +760,8 @@ def find_themes(root: Path, kind: Kind, fallback_name="theme"):
     if kind.id == "plasma-colors":
         return [(path, path.stem) for path in sorted(root.rglob("*.colors"))
                 if path.is_file() and not path.is_symlink() and NAME_RE.match(path.stem)][:100]
+    if kind.id in ADDON_KINDS and kind.id != "plasma-decorations":
+        from orbits.plasma_addons import read_info
     candidates = [root] + sorted(p for p in root.rglob("*") if p.is_dir() and not p.is_symlink())
     for d in candidates:
         try:
@@ -682,6 +774,8 @@ def find_themes(root: Path, kind: Kind, fallback_name="theme"):
         name = d.name if d != root else fallback_name
         if kind.id == "plymouth":
             name = _plymouth_target_name(d) or name
+        elif kind.id in ADDON_KINDS and kind.id != "plasma-decorations":
+            name = read_info(d).id  # Plasma looks packages up by their id
         if NAME_RE.match(name):
             found.append((d, name))
     return found
@@ -752,11 +846,13 @@ class ThemeManager(GObject.Object):
         return key in self.items
 
     # ---- install ---------------------------------------------------------
-    def install(self, item, download, callback, progress=None):
+    def install(self, item, download, callback, progress=None, consent=False):
         """Download & unpack. User kinds land in ~/.local/share; Plymouth is staged for the root helper.
 
         callback(entry, err): entry has "names" and, for Plymouth, "staged" (dirs the helper must copy).
         """
+        if self.kind.code and not consent:
+            raise RuntimeError("This add-on contains code and needs your permission before it is installed")
         from orbits.download_choice import select_download
         download = select_download(item, download, prefer_archive=True)
         if download is None:
@@ -833,14 +929,19 @@ class ThemeManager(GObject.Object):
                 hint = ""
                 if any(unpack.rglob("install.sh")):
                     hint = " Skipped: this package requires an install.sh script. Orbits does not execute downloaded install scripts; only ready-to-use theme assets are supported."
+                if kind.id in ADDON_KINDS:
+                    from orbits.plasma_addons import outdated
+                    if outdated(unpack):
+                        hint = " It was made for Plasma 5 and does not work in Plasma 6."
                 raise RuntimeError(f"No {kind.noun} found in {download.name}.{hint}")
 
-            from orbits.asset_validation import expand_svgz, validate_theme_tree
-            if kind.id == "plasma-themes":
+            from orbits.asset_validation import expand_svgz, strip_svg_metadata, validate_package_tree, validate_theme_tree
+            if kind.id in ("plasma-themes", "plasma-decorations"):
                 for source, _name in themes:
                     expand_svgz(source)
+                    strip_svg_metadata(source)
             for source, _name in themes:
-                validate_theme_tree(source, kind.id)
+                validate_package_tree(source) if kind.code else validate_theme_tree(source, kind.id)
             from orbits.theme_cleanup import cache_identity
             cache = cache_identity(item, download, self.items.get(item.key))
             marker = {"cache": cache, "key": item.key, "title": item.title, "preview": item.preview_url or item.thumb_url,
@@ -930,7 +1031,10 @@ class ThemeManager(GObject.Object):
             raise RuntimeError(f"{name} isn't a user-installed {kind.noun}")
         if any(key in self.busy for key,entry in self.items.items() if name in entry.get('names',[])):
             raise RuntimeError('Wait for this theme installation to finish before uninstalling')
-        if current(kind.id)==name and kind.id!='plymouth':
+        if kind.switches:
+            if name in active(kind.id):
+                getattr(switch, "__wrapped__", switch)(kind.id,name,False)
+        elif name in active(kind.id) and kind.default and kind.id!='plymouth':
             getattr(apply, "__wrapped__", apply)(kind.id,kind.default)
         if kind.id=='gtk' and libadwaita_state()[0]==name:
             getattr(remove_libadwaita, "__wrapped__", remove_libadwaita)()

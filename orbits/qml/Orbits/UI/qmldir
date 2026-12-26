@@ -46,3 +46,7 @@ Thumb 1.0 Thumb.qml
 Tip 1.0 Tip.qml
 Toggle 1.0 Toggle.qml
 Txt 1.0 Txt.qml
+SmoothWheel 1.0 SmoothWheel.qml
+WindowButtons 1.0 WindowButtons.qml
+WindowDrag 1.0 WindowDrag.qml
+WindowEdges 1.0 WindowEdges.qml

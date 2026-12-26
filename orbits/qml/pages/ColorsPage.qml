@@ -18,7 +18,7 @@ FocusScope {
             maximum: 1040
             PageHeader {
                 Layout.fillWidth: true
-                Layout.topMargin: 14
+                Layout.topMargin: Theme.pageTop
                 title: App.tr("App Colors")
                 subtitle: App.tr("One palette for GTK, Plasma and Qt apps, each applied on its own")
                 Segmented { name: App.tr("Style"); options: [{value: "light", label: App.tr("Light")}, {value: "dark", label: App.tr("Dark")}]; value: page.colors.variant; onPicked: v => page.colors.setVariant(v) }
@@ -52,7 +52,7 @@ FocusScope {
                                 Row { x: 12; y: 12; Repeater { model: preset.modelData.dots; Rectangle { required property string modelData; width: 20; height: 20; radius: 10; color: modelData; border { width: 1; color: Theme.border } } } }
                                 Txt { x: 12; y: 39; width: 108; text: preset.modelData.name; font { pixelSize: 13; weight: preset.current ? Font.DemiBold : Font.Medium } }
                             }
-                            background: Rectangle { radius: Theme.radius; color: preset.hovered ? Theme.hover : "transparent"; border { width: preset.current ? 2 : 1; color: preset.current ? Theme.accent : Theme.border } FocusRing { target: preset } }
+                            background: Rectangle { radius: Theme.radius; color: preset.hovered ? Theme.hover : Theme.clear(Theme.hover); border { width: preset.current ? 2 : 1; color: preset.current ? Theme.accent : Theme.border } FocusRing { target: preset } }
                         }
                     }
                 }

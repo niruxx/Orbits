@@ -8,7 +8,7 @@ from orbits.config import THUMB_CACHE, WALLPAPER_DIR, cache_size, download_dir, 
 from orbits.desktop import detect, supports_lock_wallpaper
 from orbits.library import get_library
 from orbits.fonts import FONT_SOURCES
-from orbits.themes import KINDS
+from orbits.themes import ADDON_KINDS, KINDS
 from orbits.sources import SOURCES
 
 SCHEMES = [("default", "Follow System"), ("light", "Light"), ("dark", "Dark")]
@@ -175,7 +175,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
         lib.add(_combo(tr("Start Page"), tr("Shown when Orbits opens"),
                        [(s.id, s.name) for s in SOURCES] + [("library", "Library")]
                        + [(s.id, s.name) for s in FONT_SOURCES] + [("my-fonts", "My Fonts")]
-                       + [(f"theme-{k.id}", k.title) for k in KINDS.values()] + [("gdm", "Login Screen")],
+                       + [(f"theme-{k.id}", k.title) for k in KINDS.values() if k.id not in ADDON_KINDS] + [("gdm", "Login Screen")],
                        "default_source"))
         page.add(lib)
 

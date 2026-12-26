@@ -161,7 +161,8 @@ def run_update(update: Update, callback):
         from orbits import themes
 
         mgr = themes.get_manager(update.extra["kind"])
-        mgr.install(item, _pick_download(item, entry), lambda new, err: callback(err is None, str(err) if err else ""))
+        mgr.install(item, _pick_download(item, entry), lambda new, err: callback(err is None, str(err) if err else ""),
+                    consent=True)  # agreed to when it was first installed; this update was requested by the user
     elif kind == "font":
         from orbits.fonts import get_font_library
 

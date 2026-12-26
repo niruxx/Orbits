@@ -25,6 +25,7 @@ T.ComboBox {
         radius: Theme.radius
         color: control.down ? Theme.pressed : control.hovered ? Theme.hover : Theme.field
         border { width: 1; color: Theme.border }
+        Behavior on color { ColorAnimation { duration: Theme.fast } }
         FocusRing { target: control }
     }
     delegate: T.ItemDelegate {
@@ -38,7 +39,7 @@ T.ComboBox {
         contentItem: Txt { leftPadding: 10; rightPadding: 26; text: option.modelData.label; verticalAlignment: Text.AlignVCenter; font.weight: control.currentIndex === option.index ? Font.DemiBold : Font.Normal }
         background: Rectangle {
             radius: Theme.radiusSmall
-            color: option.highlighted ? Theme.hover : "transparent"
+            color: option.highlighted ? Theme.hover : Theme.clear(Theme.hover)
             Icon { anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } name: "check"; size: 14; color: Theme.accentText; visible: control.currentIndex === option.index }
         }
     }
@@ -47,6 +48,9 @@ T.ComboBox {
         width: Math.max(control.width, 180)
         height: Math.min(contentItem.implicitHeight + 8, 360)
         margins: 8
+        transformOrigin: T.Popup.Top
+        enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic } NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: Theme.normal; easing.type: Easing.OutCubic } }
+        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast; easing.type: Easing.OutCubic } }
         padding: 4
         contentItem: ListView {
             clip: true

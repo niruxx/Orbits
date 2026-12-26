@@ -51,6 +51,7 @@ class Browse(Controller):
         self._hide_installed = self._fits_screen = False
         self._state, self._error, self._offline = "idle", "", False
         self._loading, self._more, self._page, self._generation = False, True, 1, 0
+        self.install_options = {}
         store.connect("changed", lambda *_: self.refresh())
 
     # ---- state
@@ -59,7 +60,10 @@ class Browse(Controller):
     sourceId = Property(str, lambda self: self.source.id, constant=True)
     itemKind = Property(str, lambda self: self.kind, constant=True)
     supportsSearch = Property(bool, lambda self: self.source.supports_search, constant=True)
-    applyLabel = Property(str, lambda self: tr("Set as Wallpaper") if self.kind == "wallpaper" else tr("Apply"), constant=True)
+    applyLabel = Property(str, lambda self: self.apply_label(), constant=True)
+
+    def apply_label(self):
+        return tr("Set as Wallpaper") if self.kind == "wallpaper" else tr("Apply")
 
     @Property("QVariantList", constant=True)
     def sorts(self):
@@ -209,7 +213,7 @@ class Browse(Controller):
                 self.apply_entry(entry)
             else:
                 self.app.toast(self._describe(entry, item), 5, self.applyLabel, lambda: self.apply_entry(entry))
-        self.guard(self.store.install, item, download, done, progress)
+        self.guard(self.store.install, item, download, done, progress, **self.install_options)
 
     def _describe(self, entry, item):
         count = len(entry.get("files", []))

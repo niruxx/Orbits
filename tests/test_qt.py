@@ -91,6 +91,16 @@ class HelperTests(unittest.TestCase):
             used |= set(re.findall(r'(?:symbol|icon): "([a-z-]+)"', path.read_text()))
         self.assertEqual(used - set(ICONS), set())
 
+    def test_window_buttons_follow_the_desktop(self):
+        from orbits import desktop, kde
+        layout = {"ButtonsOnLeft": "XM", "ButtonsOnRight": "HIA"}
+        with patch.object(desktop, "detect", return_value="kde"), patch.object(kde, "read", lambda _f, _g, key, default: layout[key]):
+            self.assertEqual(application.window_buttons(), {"left": ["close"], "right": ["minimize", "maximize"]})
+            layout.update(ButtonsOnLeft="", ButtonsOnRight="")
+            self.assertEqual(application.window_buttons(), {"left": [], "right": ["close"]})  # never without a way to close
+        with patch.object(desktop, "detect", return_value="unknown"):
+            self.assertEqual(application.window_buttons()["right"], ["minimize", "maximize", "close"])
+
     def test_every_component_is_listed_in_the_module(self):
         folder = QML / "Orbits/UI"
         listed = {line.split()[-1] for line in (folder / "qmldir").read_text().splitlines()[1:] if line.strip()}
@@ -272,6 +282,21 @@ class InterfaceTests(unittest.TestCase):
             settings.set("accent_mode", "orbits")
             self.app.appearanceChanged.emit()
         self.assertEqual(QColor(probe.property("ink")).alpha(), 255)
+
+    def test_10_header_leaves_room_for_the_window_buttons_and_stays_visible(self):
+        self.app.navigate("settings")
+        self.spin(.2)
+        buttons = self.items("WindowButtons")[0]
+        header, scroll = self.items("PageHeader")[0], self.items("PageScroll")[0]
+        edge = buttons.mapToScene(QPointF(0, 0)).x()
+        self.assertGreater(edge, 0)
+        self.assertLessEqual(header.mapToScene(QPointF(header.property("room"), 0)).x(), edge)
+        top = header.mapToScene(QPointF(0, 0)).y()
+        scroll.setProperty("contentY", 120)
+        self.spin(.1)
+        self.assertEqual(header.mapToScene(QPointF(0, 0)).y(), top)
+        scroll.setProperty("contentY", 0)
+        self.assertEqual(self.warnings(), [])
 
 
 if __name__ == "__main__":

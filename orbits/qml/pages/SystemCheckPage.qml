@@ -12,7 +12,7 @@ FocusScope {
     PageScroll {
         anchors.fill: parent
         maximum: 860
-        PageHeader { Layout.fillWidth: true; Layout.topMargin: 14; title: App.tr("System Check"); subtitle: App.tr("Which Orbits features work on this system"); AppButton { text: App.tr("Check Again"); symbol: "refresh"; busy: page.check.state === "loading"; enabled: !busy; onClicked: page.check.shown() } }
+        PageHeader { Layout.fillWidth: true; Layout.topMargin: Theme.pageTop; title: App.tr("System Check"); subtitle: App.tr("Which Orbits features work on this system"); AppButton { text: App.tr("Check Again"); symbol: "refresh"; busy: page.check.state === "loading"; enabled: !busy; onClicked: page.check.shown() } }
         EmptyState { Layout.fillWidth: true; visible: page.check.state !== "ready"; busy: page.check.state !== "error"; icon: "warning"; title: busy ? App.tr("Checking…") : App.tr("Couldn't Check This System"); text: page.check.error }
         Banner { Layout.fillWidth: true; visible: page.check.state === "ready"; warning: page.check.problems > 0; icon: warning ? "warning" : "check"; text: page.check.problems ? App.tr("{n} things to look at. Some features are limited; details below.").replace("{n}", page.check.problems) : App.tr("All Orbits features are available on this system.") }
         Repeater {

@@ -43,7 +43,7 @@ FocusScope {
         maximum: 1400
         PageHeader {
             Layout.fillWidth: true
-            Layout.topMargin: 14
+            Layout.topMargin: Theme.pageTop
             title: App.tr("Looks")
             subtitle: App.tr("Whole-desktop setups you can switch between")
             AppButton { symbol: "globe"; text: App.tr("Community"); onClicked: gallery.open() }

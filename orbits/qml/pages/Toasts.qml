@@ -32,7 +32,7 @@ Column {
             Accessible.name: message
             HoverHandler { id: hover }
             Timer { interval: Math.max(1, toast.seconds) * 1000; running: !hover.hovered; onTriggered: toasts.close(toast.toastId) }
-            NumberAnimation on opacity { from: 0; to: 1; duration: Theme.normal }
+            NumberAnimation on opacity { from: 0; to: 1; duration: Theme.normal; easing.type: Easing.OutCubic }
             RowLayout {
                 id: row
                 anchors { fill: parent; leftMargin: 16; rightMargin: 8; topMargin: 9; bottomMargin: 9 }

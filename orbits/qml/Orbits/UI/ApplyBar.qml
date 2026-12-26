@@ -16,6 +16,7 @@ Rectangle {
     signal reverted
     implicitHeight: row.implicitHeight + 24
     color: Theme.background
+    bottomRightRadius: Theme.windowRadius
     Rectangle { width: parent.width; height: 1; color: Theme.divider }
     RowLayout {
         id: row

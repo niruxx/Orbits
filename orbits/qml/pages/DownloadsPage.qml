@@ -10,7 +10,7 @@ FocusScope {
     readonly property var transfers: App.transfers
     function shown() {}
     ColumnLayout {
-        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: 22 }
+        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: Theme.pageTop }
         spacing: 16
         PageHeader {
             Layout.fillWidth: true
@@ -27,6 +27,7 @@ FocusScope {
             boundsBehavior: Flickable.StopAtBounds
             model: page.transfers.downloadRows
             T.ScrollBar.vertical: Bar {}
+            SmoothWheel { view: list }
             EmptyState { anchors.fill: parent; visible: list.count === 0; icon: "download"; title: App.tr("No Downloads Yet"); text: App.tr("Wallpapers, fonts and themes you install appear here with their progress.") }
             delegate: Rectangle {
                 id: job

@@ -11,9 +11,10 @@ FocusScope {
     function refresh() { browse.reload() }
     function focusSearch() { search.forceActiveFocus() }
     ColumnLayout {
-        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: 22 }
+        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: Theme.pageTop }
         spacing: 16
         PageHeader {
+            squeeze: 140
             Layout.fillWidth: true
             title: page.browse.title
             subtitle: page.browse.subtitle

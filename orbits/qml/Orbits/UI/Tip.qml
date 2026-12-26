@@ -9,6 +9,8 @@ T.ToolTip {
     x: parent ? (parent.width - implicitWidth) / 2 : 0
     y: parent ? parent.height + 6 : 0
     margins: 6
+    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic } }
+    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast; easing.type: Easing.OutCubic } }
     padding: 8
     implicitWidth: contentItem.implicitWidth + 16
     implicitHeight: contentItem.implicitHeight + 12

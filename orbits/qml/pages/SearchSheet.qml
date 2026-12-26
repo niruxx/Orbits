@@ -31,6 +31,7 @@ Sheet {
         currentIndex: 0
         boundsBehavior: Flickable.StopAtBounds
         T.ScrollBar.vertical: Bar {}
+        SmoothWheel { view: list }
         EmptyState { anchors.fill: parent; visible: list.count === 0; icon: "search"; title: App.tr("Nothing Found"); text: App.tr("Try another name.") }
         delegate: T.ItemDelegate {
             id: row
@@ -48,7 +49,7 @@ Sheet {
                 Icon { Layout.leftMargin: 12; name: row.symbol; size: 18; color: Theme.muted }
                 ColumnLayout { Layout.fillWidth: true; spacing: 1; Txt { Layout.fillWidth: true; text: row.title; font.weight: Font.Medium } Txt { Layout.fillWidth: true; text: row.subtitle; muted: true; font.pixelSize: 12 } }
             }
-            background: Rectangle { radius: Theme.radius; color: row.ListView.isCurrentItem ? Theme.selection : row.hovered ? Theme.hover : "transparent" }
+            background: Rectangle { radius: Theme.radius; color: row.ListView.isCurrentItem ? Theme.selection : row.hovered ? Theme.hover : Theme.clear(Theme.hover) }
         }
     }
 }

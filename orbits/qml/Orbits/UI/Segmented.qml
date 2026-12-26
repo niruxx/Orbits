@@ -15,11 +15,24 @@ Rectangle {
     border { width: 1; color: Theme.border }
     Accessible.role: Accessible.PageTabList
     Accessible.name: name
+    readonly property Item active: { tabs.count; return tabs.itemAt(options.findIndex(o => o.value === value)) }
+    Rectangle {
+        visible: !!control.active
+        x: row.x + (control.active?.x ?? 0)
+        y: row.y
+        width: control.active?.width ?? 0
+        height: row.height
+        radius: Theme.radiusSmall
+        color: Theme.mix(Theme.background, Theme.accent, Theme.dark ? 0.2 : 0.16)
+        Behavior on x { enabled: control.visible; NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+        Behavior on width { enabled: control.visible; NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+    }
     Row {
         id: row
         anchors.centerIn: parent
         spacing: 2
         Repeater {
+            id: tabs
             model: control.options
             T.Button {
                 id: tab
@@ -35,7 +48,7 @@ Rectangle {
                 contentItem: Txt { id: label; text: tab.modelData.label; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; color: tab.current ? Theme.accentText : Theme.text; font.weight: tab.current ? Font.DemiBold : Font.Medium }
                 background: Rectangle {
                     radius: Theme.radiusSmall
-                    color: tab.current ? Theme.mix(Theme.background, Theme.accent, Theme.dark ? 0.2 : 0.16) : tab.hovered ? Theme.hover : "transparent"
+                    color: tab.hovered && !tab.current ? Theme.hover : Theme.clear(Theme.hover)
                     FocusRing { target: tab; inset: -1 }
                 }
             }

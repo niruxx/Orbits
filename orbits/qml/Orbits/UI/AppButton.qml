@@ -15,6 +15,9 @@ T.Button {
     rightPadding: leftPadding
     opacity: enabled ? 1 : 0.45
     focusPolicy: Qt.StrongFocus
+    scale: down ? 0.97 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
     Accessible.name: text
     Keys.onReturnPressed: click()
     Keys.onEnterPressed: click()
@@ -46,7 +49,7 @@ T.Button {
         radius: Theme.radius
         color: control.kind === "primary" ? (control.down ? Qt.darker(Theme.accent, 1.15) : control.hovered ? Qt.lighter(Theme.accent, 1.06) : Theme.accent)
              : control.kind === "danger" ? (control.down ? Qt.darker(Theme.dangerFill, 1.15) : control.hovered ? Qt.lighter(Theme.dangerFill, 1.08) : Theme.dangerFill)
-             : control.down ? Theme.pressed : control.hovered || control.checked ? Theme.hover : control.kind === "flat" ? "transparent" : Theme.surface
+             : control.down ? Theme.pressed : control.hovered || control.checked ? Theme.hover : control.kind === "flat" ? Theme.clear(Theme.hover) : Theme.surface
         border { width: control.kind === "normal" ? 1 : 0; color: Theme.border }
         Behavior on color { ColorAnimation { duration: Theme.fast } }
         FocusRing { target: control }

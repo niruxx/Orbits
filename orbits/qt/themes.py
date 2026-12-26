@@ -1,6 +1,7 @@
 """Installed and discoverable themes, and bootloader themes."""
 import os
 from pathlib import Path
+import shutil
 
 from PySide6.QtCore import Property, Signal, Slot
 
@@ -18,7 +19,11 @@ ICON_SAMPLES = [["folder", "inode-directory"], ["user-home", "folder-home"], ["t
 CURSOR_SAMPLES = [["left_ptr", "default", "arrow"], ["hand2", "pointer", "hand1"], ["xterm", "text", "ibeam"],
                   ["watch", "wait"], ["fleur", "move", "grabbing"], ["crosshair", "cross"]]
 ARCHIVES = ["*.zip", "*.tar", "*.tar.gz", "*.tgz", "*.tar.xz", "*.txz", "*.tar.bz2", "*.tar.zst"]
-RESTORABLE = ("gtk", "shell", "icons", "cursors", "plasma-colors", "plasma-themes")
+RESTORABLE = ("gtk", "shell", "icons", "cursors", "plasma-colors", "plasma-themes", "plasma-decorations", "kwin-switchers",
+              "plasma-splash", "plasma-wallpapers")
+APPLY_LABELS = {"kwin-effects": "Turn On", "kwin-scripts": "Turn On", "plasma-widgets": "Add to Panel"}
+SYSTEM_PAGES = {"plasma-global": "kcm_lookandfeel", "plasma-decorations": "kcm_kwindecoration", "kwin-effects": "kcm_kwin_effects",
+                "kwin-scripts": "kcm_kwin_scripts", "kwin-switchers": "kcm_kwintabbox", "plasma-splash": "kcm_splashscreen"}
 NOTES = {
     "gtk1": "Legacy themes use a separate GTK rc file; restart older apps after applying. Some themes require GTK engines supplied by your distribution.",
     "gtk2": "Legacy themes use a separate GTK rc file; restart older apps after applying. Some themes require GTK engines supplied by your distribution.",
@@ -28,6 +33,14 @@ NOTES = {
     "cursors": "Themes installed just for you don't show on the login screen; use “Install for All Users” for that.",
     "sounds": "Sets the desktop's event-sound theme and enables event sounds. Applications must support sound themes to use it.",
     "plasma-colors": "Color schemes change Plasma, Qt and KDE apps. Orbits imports only their color values.",
+    "plasma-global": "A Global Theme changes colors, icons, fonts and window decorations together. Parts it names but does not include are installed separately.",
+    "plasma-decorations": "Window decorations change the title bar of every app that uses Plasma's own.",
+    "kwin-effects": "Changes take effect immediately. Effects that do the same job replace each other.",
+    "kwin-scripts": "Scripts can move, resize and close your windows. Turn one off here if windows behave unexpectedly.",
+    "kwin-switchers": "Press Alt+Tab after applying to see the new switcher.",
+    "plasma-splash": "The splash screen appears the next time you sign in.",
+    "plasma-widgets": "Widgets are added to your first panel or desktop. Move and configure them in Plasma's edit mode.",
+    "plasma-wallpapers": "Applies to every desktop. Animated wallpapers can use noticeable battery and graphics power.",
     "plasma-themes": "Plasma themes change the panel, widgets and launcher. Packages containing code are refused.",
 }
 
@@ -45,6 +58,23 @@ class ThemeBrowse(Browse):
     def _describe(self, entry, item):
         return self.page.describe(entry)
 
+    def apply_label(self):
+        return tr(APPLY_LABELS.get(getattr(self.store.kind, "id", ""), "Apply")) if hasattr(self.store, "kind") else tr("Apply")
+
+    def start_install(self, item, download=None, apply=False):
+        """Packages with code are installed only after the user agrees, every time."""
+        if item is None or not getattr(getattr(self.store, "kind", None), "code", False) or self.store.is_installed(item.key):
+            super().start_install(item, download, apply)
+            return
+        self.page.ask_consent(item, lambda: self._install_with_consent(item, download, apply))
+
+    def _install_with_consent(self, item, download, apply):
+        self.install_options = {"consent": True}
+        try:
+            super().start_install(item, download, apply)
+        finally:
+            self.install_options = {}
+
 
 class ThemePage(Controller):
     changed = Signal()
@@ -54,9 +84,9 @@ class ThemePage(Controller):
         super().__init__(app)
         self.kind = themes.KINDS[kind_id]
         self.manager = themes.get_manager(kind_id)
-        self.model = RowModel(("name", "title", "subtitle", "image", "samples", "swatches", "current", "actions"), self)
+        self.model = RowModel(("name", "title", "subtitle", "image", "samples", "swatches", "current", "actions", "detail", "section"), self)
         self.discover = ThemeBrowse(app, themes.ThemeStoreSource(self.kind), self.manager, self, "terminal" if kind_id == "terminal" else "theme")
-        self.items, self._busy, self._built, self._highlight = {}, "", False, ""
+        self.items, self._busy, self._built, self._highlight, self._active = {}, "", False, "", set()
         self.manager.connect("changed", lambda *_: self.reload())
         if kind_id in ("gtk", "icons", "cursors"):
             self._interface = themes._iface()
@@ -69,6 +99,9 @@ class ThemePage(Controller):
     note = Property(str, lambda self: tr(NOTES.get(self.kind.id, "")) if self.kind.id in NOTES else "", constant=True)
     canRestore = Property(bool, lambda self: self.kind.id in RESTORABLE, constant=True)
     busy = Property(str, lambda self: self._busy, notify=changed)
+    # "switches" and "widgets" are lists of rows; everything else is a grid of previews.
+    layout = Property(str, lambda self: "switches" if self.kind.switches else "widgets" if self.kind.id == "plasma-widgets" else "cards", constant=True)
+    systemPage = Property(bool, lambda self: self.kind.id in SYSTEM_PAGES and bool(shutil.which("systemsettings")), constant=True)
     highlight = Property(str, lambda self: self._highlight, notify=changed)
     count = Property(int, lambda self: len(self.items), notify=changed)
 
@@ -89,6 +122,13 @@ class ThemePage(Controller):
     def summary(self):
         if self.kind.id == "terminal":
             return tr("{n} installed · export a palette for your terminal").format(n=len(self.items))
+        if self.kind.switches:
+            return tr("{n} installed · {on} turned on").format(n=len(self.items), on=sum(t.name in self._active for t in self.items.values()))
+        if self.kind.id == "plasma-widgets":
+            return tr("{n} installed").format(n=len(self.items))
+        if self.kind.id == "plasma-wallpapers":
+            names = ", ".join(sorted(self.items[n].display if n in self.items else n for n in self._active))
+            return tr("{n} installed · current: {name}").format(n=len(self.items), name=names or tr("Desktop default"))
         current = self._current()
         shown = self.items[current].display if current in self.items else current
         return tr("{n} installed · current: {name}").format(n=len(self.items), name=shown or tr("Desktop default"))
@@ -139,6 +179,8 @@ class ThemePage(Controller):
 
     def _actions(self, t):
         out = []
+        if self.kind.id == "plasma-widgets":
+            out.append({"id": "add-desktop", "label": tr("Add to Desktop")})
         if t.path and t.kind == "plymouth":
             out.append({"id": "preview", "label": tr("Preview Boot Splash…")})
         if t.path and t.kind == "gtk":
@@ -151,7 +193,7 @@ class ThemePage(Controller):
             out.append({"id": "source", "label": tr("Open Source")})
         if t.path:
             out.append({"id": "files", "label": tr("Show Files")})
-        if t.path and t.scope == "user":
+        if t.path and t.scope == "user" and not (self.kind.id == "plasma-splash" and themes.KINDS["plasma-global"].matches(t.path)):
             out.append({"id": "uninstall", "label": tr("Uninstall"), "danger": True})
         return out
 
@@ -173,7 +215,11 @@ class ThemePage(Controller):
             return "", ["cursor:" + str(f) for f in files if f], []
         if t.kind == "icons":
             return "", ["icon:%d:%s" % (i, t.path) for i in range(5)], []
-        image = themes.preview_image(t)
+        if t.info is not None:
+            from orbits.plasma_addons import preview
+            image = preview(t.path)
+        else:
+            image = themes.preview_image(t)
         if image:
             return "local:" + str(image), [], []
         if str(t.meta.get("preview", "")).startswith("https://"):
@@ -192,16 +238,22 @@ class ThemePage(Controller):
             items.insert(0, themes.InstalledTheme("shell", "", None, "system", False, tr("Desktop default"), {}))
         if kid == "gtk" and not any(t.name == "Adwaita" for t in items):
             items.insert(0, themes.InstalledTheme("gtk", "Adwaita", None, "system", False, tr("Adwaita (built in)"), {}))
-        current = self._current()
-        items.sort(key=lambda t: (t.name != current, t.scope != "user", t.display.lower()))
+        if kid == "plasma-decorations":
+            items += [themes.InstalledTheme(kid, n, None, "system", False, n, {}) for n in ("Breeze",)]
+        self._active = active = self._names_in_use()
+        items.sort(key=lambda t: (not self.kind.switches and t.name not in active, t.scope != "user", t.display.lower()))
         self.items = {t.name: t for t in items}
         scopes = {"user": tr("Just you"), "system": tr("All users")}
         rows = []
         for t in items:
             image, samples, swatches = self._preview(t)
+            info = t.info
             subtitle = scopes.get(t.scope, t.scope) + (" · " + tr("from Orbits") if t.managed else "")
             rows.append({"key": "theme:" + t.name, "name": t.name, "title": t.display, "subtitle": subtitle, "image": image,
-                         "samples": samples, "swatches": swatches, "current": t.name == current, "actions": self._actions(t)})
+                         "samples": samples, "swatches": swatches, "current": t.name in active, "actions": self._actions(t),
+                         "detail": info.description if info else "", "section": tr("Added by You") if t.scope == "user" else (info.category if info else "") or tr("Other")})
+        if self.kind.switches:
+            rows.sort(key=lambda r: (r["section"] != tr("Added by You"), r["section"], r["title"].lower()))
         self.model.set_rows(rows)
         self.changed.emit()
 
@@ -213,6 +265,42 @@ class ThemePage(Controller):
                 self._highlight = t.name
                 self.changed.emit()
                 return
+
+    def _names_in_use(self):
+        try:
+            return themes.active(self.kind.id)
+        except (RuntimeError, OSError):
+            return set()
+
+    # ---- add-ons
+    def ask_consent(self, item, proceed):
+        self.app.ask(tr("Install “{name}”?").format(name=item.title),
+                     tr("This {kind} contains code by {author}. Once you turn it on, that code runs inside your Plasma session with the same access to your files as your other apps. "
+                        "The store does not review it, and Orbits only checks that the package is well-formed and contains no compiled programs.\n\nInstall it only if you trust the author.")
+                     .format(kind=tr(self.kind.noun), author=item.author or tr("an unknown author")),
+                     [("ok", tr("Install"), "primary")], lambda _answer: proceed())
+
+    @Slot(str, bool)
+    def setEnabled(self, name, on):
+        theme = self.items.get(name)
+        if theme is None or not self.kind.switches:
+            return
+        ok, replaced = self.guard(themes.switch, self.kind.id, name, on)
+        self.reload()
+        if ok and replaced:
+            titles = ", ".join(self.items[r].display if r in self.items else r for r in replaced)
+            self.app.toast(tr("“{name}” replaced {others}").format(name=theme.display, others=titles), 5)
+
+    @Slot(str, bool)
+    def addWidget(self, name, panel):
+        from orbits.plasma_addons import add_widget
+        if self.guard(add_widget, name, panel, self.kind.search_dirs)[0]:
+            self.app.toast(tr("Widget added to your panel") if panel else tr("Widget added to your desktop"))
+
+    @Slot()
+    def openSystemPage(self):
+        from PySide6.QtCore import QProcess
+        QProcess.startDetached("systemsettings", [SYSTEM_PAGES[self.kind.id]])
 
     # ---- applying
     @Slot(str)
@@ -238,6 +326,12 @@ class ThemePage(Controller):
             return
         if kid == "plymouth":
             self._confirm_plymouth(theme)
+            return
+        if self.kind.switches:
+            self.setEnabled(theme.name, True)
+            return
+        if kid == "plasma-widgets":
+            self.addWidget(theme.name, True)
             return
         if not self.guard(themes.apply, kid, theme.name)[0]:
             return
@@ -334,7 +428,9 @@ class ThemePage(Controller):
         theme = self.items.get(name)
         if theme is None:
             return
-        if identifier == "health":
+        if identifier == "add-desktop":
+            self.addWidget(name, False)
+        elif identifier == "health":
             self._health(theme, lambda issues: self.app.ask(
                 tr('Theme Health: {value0}').format(value0=theme.display), self._issue_text(issues) or
                 tr("No known problems found by static checks. This is not a guarantee that every widget will render correctly."), [], None))
@@ -428,7 +524,11 @@ class ThemePage(Controller):
 
         def done(entry, error):
             self.app.toast(str(error) if error else self.describe(entry), 6)
-        self.guard(self.manager.install, Item(source="local", id=path.name, title=path.name), Download(path.name, path.as_uri()), done)
+        item, download = Item(source="local", id=path.name, title=path.name), Download(path.name, path.as_uri())
+        if self.kind.code:
+            self.ask_consent(item, lambda: self.guard(self.manager.install, item, download, done, consent=True))
+        else:
+            self.guard(self.manager.install, item, download, done)
 
     @Slot(str, str)
     def exportTerminal(self, name, folder):
@@ -436,40 +536,6 @@ class ThemePage(Controller):
         theme = self.items.get(name) or next((t for t in themes.installed("terminal") if t.name == name), None)
         if theme and self.guard(lambda: export_scheme(read_scheme(theme.path / "terminal.json"), local_path(folder)))[0]:
             self.app.toast(tr("Exported Kitty, Alacritty and Ptyxis color files — import one in your terminal"), 7)
-
-
-class GlobalThemes(Controller):
-    """Installed Plasma Global Themes. They contain code, so Orbits applies but never downloads them."""
-    changed = Signal()
-
-    def __init__(self, app):
-        super().__init__(app)
-        self.model = RowModel(("title", "image", "current"), self)
-
-    @Property("QObject*", constant=True)
-    def rows(self):
-        return self.model
-
-    @Property(bool, constant=True)
-    def supported(self):
-        from orbits.desktop import detect
-        return detect() == "kde"
-
-    @Slot()
-    def shown(self):
-        from orbits import kde
-        if self.supported:
-            current = kde.current_global_theme()
-            self.model.set_rows([{"key": t["id"], "title": t["title"], "image": "local:" + t["preview"] if t["preview"] else "",
-                                  "current": t["id"] == current} for t in kde.global_themes()])
-        self.changed.emit()
-
-    @Slot(str)
-    def apply(self, name):
-        from orbits import kde
-        if self.guard(kde.apply_global_theme, name)[0]:
-            self.shown()
-            self.app.toast(tr("Global Theme applied"))
 
 
 UNSUPPORTED = {"systemd-boot": "systemd-boot shows a plain text menu and has no theme support.",

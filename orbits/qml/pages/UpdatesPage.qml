@@ -11,7 +11,7 @@ FocusScope {
     function shown() { transfers.shown() }
     function refresh() { transfers.check() }
     ColumnLayout {
-        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: 22 }
+        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: Theme.pageTop }
         spacing: 16
         PageHeader {
             Layout.fillWidth: true
@@ -30,6 +30,7 @@ FocusScope {
             boundsBehavior: Flickable.StopAtBounds
             model: page.transfers.updateRows
             T.ScrollBar.vertical: Bar {}
+            SmoothWheel { view: list }
             EmptyState { anchors.fill: parent; visible: list.count === 0; busy: page.transfers.checking; icon: "check"; title: busy ? App.tr("Checking for Updates…") : App.tr("Everything Is Up to Date") }
             delegate: Rectangle {
                 id: row

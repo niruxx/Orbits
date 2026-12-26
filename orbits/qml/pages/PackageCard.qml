@@ -20,6 +20,7 @@ Rectangle {
     radius: Theme.radiusLarge
     color: Theme.surface
     border { width: 1; color: hover.hovered ? Theme.mix(Theme.surface, Theme.text, 0.25) : Theme.dark ? "transparent" : Theme.divider }
+    Behavior on border.color { ColorAnimation { duration: Theme.fast } }
     Accessible.role: Accessible.ListItem
     Accessible.name: title + ", " + subtitle
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
@@ -29,7 +30,7 @@ Rectangle {
         x: 1; y: 1
         width: parent.width - 2
         height: Math.round(width / 1.75)
-        Thumb { anchors.fill: parent; source: card.image; rounded: false; fallback: card.kind === "icons" ? "icons" : card.kind === "cursors" ? "cursor" : card.kind === "theme" ? "palette" : "image" }
+        Thumb { anchors.fill: parent; source: card.image; rounded: false; zoom: hover.hovered ? 1.04 : 1; fallback: card.kind === "icons" ? "icons" : card.kind === "cursors" ? "cursor" : card.kind === "theme" ? "palette" : "image" }
         Corners { anchors.fill: parent; below: false; radius: Theme.radiusLarge - 1 }
     }
     ColumnLayout {

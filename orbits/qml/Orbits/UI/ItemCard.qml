@@ -34,9 +34,9 @@ Item {
     Item {
         width: parent.width
         height: card.imageHeight
-        Thumb { anchors.fill: parent; source: card.image; fallback: card.fallback; decode: 640 }
+        Thumb { anchors.fill: parent; source: card.image; fallback: card.fallback; decode: 640; zoom: hover.hovered ? 1.04 : 1 }
         Item { id: overlayBox; anchors.fill: parent }
-        Rectangle { anchors.fill: parent; radius: Theme.radiusLarge; color: "transparent"; border { width: card.current ? 2 : 1; color: card.current ? Theme.accent : card.hot ? Theme.mix(Theme.background, Theme.text, 0.35) : "transparent" } }
+        Rectangle { anchors.fill: parent; radius: Theme.radiusLarge; color: "transparent"; opacity: card.current || card.hot ? 1 : 0; border { width: card.current ? 2 : 1; color: card.current ? Theme.accent : Theme.mix(Theme.background, Theme.text, 0.35) } Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } } }
         Rectangle {
             visible: card.badge !== "" && !card.busy
             anchors { left: parent.left; bottom: parent.bottom; margins: 8 }
@@ -60,7 +60,7 @@ Item {
             symbol: card.actionSymbol
             text: card.action
             onClicked: card.triggered()
-            Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+            Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
         }
         Rectangle {
             visible: card.busy

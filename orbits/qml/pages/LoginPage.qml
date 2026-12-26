@@ -23,7 +23,7 @@ FocusScope {
             spacing: 20
             PageHeader {
                 Layout.fillWidth: true
-                Layout.topMargin: 14
+                Layout.topMargin: Theme.pageTop
                 title: App.tr("Login Screen")
                 subtitle: App.tr("Customize {name}").replace("{name}", page.login.managerName)
                 DropDown { visible: page.login.managers.length > 1; name: App.tr("Login Manager"); options: page.login.managers.map(m => ({value: m.id, label: m.title + (m.active ? " · " + App.tr("active") : "")})); value: page.login.manager; implicitWidth: 250; onPicked: v => page.login.selectManager(v) }

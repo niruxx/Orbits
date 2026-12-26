@@ -14,6 +14,6 @@ T.ScrollBar {
         radius: 3
         color: Theme.text
         opacity: control.pressed ? 0.5 : control.hovered ? 0.36 : control.active ? 0.26 : 0.14
-        Behavior on opacity { NumberAnimation { duration: Theme.normal } }
+        Behavior on opacity { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
     }
 }

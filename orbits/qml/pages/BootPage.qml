@@ -12,7 +12,7 @@ FocusScope {
     function shown() { boot.shown() }
     function focusSearch() { if (tab === "discover") catalogue.focusSearch() }
     ColumnLayout {
-        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: 22 }
+        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: Theme.pageTop }
         spacing: 16
         PageHeader {
             Layout.fillWidth: true

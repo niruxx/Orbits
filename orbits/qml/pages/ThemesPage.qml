@@ -14,7 +14,7 @@ FocusScope {
     onTabChanged: shown()
     Connections { target: page.themes; function onChanged() { if (page.themes.highlight) { page.tab = "installed"; grid.mark = page.themes.highlight } } function onExportRequested(name) { Pick.folder(App.tr("Export Terminal Colors"), f => page.themes.exportTerminal(name, f)) } }
     ColumnLayout {
-        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: 22 }
+        anchors { fill: parent; leftMargin: Theme.margin; rightMargin: Theme.margin; topMargin: Theme.pageTop }
         spacing: 16
         PageHeader {
             Layout.fillWidth: true
