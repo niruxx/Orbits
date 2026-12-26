@@ -34,8 +34,8 @@ No Qt feature is missing. Rows marked *Migrated* or *Tested* need a check on a r
 | Import by dialog or drop | `ui/library_page.py` | `LibraryPage` | Tested | `test_qt` | Dropping files has not been tried |
 | Favorites, collections | `ui/library_page.py` | `LibraryDetail` | Tested | `test_qt` | |
 | Crop, blur, dim, tint | `ui/wallpaper_tools.py` | `EditorSheet` | Tested | `test_wallpaper_tools` | |
-| Rotation, time-of-day slideshow | `ui/wallpaper_tools.py` | `RotationSheet`, `SlideshowSheet` | Migrated | `test_wallpaper_tools` | |
-| Per-monitor wallpaper, duplicates | `ui/wallpaper_tools.py` | `MonitorSheet`, `DuplicatesSheet` | Migrated | `test_wallpaper_tools` | |
+| Rotation, time-of-day slideshow | `ui/wallpaper_tools.py` | `RotationSheet`, `SlideshowSheet` | Migrated | `test_wallpaper_tools` | Dialogs opened; nothing was scheduled or applied |
+| Per-monitor wallpaper, duplicates | `ui/wallpaper_tools.py` | `MonitorSheet`, `DuplicatesSheet` | Migrated | `test_wallpaper_tools` | Per-monitor dialog opened; nothing was applied |
 | Updates, one or all | `ui/updates_page.py` | `UpdatesPage` | Tested | `test_good_to_haves` | No outdated item was available to update |
 | Downloads: pause, resume, cancel, clear | `ui/downloads_page.py` | `DownloadsPage` | Live (progress), Migrated (pause, resume) | `test_good_to_haves` | |
 
@@ -70,7 +70,7 @@ No Qt feature is missing. Rows marked *Migrated* or *Tested* need a check on a r
 | Save a Look | `ui/looks_page.py` | `LooksPage` | Live | `test_fonts_looks` | |
 | Apply a Look, choose parts | `ui/looks_page.py` | `ApplyLookSheet` | Tested | `test_fonts_looks` | `--apply-look` was run without a desktop session |
 | Rename, history, export, share | `ui/looks_page.py` | `LooksPage` | Migrated | `test_fonts_looks` | |
-| Schedule, community catalogue | `ui/look_tools.py` | `LookSchedule`, `LookGallery` | Migrated | `test_good_to_haves` | |
+| Schedule, community catalogue | `ui/look_tools.py` | `LookSchedule`, `LookGallery` | Migrated | `test_good_to_haves` | Dialogs opened; nothing was scheduled |
 | Presets, custom colors, light and dark, preview | `ui/colors_page.py` | `ColorsPage` | Live | `test_features` | |
 | Colors from a wallpaper or image, import, export | `ui/colors_page.py` | `ColorsPage` | Migrated | `test_good_to_haves` | |
 | GTK, libadwaita, Flatpak targets | `ui/colors_page.py` | `ColorsPage` | Migrated | `test_features` | |
