@@ -64,11 +64,22 @@ def run_checks() -> list[Check]:
     rel = os_release()
     checks = [Check("General", "System", True, f"{rel.get('PRETTY_NAME', 'Unknown Linux')}", "info")]
     desktop = detect()
-    name = {"gnome": "GNOME", "budgie": "Budgie", "cinnamon": "Cinnamon", "xfce": "Xfce"}.get(desktop)
+    name = {"gnome": "GNOME", "budgie": "Budgie", "cinnamon": "Cinnamon", "xfce": "Xfce",
+            "kde": "KDE Plasma", "niri": "niri", "hyprland": "Hyprland"}.get(desktop)
     checks.append(Check("General", "Desktop session", bool(name), name or "Unknown desktop", "info"))
     if desktop == "gnome":
         shell = _gnome_shell_version()
         checks.append(Check("General", "GNOME Shell", bool(shell), shell or "Version unavailable"))
+    if desktop == "kde":
+        missing = [t for t in ("plasma-apply-colorscheme", "plasma-apply-wallpaperimage", "plasma-apply-desktoptheme",
+                               "plasma-apply-cursortheme", "kwriteconfig6") if not shutil.which(t)]
+        checks.append(Check("General", "Plasma settings tools", not missing,
+                            "Missing: " + ", ".join(missing) if missing else "Available"))
+    if desktop in ("niri", "hyprland"):
+        from orbits.desktop import wallpaper_daemon
+        daemon = wallpaper_daemon()
+        checks.append(Check("General", "Wallpaper program", bool(daemon), daemon or
+                            "Start swww (or hyprpaper on Hyprland) so Orbits can change the wallpaper"))
     if desktop == "xfce":
         has_xfconf = bool(shutil.which("xfconf-query"))
         checks.append(Check("General", "Xfce settings", has_xfconf, "Install xfconf to apply appearance settings"

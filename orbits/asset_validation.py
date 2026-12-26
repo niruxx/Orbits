@@ -69,6 +69,8 @@ def validate_theme_file(path, relative, kind):
     if suffix in FONT_SUFFIXES:
         validate_font(path)
     text_name = name.startswith(('readme', 'license', 'copying', 'authors', 'ofl', 'changelog', 'copyright')) or name in {'gtkrc', 'metadata', 'theme.txt', 'theme.conf', '.orbits.json'}
+    if kind == 'plasma-themes' and name in {'colors', 'plasmarc'}:
+        text_name = True
     # Cursor files normally have no extension; identify their binary signature.
     if suffix not in TEXT_SUFFIXES | BINARY_SUFFIXES and not text_name and not header.startswith(b'Xcur'):
         raise ValueError(f'Unsupported theme asset type: {relative}')
@@ -109,6 +111,25 @@ def validate_theme_file(path, relative, kind):
             scrubbed = re.sub(r'/\*.*?\*/', '', scrubbed, flags=re.S)
             if re.search(r'(?:https?:|file:|ftp:|url\(\s*[\"\']?//|\.\./)', scrubbed, re.I):
                 raise ValueError('Theme assets cannot reference external resources or parent paths')
+
+
+def expand_svgz(root):
+    """Replace compressed artwork with plain SVG so the same content rules apply to it."""
+    import zlib
+    limit = 8 * 1024**2
+    total = 0
+    for index, path in enumerate(sorted(Path(root).rglob('*.svgz'))):
+        if index >= 2000 or path.is_symlink() or not path.is_file():
+            raise ValueError('Invalid compressed theme artwork')
+        stream = zlib.decompressobj(31)
+        data = stream.decompress(path.read_bytes(), limit)
+        total += len(data)
+        if not stream.eof or total > 256 * 1024**2:
+            raise ValueError('Compressed theme artwork exceeds its size limit')
+        target = path.with_suffix('.svg')
+        if not target.exists():
+            target.write_bytes(data)
+        path.unlink()
 
 
 def validate_theme_tree(root, kind):

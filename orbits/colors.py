@@ -13,7 +13,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from gi.repository import Gdk, Gio, GLib
+from gi.repository import Gio, GLib
 
 from orbits.config import CONFIG_DIR
 
@@ -91,9 +91,8 @@ PRESETS = {
 
 # ---------------------------------------------------------------- color math
 def _rgb(hex_):
-    c = Gdk.RGBA()
-    c.parse(hex_)
-    return c.red, c.green, c.blue
+    from orbits.palettes import rgb
+    return rgb(hex_)
 
 
 def _luminance(hex_):
@@ -206,6 +205,12 @@ def _remove(path: Path):
 
 
 def prefers_dark():
+    from orbits.desktop import detect
+    if detect() == "kde":
+        from orbits import kde
+        swatches = kde.scheme_swatches(kde.color_schemes().get(kde.current_color_scheme(), ""))
+        if swatches:
+            return _luminance(swatches[0]) < 0.4
     return Gio.Settings.new("org.gnome.desktop.interface").get_string("color-scheme") == "prefer-dark"
 
 

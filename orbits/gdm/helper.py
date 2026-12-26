@@ -591,6 +591,8 @@ def validate_theme_file(path, relative, kind):
     if suffix in FONT_SUFFIXES:
         validate_font(path)
     text_name = name.startswith(('readme', 'license', 'copying', 'authors', 'ofl', 'changelog', 'copyright')) or name in {'gtkrc', 'metadata', 'theme.txt', 'theme.conf', '.orbits.json'}
+    if kind == 'plasma-themes' and name in {'colors', 'plasmarc'}:
+        text_name = True
     # Cursor files normally have no extension; identify their binary signature.
     if suffix not in TEXT_SUFFIXES | BINARY_SUFFIXES and not text_name and not header.startswith(b'Xcur'):
         raise ValueError(f'Unsupported theme asset type: {relative}')

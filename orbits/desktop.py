@@ -15,6 +15,9 @@ def detect():
             return desktop
     if "gnome" in current or (not current and "gnome" in session):
         return "gnome"
+    for desktop, names in (("kde", {"kde", "plasma"}), ("niri", {"niri"}), ("hyprland", {"hyprland"})):
+        if names & current or (not current and names & set(session)):
+            return desktop
     return "unknown"
 
 
@@ -26,22 +29,25 @@ def budgie_wayland():
 
 
 def supports_lock_wallpaper():
-    return detect() in ("gnome", "budgie") and not budgie_wayland()
+    return detect() in ("gnome", "budgie", "kde") and not budgie_wayland()
 
 
 def supports_slideshows():
-    return detect() != "xfce" and not budgie_wayland()
+    """GNOME slideshow XML is only understood by desktops drawing GNOME-style backgrounds."""
+    return detect() not in ("xfce", "kde", "niri", "hyprland") and not budgie_wayland()
 
 
 def supports_spanned_wallpaper():
-    return not budgie_wayland()
+    return detect() not in ("kde", "niri", "hyprland") and not budgie_wayland()
 
 
 def wallpaper_limitation(path, options="zoom"):
     if Path(path).suffix.lower() == ".xml" and not supports_slideshows():
         return "Time-of-day wallpapers are unavailable on this desktop. Choose an image instead."
     if options == "spanned" and not supports_spanned_wallpaper():
-        return "Budgie on Wayland cannot span a wallpaper across monitors."
+        if budgie_wayland():
+            return "Budgie on Wayland cannot span a wallpaper across monitors."
+        return "This desktop cannot span one wallpaper across monitors."
     return ""
 
 
@@ -191,6 +197,9 @@ def interface_settings():
     desktop = detect()
     if desktop == 'xfce':return XfceInterface()
     base=Gio.Settings.new('org.gnome.desktop.interface')
+    if desktop == "kde":
+        from orbits.kde import KdeInterface
+        return SettingsUnion(KdeInterface(), base)
     if desktop=='cinnamon':return SettingsUnion(Gio.Settings.new('org.cinnamon.desktop.interface'),base)
     return base
 
@@ -200,6 +209,9 @@ def background_settings():
     desktop = detect()
     if desktop == "xfce":
         return XfceBackground()
+    if desktop == "kde":
+        from orbits.kde import KdeBackground
+        return KdeBackground()
     if desktop == "cinnamon":
         return Gio.Settings.new("org.cinnamon.desktop.background")
     return Gio.Settings.new("org.gnome.desktop.background")
@@ -213,6 +225,10 @@ def set_wallpaper(light, dark=None, options="zoom"):
     if detect() == "xfce":
         xfce_wallpaper(light, options)
         return
+    if detect() == "kde":
+        from orbits import kde
+        kde.set_wallpaper(light, options)
+        return
     bg = background_settings()
     light_uri = GLib.filename_to_uri(light)
     values = {"picture-options": options, "picture-uri": light_uri}
@@ -224,6 +240,65 @@ def set_wallpaper(light, dark=None, options="zoom"):
             bg.revert()
             raise RuntimeError(f"Could not set wallpaper setting “{key}”.")
     bg.apply()
+    if detect() in ("niri", "hyprland"):
+        compositor_wallpaper(light)
+
+
+def wallpaper_daemon():
+    """The running wallpaper program on compositors that do not draw backgrounds themselves."""
+    import shutil
+    for name in ("awww", "swww"):
+        if shutil.which(name) and subprocess.run([name, "query"], capture_output=True, timeout=5).returncode == 0:
+            return name
+    if shutil.which("hyprctl") and shutil.which("hyprpaper") and \
+            subprocess.run(["pgrep", "-x", "hyprpaper"], capture_output=True).returncode == 0:
+        return "hyprpaper"
+    return None
+
+
+def compositor_wallpaper(path):
+    path = str(Path(path).resolve())
+    daemon = wallpaper_daemon()
+    if daemon in ("awww", "swww"):
+        command = [daemon, "img", "--", path]
+    elif daemon == "hyprpaper":
+        if "," in path or "\n" in path:
+            raise ValueError("hyprpaper cannot load a path containing a comma")
+        command = ["hyprctl", "hyprpaper", "reload", "," + path]
+    else:
+        return  # Shells that follow the GNOME background keys have already been told.
+    result = subprocess.run(command, capture_output=True, text=True, timeout=20)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or f"{daemon} could not set the wallpaper")
+
+
+def set_lock_wallpaper(path):
+    if not supports_lock_wallpaper():
+        raise RuntimeError("Separate lock-screen wallpapers are unavailable on this desktop.")
+    if detect() == "kde":
+        from orbits import kde
+        kde.set_lock_wallpaper(path)
+        return
+    from gi.repository import Gio, GLib
+    lock = Gio.Settings.new("org.gnome.desktop.screensaver")
+    lock.set_string("picture-options", "zoom")
+    lock.set_string("picture-uri", GLib.filename_to_uri(str(path)))
+
+
+def lock_wallpaper():
+    """Path of the lock-screen image, or None."""
+    if not supports_lock_wallpaper():
+        return None
+    if detect() == "kde":
+        from orbits import kde
+        path = kde.lock_wallpaper()
+        return str(path) if path else None
+    from gi.repository import Gio, GLib
+    uri = Gio.Settings.new("org.gnome.desktop.screensaver").get_string("picture-uri")
+    try:
+        return GLib.filename_from_uri(uri)[0] if uri else None
+    except GLib.Error:
+        return None
 
 
 def xfce_wallpaper(path, options='zoom'):

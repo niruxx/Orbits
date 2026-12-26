@@ -101,7 +101,6 @@ def configure(config):
 
 def main():
     import gi
-    gi.require_version("Gdk","4.0")
     import fcntl
     from gi.repository import GLib
     from orbits.config import CONFIG_DIR

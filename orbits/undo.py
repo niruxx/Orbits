@@ -94,6 +94,10 @@ class DesktopState:
         self.xfce = []
         desktop = detect()
         objects = []
+        self.kde = None
+        if desktop == "kde":
+            from orbits.kde import State
+            self.kde = State()
         if desktop == 'xfce':
             existing = set(xfconf_properties("xsettings"))
             properties = {prop: kind for prop, kind, _ in XfceInterface.keys.values()}
@@ -105,14 +109,18 @@ class DesktopState:
                     kind = "int" if prop.endswith("/image-style") else "string"
                     self.xfce.append(("xfce4-desktop", prop, xfconf("xfce4-desktop", prop), kind))
         else:
-            objects.append((interface_settings(), ['gtk-theme','icon-theme','cursor-theme','cursor-size','font-name',
+            interface = interface_settings()
+            if desktop == "kde":
+                interface = interface.fallback  # Plasma's own values are restored by kde.State.
+            objects.append((interface, ['gtk-theme','icon-theme','cursor-theme','cursor-size','font-name',
                             'document-font-name','monospace-font-name','text-scaling-factor','accent-color','color-scheme']))
             keys = ["picture-uri", "picture-options"]
             if not budgie_wayland():
                 keys.append("picture-uri-dark")
-            objects.append((background_settings(), keys))
+            if desktop != "kde":
+                objects.append((background_settings(), keys))
         schemas = [('org.gnome.desktop.sound', ['theme-name','event-sounds'])]
-        if supports_lock_wallpaper():
+        if desktop != "kde" and supports_lock_wallpaper():
             schemas.append(('org.gnome.desktop.screensaver', ['picture-uri','picture-options']))
         if desktop == 'gnome':
             schemas.extend([('org.gnome.shell.extensions.user-theme', ['name']),
@@ -142,6 +150,8 @@ class DesktopState:
             elif prop in existing:
                 reset_xfconf(channel, prop)
         Gio.Settings.sync()
+        if self.kde is not None:
+            self.kde.restore()
 
     def cleanup(self):
         self.files.cleanup()

@@ -27,6 +27,9 @@ USER_THEMES = DATA_HOME / "themes"
 USER_ICONS = DATA_HOME / "icons"
 USER_SOUNDS = DATA_HOME / "sounds"
 USER_TERMINALS = DATA_DIR / "terminal-themes"
+USER_COLOR_SCHEMES = DATA_DIR / "color-schemes"  # managed copies; Plasma reads COLOR_SCHEME_DIR
+COLOR_SCHEME_DIR = DATA_HOME / "color-schemes"
+USER_PLASMA_THEMES = DATA_HOME / "plasma/desktoptheme"
 GTK4_CONFIG = Path(GLib.get_user_config_dir()) / "gtk-4.0"
 LIBADWAITA_MARKER = GTK4_CONFIG / ".orbits-libadwaita"
 LIBADWAITA_FILES = ("gtk.css", "gtk-dark.css", "assets", "thumbnail.png")
@@ -111,8 +114,19 @@ def _is_plymouth(d):
     return any(d.glob("*.plymouth"))
 
 
+def _is_plasma_colors(d):
+    return any(d.glob("*.colors"))
+
+
+def _is_plasma_theme(d):
+    """A Plasma desktop theme: SVG artwork and colors. Packages with code live under contents/."""
+    return any((d / f).is_file() for f in ("metadata.json", "metadata.desktop")) and not (d / "contents").exists() \
+        and any((d / f).exists() for f in ("widgets", "colors", "dialogs"))
+
+
 _MATCHERS = {"gtk": _is_gtk, "shell": _is_shell, "icons": _is_icons, "cursors": _is_cursors,
-             "plymouth": _is_plymouth, "gtk2": _is_gtk2, "gtk1": _is_gtk1, "sounds": _is_sounds, "terminal": _is_terminal}
+             "plymouth": _is_plymouth, "gtk2": _is_gtk2, "gtk1": _is_gtk1, "sounds": _is_sounds, "terminal": _is_terminal,
+             "plasma-colors": _is_plasma_colors, "plasma-themes": _is_plasma_theme}
 
 THEME_DIRS = (USER_THEMES, HOME / ".themes", Path("/usr/local/share/themes"), Path("/usr/share/themes"))
 ICON_DIRS = (USER_ICONS, HOME / ".icons", Path("/usr/local/share/icons"), Path("/usr/share/icons"))
@@ -139,7 +153,15 @@ KINDS = {
                     "Pointers for every occasion", USER_ICONS, ICON_DIRS, "icons", "Adwaita"),
     "plymouth": Kind("plymouth", "Boot Splash", "boot splash", "system-reboot-symbolic", "108",
                      "Plymouth animations shown while booting", None, (PLYMOUTH_DIR,), "plymouth", "bgrt"),
+    "plasma-colors": Kind("plasma-colors", "Plasma Color Schemes", "color scheme", "applications-graphics-symbolic",
+                          "112", "Colors for Plasma, Qt and KDE apps", USER_COLOR_SCHEMES, (USER_COLOR_SCHEMES,), "",
+                          "BreezeLight"),
+    "plasma-themes": Kind("plasma-themes", "Plasma Themes", "Plasma theme", "user-desktop-symbolic", "104",
+                          "Panels, widgets and the application launcher", USER_PLASMA_THEMES,
+                          (USER_PLASMA_THEMES, Path("/usr/local/share/plasma/desktoptheme"),
+                           Path("/usr/share/plasma/desktoptheme")), "", "default"),
 }
+PLASMA_KINDS = ("plasma-colors", "plasma-themes")
 
 
 class ThemeStoreSource(OcsSource):
@@ -156,10 +178,15 @@ class ThemeStoreSource(OcsSource):
         if kind.id in ("gtk1", "gtk2", "sounds", "terminal"):
             self.api = "https://api.opendesktop.org/ocs/v1/content/data"
             self.source_url = "https://www.opendesktop.org"
+        store = "gnome-look.org"
+        if kind.id in PLASMA_KINDS:
+            self.api = "https://api.kde-look.org/ocs/v1/content/data"
+            self.source_url = "https://store.kde.org"
+            self.store_name = store = "store.kde.org"
         self.id = f"theme-{kind.id}"
         self.name = kind.title
         self.icon = kind.icon
-        self.tagline = f"{kind.tagline} · gnome-look.org"
+        self.tagline = f"{kind.tagline} · {store}"
         self.default_category = kind.category
 
 
@@ -188,6 +215,8 @@ def _read_marker(d: Path):
 
 def installed(kind_id) -> list[InstalledTheme]:
     kind = KINDS[kind_id]
+    if kind_id == "plasma-colors":
+        return _installed_color_schemes()
     seen, out = set(), []
     for base in kind.search_dirs:
         if not base.is_dir():
@@ -213,6 +242,18 @@ def installed(kind_id) -> list[InstalledTheme]:
             user = str(d).startswith(str(HOME))
             out.append(InstalledTheme(kind_id, d.name, d, "user" if user else "system", marker is not None,
                                       display, marker or {}))
+    return out
+
+
+def _installed_color_schemes():
+    """Every scheme Plasma can see. Orbits' managed copy carries the marker and integrity record."""
+    from orbits import kde
+    out = []
+    for name, path in sorted(kde.color_schemes().items(), key=lambda e: e[0].lower()):
+        managed = _read_marker(USER_COLOR_SCHEMES / name) if path.parent == COLOR_SCHEME_DIR else None
+        display = kde.parse(path.read_text(errors="replace")).get("General", {}).get("Name") or name
+        out.append(InstalledTheme("plasma-colors", name, path, "user" if path.is_relative_to(HOME) else "system",
+                                  managed is not None, display, managed or {}))
     return out
 
 
@@ -263,7 +304,15 @@ def plymouth_current():
 def current(kind_id):
     if kind_id in ("gtk1", "gtk2"):
         return legacy_current(kind_id)
-    if kind_id == "sounds":
+    if kind_id in PLASMA_KINDS or kind_id == "sounds":
+        from orbits import kde
+        from orbits.desktop import detect
+        if kind_id == "plasma-colors":
+            return kde.current_color_scheme() if detect() == "kde" else None
+        if kind_id == "plasma-themes":
+            return kde.current_desktop_theme() if detect() == "kde" else None
+        if detect() == "kde":
+            return kde.read("kdeglobals", "Sounds", "Theme", "ocean")
         return Gio.Settings.new("org.gnome.desktop.sound").get_string("theme-name")
     if kind_id == "terminal":
         return ""
@@ -326,9 +375,22 @@ def apply(kind_id, name):
         if candidate.is_dir():
             verify_tree(candidate)
             break
+    if kind_id == "plasma-colors" and _read_marker(USER_COLOR_SCHEMES/name) \
+            and (USER_COLOR_SCHEMES/name/f"{name}.colors").read_bytes() != (COLOR_SCHEME_DIR/f"{name}.colors").read_bytes():
+        raise RuntimeError("This color scheme changed after it was installed. Reinstall it before applying.")
     if kind_id in ("gtk1", "gtk2"):
         apply_legacy(kind_id, name)
+    elif kind_id in PLASMA_KINDS:
+        from orbits import kde
+        from orbits.desktop import detect
+        if detect() != "kde":
+            raise RuntimeError(f"{kind.title} require a KDE Plasma session")
+        (kde.apply_color_scheme if kind_id == "plasma-colors" else kde.apply_desktop_theme)(name)
     elif kind_id == "sounds":
+        from orbits.desktop import detect
+        if detect() == "kde":
+            from orbits import kde
+            kde.write("kdeglobals", "Sounds", "Theme", name)
         sound = Gio.Settings.new("org.gnome.desktop.sound")
         sound.set_string("theme-name", name)
         sound.set_boolean("event-sounds", True)
@@ -374,6 +436,9 @@ def restore_default(kind_id):
             raise RuntimeError('Shell themes require a GNOME Shell session')
         target=_user_theme_settings()
         key='name'
+    elif kind_id in PLASMA_KINDS:
+        getattr(apply,"__wrapped__",apply)(kind_id,KINDS[kind_id].default)
+        return current(kind_id)
     elif kind_id in keys:
         target=_iface()
         key=keys[kind_id]
@@ -602,6 +667,9 @@ def find_themes(root: Path, kind: Kind, fallback_name="theme"):
             used.add(name)
             found.append((path, name))
         return found
+    if kind.id == "plasma-colors":
+        return [(path, path.stem) for path in sorted(root.rglob("*.colors"))
+                if path.is_file() and not path.is_symlink() and NAME_RE.match(path.stem)][:100]
     candidates = [root] + sorted(p for p in root.rglob("*") if p.is_dir() and not p.is_symlink())
     for d in candidates:
         try:
@@ -753,7 +821,7 @@ class ThemeManager(GObject.Object):
             unpack.mkdir()
             try:
                 from orbits.safe_archive import is_archive
-                if kind.id == "terminal" and not is_archive(archive):
+                if kind.id in ("terminal", "plasma-colors") and not is_archive(archive):
                     shutil.copyfile(archive, unpack / archive.name)
                 else:
                     _safe_unpack(archive, unpack)
@@ -767,7 +835,10 @@ class ThemeManager(GObject.Object):
                     hint = " Skipped: this package requires an install.sh script. Orbits does not execute downloaded install scripts; only ready-to-use theme assets are supported."
                 raise RuntimeError(f"No {kind.noun} found in {download.name}.{hint}")
 
-            from orbits.asset_validation import validate_theme_tree
+            from orbits.asset_validation import expand_svgz, validate_theme_tree
+            if kind.id == "plasma-themes":
+                for source, _name in themes:
+                    expand_svgz(source)
             for source, _name in themes:
                 validate_theme_tree(source, kind.id)
             from orbits.theme_cleanup import cache_identity
@@ -802,12 +873,21 @@ class ThemeManager(GObject.Object):
                         from orbits.terminal_schemes import read_scheme
                         tree.mkdir()
                         (tree/'terminal.json').write_text(json.dumps(read_scheme(src), indent=2))
+                    elif kind.id == 'plasma-colors':
+                        from orbits.kde import read_scheme, scheme_text
+                        if (COLOR_SCHEME_DIR/f'{name}.colors').exists() and not _read_marker(dest):
+                            raise RuntimeError(f'A color scheme named “{name}” is already installed (not by Orbits)')
+                        tree.mkdir()
+                        (tree/f'{name}.colors').write_text(scheme_text(read_scheme(src), name))
                     else:
                         shutil.copytree(src, tree)
                     (tree/MARKER).write_text(json.dumps(marker))
                     from orbits.integrity import record_tree, publish_tree
                     record_tree(tree)
                     publish_tree(tree, dest)
+                if kind.id == 'plasma-colors':
+                    COLOR_SCHEME_DIR.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(dest/f'{name}.colors', COLOR_SCHEME_DIR/f'{name}.colors')
                 names.append(name)
         return {"key": item.key, "title": item.title, "names": names, "preview": marker["preview"], "cache": cache,
                 "download": download.name, "remote_changed": item.updated, "installed_at": time.time()}
@@ -839,6 +919,9 @@ class ThemeManager(GObject.Object):
         kind = self.kind
         if not isinstance(name,str) or not NAME_RE.fullmatch(name):
             raise RuntimeError('Invalid theme name')
+        if kind.id=='plasma-colors':
+            self._uninstall_color_scheme(name)
+            return
         for base in kind.search_dirs:
             directory=base/name
             if (base==kind.user_dir or base.is_relative_to(HOME)) and directory.is_dir() and not directory.is_symlink() and kind.matches(directory):
@@ -854,6 +937,18 @@ class ThemeManager(GObject.Object):
         shutil.rmtree(directory)
         if not any(theme.name == name for theme in installed(kind.id)):
             self.forget(name)
+        self.refresh()
+
+    def _uninstall_color_scheme(self, name):
+        scheme=COLOR_SCHEME_DIR/f'{name}.colors'
+        if not scheme.is_file() or scheme.is_symlink():
+            raise RuntimeError(f"{name} isn't a user-installed color scheme")
+        if current(self.kind.id)==name:
+            getattr(apply, "__wrapped__", apply)(self.kind.id,self.kind.default)
+        scheme.unlink()
+        managed=USER_COLOR_SCHEMES/name
+        if managed.is_dir() and not managed.is_symlink():shutil.rmtree(managed)
+        self.forget(name)
         self.refresh()
 
     def uninstall(self, key, callback=None):
@@ -874,7 +969,8 @@ class ThemeManager(GObject.Object):
                 if not ok or not names:
                     if callback:callback(ok,message)
                     elif not ok:
-                        app=Gio.Application.get_default()
+                        from orbits.host import current as current_host
+                        app=current_host()
                         if app:app.notify_error(message)
                     return
                 name=names.pop(0)

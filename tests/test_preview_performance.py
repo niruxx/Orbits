@@ -67,10 +67,9 @@ class PreviewPerformanceTests(unittest.TestCase):
         normalized = self.root/'normalized.png'
         normalized.write_bytes(b'generated PNG')
         with patch('orbits.image_safety.normalize_images',return_value=[normalized]) as decode:
-            self.net.cached_texture(url, size=320)
+            self.assertEqual(self.net.cached_image(url, size=320), b'generated PNG')
         self.assertEqual(decode.call_args.args[0], cached)
         self.assertEqual(decode.call_args.kwargs, {'size':320})
-        self.net.Gdk.Texture.new_from_bytes.assert_called_once()
 
     def test_invalid_preview_size_is_rejected_before_fetching(self):
         with patch.object(self.net,'get_bytes') as fetch:

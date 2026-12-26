@@ -290,7 +290,8 @@ class DesktopTests(unittest.TestCase):
                 ("X-Cinnamon", "", "cinnamon"), ("Budgie:GNOME", "", "budgie"),
                 ("XFCE", "", "xfce"), ("GNOME", "ubuntu", "gnome"),
                 ("GNOME", "budgie-desktop", "budgie"), ("", "budgie-desktop", "budgie"),
-                ("MATE", "gnome", "unknown"), ("KDE", "budgie-desktop", "unknown")):
+                ("MATE", "gnome", "unknown"), ("KDE", "budgie-desktop", "kde"),
+                ("niri", "", "niri"), ("Hyprland", "", "hyprland"), ("", "plasma", "kde")):
             with patch.dict(os.environ, {'XDG_CURRENT_DESKTOP':current, 'DESKTOP_SESSION':session}):
                 self.assertEqual(desktop.detect(),expected)
 

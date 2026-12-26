@@ -418,7 +418,7 @@ class Library(GObject.Object):
     # ---- apply --------------------------------------------------------
     @reversible("Wallpaper updated")
     def apply(self, file_rec: dict, desktop=True, lockscreen=False):
-        from orbits.desktop import set_wallpaper, supports_lock_wallpaper
+        from orbits.desktop import set_lock_wallpaper, set_wallpaper, supports_lock_wallpaper
         from orbits.integrity import verify_tree
 
         if lockscreen and not supports_lock_wallpaper():
@@ -431,9 +431,7 @@ class Library(GObject.Object):
         if desktop:
             set_wallpaper(file_rec["light"], file_rec.get("dark"), file_rec.get("options", "zoom"))
         if lockscreen:
-            lock = Gio.Settings.new("org.gnome.desktop.screensaver")
-            lock.set_string("picture-options", "zoom")
-            lock.set_string("picture-uri", GLib.filename_to_uri(file_rec["light"]))
+            set_lock_wallpaper(file_rec["light"])
         Gio.Settings.sync()
         self._notify_apply()
 

@@ -1,4 +1,4 @@
-"""HTTP helpers and a background worker pool that reports back on the GTK main loop."""
+"""HTTP helpers and a background worker pool that reports back on the GLib main loop."""
 import hashlib
 import json
 import os
@@ -9,13 +9,13 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-from gi.repository import Gdk, GLib
+from gi.repository import GLib
 
 from orbits import VERSION
 from orbits.config import THUMB_CACHE
 from orbits.offline import OfflineError, enabled as offline_enabled, with_status
 
-USER_AGENT = f"Orbits/{VERSION} (GTK wallpaper manager; +https://github.com/niruxx/Orbits)"
+USER_AGENT = f"Orbits/{VERSION} (wallpaper manager; +https://github.com/niruxx/Orbits)"
 _pool = ThreadPoolExecutor(max_workers=6, thread_name_prefix="orbits")
 # Slow thumbnails must never occupy the workers that start installs/catalogue requests.
 _preview_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="orbits-preview")
@@ -134,7 +134,7 @@ def download(url, dest, progress=None, chunk=1 << 16, checksum="", algorithm="md
     return result
 
 
-def cached_texture(url, size=640):
+def cached_image(url, size=640):
     """Bound preview downloads; scan and decode even cached originals in isolation."""
     from orbits.image_safety import normalize_images
     if type(size) is not int or not 1 <= size <= 4096:
@@ -156,4 +156,10 @@ def cached_texture(url, size=640):
     from orbits.rejections import reject_cleanup
     with reject_cleanup([path],source=url,label=Path(urllib.parse.urlsplit(url).path).name or 'Preview'), tempfile.TemporaryDirectory(prefix='orbits-preview-') as temporary:
         image = normalize_images(path, temporary, size=size)[0]
-        return Gdk.Texture.new_from_bytes(GLib.Bytes.new(image.read_bytes()))
+        return image.read_bytes()
+
+
+def cached_texture(url, size=640):
+    """The same preview as a texture, for the GTK frontend."""
+    from gi.repository import Gdk
+    return Gdk.Texture.new_from_bytes(GLib.Bytes.new(cached_image(url, size)))

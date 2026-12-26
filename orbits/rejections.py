@@ -72,8 +72,8 @@ def reject_cleanup(paths,*,source='',label=''):
 
 def notify(error):
     if not isinstance(error,ScanRejected) or error.notified:return
-    from gi.repository import Gio
-    app=Gio.Application.get_default()
+    from orbits.host import current
+    app=current()
     if app is not None and hasattr(app,'notify_scan_rejection'):
         app.notify_scan_rejection(error)
         error.notified=True

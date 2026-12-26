@@ -92,8 +92,8 @@ def capture(name, include_login=False):
                  "options": bg.get_string("picture-options")}
     lockscreen = None
     if supports_lock_wallpaper():
-        lock = Gio.Settings.new("org.gnome.desktop.screensaver")
-        lockscreen = _uri_path(lock.get_string("picture-uri"))
+        from orbits.desktop import lock_wallpaper
+        lockscreen = lock_wallpaper()
 
     # remember where store-installed themes and fonts came from
     assets = {"themes": {}, "fonts": {}}
@@ -122,6 +122,16 @@ def capture(name, include_login=False):
         "app_colors": {"preset": cstate.get("preset"), "palette": cstate.get("palette")} if cstate else None,
         "assets": assets,
     }
+    from orbits.desktop import detect
+    if detect() == "kde":
+        from orbits import kde
+        look["plasma"] = {"color_scheme": kde.current_color_scheme(), "accent": kde.current_accent(),
+                          "desktop_theme": kde.current_desktop_theme()}
+        for kind_id, theme_name in (("plasma-colors", look["plasma"]["color_scheme"]),
+                                    ("plasma-themes", look["plasma"]["desktop_theme"])):
+            for key, e in themes.get_manager(kind_id).items.items():
+                if theme_name in e.get("names", []):
+                    assets["themes"][f"{kind_id}:{theme_name}"] = {"key": key, "download": e.get("download")}
     if include_login:
         from orbits.gdm.model import GdmModel
 
@@ -336,12 +346,21 @@ def sanitize(raw):
             else:
                 pal[variant] = None
         look["app_colors"] = {"preset": str(ac.get("preset") or "Imported")[:40], "palette": pal}
-    for section, pattern in (("themes", r"^(gtk|shell|icons|cursors):[A-Za-z0-9][A-Za-z0-9._+ ()-]{0,100}$"),
+    for section, pattern in (("themes", r"^(gtk|shell|icons|cursors|plasma-colors|plasma-themes):[A-Za-z0-9][A-Za-z0-9._+ ()-]{0,100}$"),
                              ("fonts", r"^[^\n]{1,120}$")):
         for k, v in ((raw.get("assets") or {}).get(section) or {}).items():
             if re.match(pattern, k) and isinstance(v, dict) and isinstance(v.get("key"), str) \
                     and re.match(r"^[a-z-]+:[A-Za-z0-9._-]{1,80}$", v["key"]):
                 look["assets"][section][k] = {"key": v["key"], "download": str(v.get("download") or "")[:200]}
+    plasma = raw.get("plasma")
+    if isinstance(plasma, dict):
+        clean = {k: v for k in ("color_scheme", "desktop_theme")
+                 if isinstance(v := plasma.get(k), str) and NAME_RE.match(v)}
+        accent = plasma.get("accent")
+        if accent == "" or isinstance(accent, str) and HEX_RE.match(accent):
+            clean["accent"] = accent
+        if clean:
+            look["plasma"] = clean
     login = raw.get("login")
     if isinstance(login, dict):
         from orbits.gdm.model import THEME_DEFAULTS, GdmModel
@@ -415,10 +434,10 @@ class LookApplier:
         from orbits.fonts import get_font_library
         from orbits.fonts import system_families
 
-        installed = {k: {t.name for t in themes.installed(k)} for k in ("gtk", "shell", "icons", "cursors")}
+        installed = {k: {t.name for t in themes.installed(k)} for k in ("gtk", "shell", "icons", "cursors", "plasma-colors", "plasma-themes")}
         for spec, ref in self.look.get("assets", {}).get("themes", {}).items():
             kind, name = spec.split(":", 1)
-            if kind == "shell" and detect() != "gnome":
+            if kind == "shell" and detect() != "gnome" or kind.startswith("plasma-") and detect() != "kde":
                 continue
             selected = "themes" in self.components or ("colors" in self.components and kind == "gtk" and name == self.look.get("libadwaita_theme"))
             if selected and name not in installed.get(kind, set()):
@@ -540,6 +559,17 @@ class LookApplier:
                 except RuntimeError as e:
                     self.notes.append(str(e))
 
+        plasma = look.get("plasma") or {}
+        if plasma and detect() == "kde":
+            from orbits import kde
+            try:
+                if "themes" in self.components and plasma.get("desktop_theme"):
+                    kde.apply_desktop_theme(plasma["desktop_theme"])
+                if "colors" in self.components and plasma.get("color_scheme"):
+                    kde.apply_color_scheme(plasma["color_scheme"], plasma.get("accent"))
+            except RuntimeError as e:
+                self.notes.append(str(e))
+
         if "colors" in self.components:
             if look.get("app_colors"):
                 state = colors.load_state()
@@ -569,7 +599,8 @@ class LookApplier:
         lock = look.get("lockscreen")
         if "lockscreen" in self.components and lock and Path(lock).is_file():
             if supports_lock_wallpaper():
-                Gio.Settings.new("org.gnome.desktop.screensaver").set_string("picture-uri",GLib.filename_to_uri(lock))
+                from orbits.desktop import set_lock_wallpaper
+                set_lock_wallpaper(lock)
             else:
                 self.notes.append("Separate lock-screen backgrounds are not supported on this desktop")
         Gio.Settings.sync()

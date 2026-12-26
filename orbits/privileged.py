@@ -41,7 +41,8 @@ def run_helper(args, callback, undo_callback=None):
                 from orbits.undo import publish
                 def undo():
                     def restored(ok, message):
-                        app = Gio.Application.get_default()
+                        from orbits.host import current
+                        app = current()
                         if ok:
                             record.used = True
                             if undo_callback:

@@ -138,7 +138,6 @@ def rotate_once(config=None):
 
 def main():
     import gi
-    gi.require_version("Gdk", "4.0")
     # Avoid concurrent timer/manual runs writing the library at the same time.
     import fcntl
     from orbits.config import CONFIG_DIR
