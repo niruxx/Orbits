@@ -121,7 +121,7 @@ class Library(GObject.Object):
 
     def _background_changed(self, *_):
         # Defer until a current apply/relocate operation has finished saving its paths.
-        GLib.idle_add(self._refresh_background)
+        GLib.idle_add(self._refresh_background, priority=GLib.PRIORITY_DEFAULT)
 
     def _refresh_background(self):
         self.reload_index()
@@ -289,7 +289,7 @@ class Library(GObject.Object):
         def report(frac):
             self.busy[item.key] = frac
             if progress:
-                GLib.idle_add(lambda: (progress(frac), False)[1])
+                GLib.idle_add(lambda: (progress(frac), False)[1], priority=GLib.PRIORITY_DEFAULT)
 
         def work():
             return self._install_blocking(item, download, report)
@@ -439,7 +439,7 @@ class Library(GObject.Object):
         if threading.current_thread() is threading.main_thread():
             self.emit("changed")
         else:
-            GLib.idle_add(lambda:(self.emit("changed"), False)[1])
+            GLib.idle_add(lambda:(self.emit("changed"), False)[1], priority=GLib.PRIORITY_DEFAULT)
 
     def relocate(self, new_root: Path):
         """Move every installed item folder into new_root and rewrite stored paths. Returns count moved."""

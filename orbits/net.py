@@ -44,7 +44,8 @@ def _submit(pool, func, callback, args):
             notify(err)
             if callback is not None:callback(res,err)
             return False
-        GLib.idle_add(deliver)
+        # Not idle priority: a running animation would hold results back.
+        GLib.idle_add(deliver, priority=GLib.PRIORITY_DEFAULT)
 
     from orbits.rejections import guarded
     fut = pool.submit(guarded(func), *args)

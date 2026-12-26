@@ -56,7 +56,7 @@ FocusScope {
                 onOpened: index => view.browse.openDetail(view.browse.rows.get(index).key)
                 onActed: index => view.act(view.browse.rows.get(index))
                 onNearEnd: view.browse.loadMore()
-                footer: Item { width: grid.width; height: view.browse.loadingMore ? 60 : 16; Spinner { anchors.centerIn: parent; visible: view.browse.loadingMore; size: 26 } }
+                footer: Item { width: grid.width; height: 56; Spinner { anchors.centerIn: parent; visible: view.browse.loadingMore; size: 26 } }
                 delegate: ItemCard {
                     id: card
                     required property int index

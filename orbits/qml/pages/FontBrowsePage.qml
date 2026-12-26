@@ -37,7 +37,7 @@ FocusScope {
                 model: page.browse.rows
                 onOpened: index => page.browse.openDetail(model.get(index).key)
                 onNearEnd: page.browse.loadMore()
-                footer: Item { width: grid.width; height: page.browse.loadingMore ? 60 : 16; Spinner { anchors.centerIn: parent; visible: page.browse.loadingMore; size: 26 } }
+                footer: Item { width: grid.width; height: 56; Spinner { anchors.centerIn: parent; visible: page.browse.loadingMore; size: 26 } }
                 delegate: Rectangle {
                     id: card
                     required property int index

@@ -98,7 +98,7 @@ class App(QObject):
         if threading.current_thread() is threading.main_thread():
             function()
         else:
-            GLib.idle_add(lambda: (function(), False)[1])
+            GLib.idle_add(lambda: (function(), False)[1], priority=GLib.PRIORITY_DEFAULT)
 
     # ---- controllers, created when first used
     def _lazy(self, name, factory):

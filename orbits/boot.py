@@ -316,7 +316,7 @@ class BootThemeManager(GObject.Object):
         def report(frac):
             self.busy[item.key] = frac
             if progress:
-                GLib.idle_add(lambda: (progress(frac), False)[1])
+                GLib.idle_add(lambda: (progress(frac), False)[1], priority=GLib.PRIORITY_DEFAULT)
 
         stage_paths = []
 

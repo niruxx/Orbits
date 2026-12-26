@@ -326,7 +326,7 @@ def get_manager():
             def publish():
                 for callback in list(_listeners):callback()
                 return False
-            GLib.idle_add(publish)
+            GLib.idle_add(publish, priority=GLib.PRIORITY_DEFAULT)
         def opener(request, timeout):
             from orbits.offline import enabled, OfflineError
             if enabled():
