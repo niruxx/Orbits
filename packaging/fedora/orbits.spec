@@ -1,21 +1,23 @@
 Name:           orbits
 Version:        0.3.0
 Release:        1%{?dist}
-Summary:        Desktop appearance and GDM login screen manager
+Summary:        Desktop appearance and login screen manager
 License:        GPL-3.0-or-later
 URL:            https://github.com/niruxx/Orbits
 Source0:        %{url}/releases/download/v%{version}/orbits-%{version}.tar.xz
 BuildArch:      noarch
 BuildRequires:  meson ninja-build gettext python3-devel python3-gobject python3-pillow python3-fonttools
+BuildRequires:  python3-pyside6 qt6-qtdeclarative qt6-qtsvg
 BuildRequires:  gtk4 libadwaita glib2-devel gobject-introspection fontconfig gsettings-desktop-schemas
 Requires:       python3 >= 3.11, python3-gobject, python3-pillow, python3-fonttools
+Requires:       python3-pyside6, qt6-qtdeclarative, qt6-qtsvg
 Requires:       gtk4 >= 4.14, libadwaita >= 1.7
 Requires:       bubblewrap glib2 glib2-devel gobject-introspection polkit dconf fontconfig gsettings-desktop-schemas hicolor-icon-theme
-Suggests:       gdm gnome-shell gnome-shell-extension-user-theme xfconf clamav minisign plymouth
+Suggests:       gdm sddm qt6ct gnome-shell gnome-shell-extension-user-theme xfconf clamav minisign plymouth
 Recommends:     xdg-desktop-portal
 
 %description
-Discover wallpapers, fonts and themes, save desktop Looks and customize GDM.
+Discover wallpapers, fonts and themes, save desktop Looks and customize the login screen.
 
 %prep
 %autosetup
@@ -41,6 +43,7 @@ fi
 %dir %{_pkgdocdir}
 %license %{_pkgdocdir}/LICENSE
 %doc %{_pkgdocdir}/README.md
+%doc %{_pkgdocdir}/MIGRATION.md
 %{_bindir}/orbits
 /usr/lib/orbits/
 %{_datadir}/applications/io.github.niruxx.Orbits.desktop

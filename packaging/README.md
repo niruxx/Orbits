@@ -4,11 +4,11 @@ Choose the package for your distribution. From the directory containing the pack
 
 | Distribution | Install Orbits 0.3.0 |
 | --- | --- |
-| Arch Linux | `sudo pacman -U ./orbits-0.3.0-17-any.pkg.tar.zst` |
+| Arch Linux | `sudo pacman -U ./orbits-0.3.0-18-any.pkg.tar.zst` |
 | Debian 13 (trixie) | `sudo apt install ./orbits_0.3.0-1_all.deb` |
 | Fedora 44 | `sudo dnf install ./orbits-0.3.0-1.fc44.noarch.rpm` |
 
-After installing, launch Orbits from your app grid or run `orbits`. On removal, the package restores the GDM theme and clears Orbits-managed greeter settings. System-wide fonts and themes installed through Orbits are kept.
+After installing, launch Orbits from your app grid or run `orbits`. On removal, the package restores the login screen and clears Orbits-managed greeter settings. System-wide fonts and themes installed through Orbits are kept.
 
 ## Build from a checkout
 
@@ -17,7 +17,7 @@ Run each build on its target distribution. The script runs the Meson test suite 
 ### Arch Linux
 
 ```sh
-sudo pacman -S --needed base-devel meson ninja gettext python python-gobject gtk4 libadwaita glib2 gdk-pixbuf2 pango hicolor-icon-theme bubblewrap python-pillow python-fonttools fontconfig polkit dconf gsettings-desktop-schemas
+sudo pacman -S --needed base-devel meson ninja gettext python pyside6 qt6-declarative qt6-svg python-gobject gtk4 libadwaita glib2 gdk-pixbuf2 pango hicolor-icon-theme bubblewrap python-pillow python-fonttools fontconfig polkit dconf gsettings-desktop-schemas
 sh packaging/build-native.sh arch
 ```
 

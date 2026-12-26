@@ -23,7 +23,7 @@ def build(root=ROOT, output=None):
     archive = output/f'orbits-{version}.tar.xz'
     excluded = {'.git', '__pycache__', 'dist', 'build', '_build', '.venv', '.pytest_cache'}
     allowed = {
-        'orbits', 'tests', 'data', 'po', 'packaging', 'docs', '.github', 'README.md',
+        'orbits', 'tests', 'data', 'po', 'packaging', 'docs', '.github', 'README.md', 'MIGRATION.md', 'FEATURE_PARITY.md',
         'LICENSE', 'meson.build', 'orbits-run', 'install.sh', 'roadmap.md',
         '.gitignore', '.gitattributes',
     }

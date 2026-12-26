@@ -18,6 +18,7 @@ if [ "$1" = "--uninstall" ]; then
 fi
 
 missing=""
+python3 -c 'from PySide6 import QtQuick, QtQuickControls2, QtSvg, QtWidgets' 2>/dev/null || missing="$missing pyside6"
 python3 -c 'import gi; gi.require_version("Gtk","4.0"); gi.require_version("Adw","1")' 2>/dev/null || missing="$missing python-gobject/gtk4/libadwaita"
 python3 -c 'from PIL import Image' 2>/dev/null || missing="$missing python-pillow"
 python3 -c 'from fontTools.ttLib import TTFont' 2>/dev/null || missing="$missing python-fonttools"

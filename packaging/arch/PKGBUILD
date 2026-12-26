@@ -2,17 +2,21 @@
 # Builds from the local source tree:  cd packaging/arch && makepkg -si
 pkgname=orbits
 pkgver=0.3.0
-pkgrel=17
-pkgdesc="GTK4 manager for wallpapers, fonts, themes, app colors, desktop Looks and the GDM login screen"
+pkgrel=18
+pkgdesc="Personalize your Linux desktop: wallpapers, fonts, themes, app colors, Looks and the login screen"
 arch=('any')
 url="https://github.com/niruxx/Orbits"
 license=('GPL-3.0-or-later')
-depends=('python' 'python-gobject' 'gtk4>=4.14' 'libadwaita>=1.7' 'glib2' 'gdk-pixbuf2' 'pango' 'hicolor-icon-theme'
+depends=('python' 'pyside6' 'qt6-declarative' 'qt6-svg' 'python-gobject' 'gtk4>=4.14' 'libadwaita>=1.7' 'glib2' 'gdk-pixbuf2' 'pango' 'hicolor-icon-theme'
          'bubblewrap' 'python-pillow' 'python-fonttools' 'fontconfig' 'polkit' 'dconf' 'gsettings-desktop-schemas')
 optdepends=('clamav: optional malware scanning and virus definition updates' 'minisign: pinned publisher verification' 'xdg-desktop-portal: desktop screenshots for saved Looks'
             'gtk3: Plymouth X11 renderer runtime'
             'python-pillow-heif: HEIC and multi-frame dynamic wallpaper import'
-            'gdm: login screen customization'
+            'gdm: login screen customization on GNOME'
+            'sddm: login screen customization'
+            'plasma-login-manager: login screen customization on Plasma'
+            'plasma-workspace: Plasma wallpapers, colors and themes'
+            'qt6ct: colors for Qt apps outside Plasma'
             'gnome-shell: login and lock screen theming'
             'gnome-shell-extensions: User Themes extension for Shell themes'
             'plymouth: boot splash themes'

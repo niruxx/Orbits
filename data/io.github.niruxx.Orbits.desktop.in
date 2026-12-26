@@ -6,8 +6,8 @@ Comment=Discover wallpapers and fonts, and customize your login screen
 Exec=@EXEC@
 Icon=io.github.niruxx.Orbits
 Terminal=false
-Categories=GTK;GNOME;Settings;DesktopSettings;
-Keywords=wallpaper;background;fonts;gdm;login;lock screen;kde;wallhaven;bing;google fonts;nerd fonts;
+Categories=Qt;Settings;DesktopSettings;
+Keywords=wallpaper;background;fonts;gdm;sddm;plasma;login;lock screen;kde;wallhaven;bing;google fonts;nerd fonts;
 StartupNotify=true
 DBusActivatable=false
 

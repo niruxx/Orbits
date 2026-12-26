@@ -1,6 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Orbits 0.3.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 01:45-0600\n"
 "PO-Revision-Date: 2026-11-04 12:00-0600\n"
 "Last-Translator: Orbits contributors\n"
 "Language-Team: Spanish\n"
@@ -10,208 +12,4335 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Search Orbits"
-msgstr "Buscar en Orbits"
-
-msgid "Search your library"
-msgstr "Buscar en tu biblioteca"
-
-msgid "Wallpapers, themes, fonts and Looks…"
-msgstr "Fondos, temas, fuentes y estilos…"
-
-msgid "Quick Switcher"
-msgstr "Selector rápido"
-
-msgid "Downloads"
-msgstr "Descargas"
-
-msgid "Pause"
-msgstr "Pausar"
-
-msgid "Resume"
-msgstr "Reanudar"
-
-msgid "Cancel"
-msgstr "Cancelar"
-
-msgid "Apply"
-msgstr "Aplicar"
-
-msgid "Looks"
-msgstr "Estilos"
-
-msgid "Next Wallpaper"
-msgstr "Siguiente fondo"
-
-msgid "Wallpaper Rotation"
-msgstr "Rotación de fondos"
-
-msgid "Preferences"
-msgstr "Preferencias"
-
-msgid "General"
-msgstr "General"
-
-msgid "Offline Mode"
-msgstr "Modo sin conexión"
-
-msgid "You are offline — showing a cached catalogue"
-msgstr "Sin conexión: se muestra un catálogo guardado"
-
-msgid "Search Everywhere"
-msgstr "Buscar en todas partes"
-
-msgid "Main Menu"
-msgstr "Menú principal"
-
-msgid "Library"
-msgstr "Biblioteca"
-
-msgid "Install"
-msgstr "Instalar"
-
-msgid "Uninstall"
-msgstr "Desinstalar"
-
+#: orbits/application.py:152 orbits/qt/app.py:346 orbits/qt/app.py:584
+#: orbits/ui/global_search.py:130
 msgid "Undo"
 msgstr "Deshacer"
 
+#: orbits/application.py:167 orbits/qt/app.py:343
+#: orbits/ui/global_search.py:135 orbits/ui/window.py:247
 msgid "Change undone"
 msgstr "Cambio deshecho"
 
-msgid "Refresh"
-msgstr "Actualizar"
-
-msgid "No Results"
-msgstr "Sin resultados"
-
-msgid "Login Screen"
-msgstr "Pantalla de acceso"
-
-msgid "My Fonts"
-msgstr "Mis fuentes"
-
-msgid "App Colors"
-msgstr "Colores de aplicaciones"
-
-msgid "System Check"
-msgstr "Comprobación del sistema"
-
-msgid "queued"
-msgstr "en cola"
-
-msgid "downloading"
-msgstr "descargando"
-
-msgid "paused"
-msgstr "en pausa"
-
-msgid "cancelled"
-msgstr "cancelada"
-
-msgid "completed"
-msgstr "completada"
-
-msgid "failed"
-msgstr "fallida"
-
-msgid "Browse Source"
-msgstr "Explorar origen"
-
-msgid "Open Source"
-msgstr "Abrir origen"
-
-msgid "Source"
-msgstr "Origen"
-
-msgid "Font Face"
-msgstr "Variante de la fuente"
-
-#, python-brace-format
-msgid "Face {number}"
-msgstr "Variante {number}"
-
-msgid "No raster preview available"
-msgstr "No hay una vista previa de imagen rasterizada disponible"
-
-msgid "Reapply"
-msgstr "Volver a aplicar"
-
-msgid "Boot Partition Is Read-Only"
-msgstr "La partición de arranque es de solo lectura"
-
-msgid "The filesystem containing /boot or your EFI system partition is mounted read-only. Orbits could not complete the boot theme change. Check that the correct partition is mounted writable, then try again."
-msgstr "El sistema de archivos que contiene /boot o la partición del sistema EFI está montado en modo de solo lectura. Orbits no pudo completar el cambio del tema de arranque. Comprueba que la partición correcta esté montada con permiso de escritura y vuelve a intentarlo."
-
-#, python-brace-format
-msgid "Reason: {reason}"
-msgstr "Motivo: {reason}"
-
-msgid "Boot theme operation failed"
-msgstr "La operación del tema de arranque ha fallado"
-
-msgid "Permanently removes the theme files and owned cache data. Requires your password."
-msgstr "Elimina permanentemente los archivos del tema y sus datos de caché. Requiere tu contraseña."
-
-#, python-brace-format
-msgid "Permanently deletes {value0} and cache data no other installed theme uses. This cannot be undone."
-msgstr "Elimina permanentemente {value0} y los datos de caché que no usa ningún otro tema instalado. Esta acción no se puede deshacer."
-
-msgid "Permanently removes this theme and its unshared cache data. If active, the default is restored. This cannot be undone."
-msgstr "Elimina permanentemente este tema y sus datos de caché no compartidos. Si está activo, se restaura el predeterminado. Esta acción no se puede deshacer."
-
-msgid "Uninstall Theme?"
-msgstr "¿Desinstalar el tema?"
-
-msgid "Permanently removes the theme files and unshared cache data. This cannot be undone."
-msgstr "Elimina permanentemente los archivos del tema y los datos de caché no compartidos. Esta acción no se puede deshacer."
-
-msgid "Restore Default Theme"
-msgstr "Restaurar el tema predeterminado"
-
-msgid "Restore the desktop default without uninstalling themes"
-msgstr "Restaurar el tema predeterminado del escritorio sin desinstalar temas"
-
-msgid "Default theme restored"
-msgstr "Tema predeterminado restaurado"
-
-msgid "Default theme restored. Restart open applications to see all changes."
-msgstr "Tema predeterminado restaurado. Reinicia las aplicaciones abiertas para ver todos los cambios."
-
-msgid "rEFInd Default Theme"
-msgstr "Tema predeterminado de rEFInd"
-
-msgid "Built-in appearance. Installed themes stay available."
-msgstr "Apariencia integrada. Los temas instalados siguen disponibles."
-
-msgid "Restores rEFInd’s built-in appearance by disabling custom theme includes and appearance overrides. Boot entries and installed themes are kept."
-msgstr "Restaura la apariencia integrada de rEFInd desactivando las inclusiones de temas personalizados y las modificaciones de apariencia. Se conservan las entradas de arranque y los temas instalados."
-
-#: orbits/application.py
+#: orbits/application.py:181 orbits/qt/app.py:307
 msgid "Downloaded asset"
 msgstr "Archivo descargado"
 
-#: orbits/application.py
+#: orbits/application.py:182 orbits/qt/app.py:308
 #, python-brace-format
 msgid "File: {name}"
 msgstr "Archivo: {name}"
 
-#: orbits/application.py
+#: orbits/application.py:184 orbits/qt/app.py:310
 msgid "Some files could not be deleted. Remove the listed paths manually."
-msgstr "No se pudieron eliminar algunos archivos. Elimine manualmente las rutas indicadas."
+msgstr ""
+"No se pudieron eliminar algunos archivos. Elimine manualmente las rutas "
+"indicadas."
 
-#: orbits/application.py
-msgid "Orbits’ copies of the rejected download and its cache files were deleted."
-msgstr "Se eliminaron las copias de Orbits de la descarga rechazada y sus archivos de caché."
+#: orbits/application.py:186 orbits/qt/app.py:312
+msgid ""
+"Orbits’ copies of the rejected download and its cache files were deleted."
+msgstr ""
+"Se eliminaron las copias de Orbits de la descarga rechazada y sus archivos "
+"de caché."
 
-#: orbits/application.py
+#: orbits/application.py:188 orbits/qt/app.py:314
 msgid "Processing stopped. The original file was not deleted."
 msgstr "El procesamiento se detuvo. No se eliminó el archivo original."
 
-#: orbits/application.py
+#: orbits/application.py:190 orbits/qt/app.py:316
 msgid "Your original local file was kept. Remove it manually if needed."
-msgstr "Se conservó su archivo local original. Elimínelo manualmente si es necesario."
+msgstr ""
+"Se conservó su archivo local original. Elimínelo manualmente si es necesario."
 
-#: orbits/application.py
+#: orbits/application.py:191 orbits/qt/app.py:317
 msgid "Blocked by Malware Protection"
 msgstr "Bloqueado por la protección contra malware"
+
+#: orbits/application.py:207 orbits/qt/app.py:294 orbits/ui/boot_page.py:143
+#: orbits/ui/wallpaper_tools.py:84 orbits/qml/Main.qml:123
+#: orbits/qml/Orbits/UI/Sheet.qml:49
+msgid "Close"
+msgstr ""
+
+#: orbits/application.py:227 orbits/qml/pages/AboutSheet.qml:15
+msgid "Discover wallpapers and fonts, and make your login screen your own."
+msgstr ""
+
+#: orbits/qt/app.py:38 orbits/ui/boot_page.py:59 orbits/ui/themes_page.py:35
+#: orbits/qml/pages/BootPage.qml:22 orbits/qml/pages/ThemesPage.qml:23
+#: orbits/qml/pages/ThemesPage.qml:80 orbits/qml/pages/Welcome.qml:12
+msgid "Discover"
+msgstr ""
+
+#: orbits/qt/app.py:39 orbits/qml/pages/Welcome.qml:47
+msgid "Wallpapers"
+msgstr ""
+
+#: orbits/qt/app.py:40 orbits/ui/library_page.py:76
+#: orbits/qml/pages/FontsPage.qml:60 orbits/qml/pages/LibraryPage.qml:22
+#: orbits/qml/pages/RotationSheet.qml:20
+msgid "Collection"
+msgstr ""
+
+#: orbits/qt/app.py:42 orbits/qml/pages/Welcome.qml:14
+#: orbits/qml/pages/Welcome.qml:48
+msgid "Fonts"
+msgstr ""
+
+#: orbits/qt/app.py:44 orbits/qml/pages/BootPage.qml:37
+#: orbits/qml/pages/Welcome.qml:15
+msgid "Themes"
+msgstr ""
+
+#: orbits/qt/app.py:45 orbits/ui/gdm_page.py:66
+msgid "System"
+msgstr ""
+
+#: orbits/qt/app.py:47 orbits/qml/pages/LoginPage.qml:37
+#: orbits/qml/pages/SettingsPage.qml:16 orbits/qml/pages/SettingsPage.qml:17
+msgid "Settings"
+msgstr ""
+
+#: orbits/qt/app.py:294 orbits/ui/boot_page.py:206 orbits/ui/boot_page.py:221
+#: orbits/ui/colors_page.py:174 orbits/ui/colors_page.py:351
+#: orbits/ui/detail.py:238 orbits/ui/downloads_page.py:56
+#: orbits/ui/font_actions.py:98 orbits/ui/fonts_page.py:228
+#: orbits/ui/fonts_page.py:255 orbits/ui/gdm_page.py:414
+#: orbits/ui/library_page.py:164 orbits/ui/library_page.py:338
+#: orbits/ui/looks_page.py:159 orbits/ui/looks_page.py:203
+#: orbits/ui/looks_page.py:242 orbits/ui/looks_page.py:251
+#: orbits/ui/theme_actions.py:151 orbits/ui/theme_actions.py:229
+#: orbits/qml/pages/ApplyLookSheet.qml:15 orbits/qml/pages/ColorPreview.qml:40
+#: orbits/qml/pages/DownloadsPage.qml:60 orbits/qml/pages/EditorSheet.qml:32
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: orbits/qt/app.py:459
+#, python-brace-format
+msgid "{n} updates available"
+msgstr ""
+
+#: orbits/qt/app.py:459
+msgid "1 update available"
+msgstr ""
+
+#: orbits/qt/app.py:460 orbits/qml/pages/BootPage.qml:22
+#: orbits/qml/pages/PackageCard.qml:47 orbits/qml/pages/ThemesPage.qml:23
+msgid "View"
+msgstr ""
+
+#: orbits/qt/app.py:546
+msgid "Personalize your Linux desktop"
+msgstr ""
+
+#: orbits/qt/app.py:640 orbits/qt/discover.py:223
+#: orbits/ui/global_search.py:144
+msgid "Look applied"
+msgstr ""
+
+#: orbits/qt/browse.py:62 orbits/ui/library_page.py:126
+#: orbits/ui/library_page.py:299 orbits/qml/pages/Hero.qml:39
+#: orbits/qml/pages/LibraryDetail.qml:53 orbits/qml/pages/LibraryPage.qml:74
+msgid "Set as Wallpaper"
+msgstr ""
+
+#: orbits/qt/browse.py:62 orbits/qt/looks.py:173 orbits/ui/boot_page.py:110
+#: orbits/ui/colors_page.py:130 orbits/ui/fonts_browse.py:321
+#: orbits/ui/gdm_page.py:93 orbits/ui/global_search.py:91
+#: orbits/ui/looks_page.py:53 orbits/qml/Orbits/UI/ApplyBar.qml:13
+#: orbits/qml/pages/BootPage.qml:56 orbits/qml/pages/Catalogue.qml:73
+#: orbits/qml/pages/Catalogue.qml:113 orbits/qml/pages/FontApply.qml:10
+#: orbits/qml/pages/GlobalThemesPage.qml:28 orbits/qml/pages/LibraryPage.qml:57
+#: orbits/qml/pages/LooksPage.qml:37 orbits/qml/pages/PackageCard.qml:48
+#: orbits/qml/pages/SwitcherSheet.qml:18 orbits/qml/pages/ThemesPage.qml:69
+#: orbits/qml/pages/Welcome.qml:13 orbits/qml/pages/Welcome.qml:14
+msgid "Apply"
+msgstr "Aplicar"
+
+#: orbits/qt/browse.py:172 orbits/ui/browse.py:158
+#, python-brace-format
+msgid "Couldn't load more: {value0}"
+msgstr ""
+
+#: orbits/qt/browse.py:207 orbits/ui/browse.py:238
+#, python-brace-format
+msgid "Install failed: {value0}"
+msgstr ""
+
+#: orbits/qt/browse.py:216 orbits/qt/fonts.py:57 orbits/qt/themes.py:259
+#, python-brace-format
+msgid "Installed “{name}”"
+msgstr ""
+
+#: orbits/qt/browse.py:216 orbits/qt/library.py:165
+msgid "wallpapers"
+msgstr ""
+
+#: orbits/qt/browse.py:290 orbits/qt/library.py:164
+#, python-brace-format
+msgid "by {name}"
+msgstr ""
+
+#: orbits/qt/browse.py:319
+#, python-brace-format
+msgid "Rating: {score}/100"
+msgstr ""
+
+#: orbits/qt/browse.py:320
+msgid "No rating available"
+msgstr ""
+
+#: orbits/qt/browse.py:322
+msgid "The author has not supplied a changelog."
+msgstr ""
+
+#: orbits/qt/colors.py:55
+msgid "Libadwaita and GTK4 apps"
+msgstr ""
+
+#: orbits/qt/colors.py:55 orbits/ui/colors_page.py:95
+msgid "~/.config/gtk-4.0/gtk.css · restart apps to see changes"
+msgstr ""
+
+#: orbits/qt/colors.py:57 orbits/ui/colors_page.py:97
+msgid "GTK3 apps (adw-gtk3)"
+msgstr ""
+
+#: orbits/qt/colors.py:57 orbits/ui/colors_page.py:97
+msgid "Requires the adw-gtk3 theme; uses the palette of your current style"
+msgstr ""
+
+#: orbits/qt/colors.py:59 orbits/ui/colors_page.py:101
+msgid "Flatpak apps"
+msgstr ""
+
+#: orbits/qt/colors.py:59 orbits/ui/colors_page.py:101
+msgid "Grants Flatpaks read-only access to your GTK config folders"
+msgstr ""
+
+#: orbits/qt/colors.py:62
+msgid "Match GNOME accent"
+msgstr ""
+
+#: orbits/qt/colors.py:62 orbits/ui/colors_page.py:55
+msgid "Choose the closest system accent when applying colors"
+msgstr ""
+
+#: orbits/qt/colors.py:65
+msgid "Plasma and Qt apps"
+msgstr ""
+
+#: orbits/qt/colors.py:66
+msgid ""
+"Creates a Plasma color scheme with this accent; your previous scheme is "
+"remembered"
+msgstr ""
+
+#: orbits/qt/colors.py:68
+msgid "Qt apps (qt6ct)"
+msgstr ""
+
+#: orbits/qt/colors.py:69
+msgid "Writes a qt6ct palette; Qt apps must use the qt6ct platform theme"
+msgstr ""
+
+#: orbits/qt/colors.py:97 orbits/ui/colors_page.py:264
+msgid ""
+"Applying replaces the GTK4 theme currently linked into ~/.config/gtk-4.0"
+msgstr ""
+
+#: orbits/qt/colors.py:99 orbits/ui/colors_page.py:266
+msgid "Your own gtk.css will be backed up to ~/.config/gtk-4.0/orbits-backup"
+msgstr ""
+
+#: orbits/qt/colors.py:101
+msgid "Previewing only — nothing is applied yet"
+msgstr ""
+
+#: orbits/qt/colors.py:102
+msgid "Previewing changes that are not applied yet"
+msgstr ""
+
+#: orbits/qt/colors.py:102
+msgid "Applied · restart GTK apps to see changes"
+msgstr ""
+
+#: orbits/qt/colors.py:144
+msgid "Choose where to apply the colors"
+msgstr ""
+
+#: orbits/qt/colors.py:158 orbits/qt/colors.py:256 orbits/ui/colors_page.py:374
+msgid "Customize this style first"
+msgstr ""
+
+#: orbits/qt/colors.py:163
+msgid "Colors applied — restart GTK apps to see them"
+msgstr ""
+
+#: orbits/qt/colors.py:163
+msgid "Colors applied"
+msgstr ""
+
+#: orbits/qt/colors.py:173 orbits/ui/colors_page.py:283
+msgid "App colors removed"
+msgstr ""
+
+#: orbits/qt/colors.py:213 orbits/ui/colors_page.py:307
+msgid "Choose an image to generate a palette"
+msgstr ""
+
+#: orbits/qt/colors.py:230 orbits/ui/colors_page.py:342
+#, python-brace-format
+msgid "Imported palette “{value0}”"
+msgstr ""
+
+#: orbits/qt/colors.py:238 orbits/ui/colors_page.py:361
+msgid "Palette saved to gallery"
+msgstr ""
+
+#: orbits/qt/colors.py:250 orbits/ui/colors_page.py:402
+#, python-brace-format
+msgid "Exported {value0} color files"
+msgstr ""
+
+#: orbits/qt/colors.py:260 orbits/ui/colors_page.py:379
+msgid "Palette loaded in the login editor — press Apply to save"
+msgstr ""
+
+#: orbits/qt/discover.py:63
+msgid "All Sources"
+msgstr ""
+
+#: orbits/qt/discover.py:148 orbits/ui/global_search.py:20
+msgid "System Font"
+msgstr ""
+
+#: orbits/qt/discover.py:165 orbits/ui/global_search.py:60
+#: orbits/qml/pages/PackageCard.qml:46 orbits/qml/pages/SwitcherSheet.qml:23
+msgid "Wallpaper"
+msgstr ""
+
+#: orbits/qt/discover.py:165 orbits/ui/global_search.py:60
+#: orbits/qml/pages/PackageCard.qml:46
+msgid "Theme"
+msgstr ""
+
+#: orbits/qt/discover.py:165 orbits/ui/global_search.py:60
+#: orbits/qml/pages/FontCompare.qml:31
+msgid "Font"
+msgstr ""
+
+#: orbits/qt/discover.py:165 orbits/qt/looks.py:61
+#: orbits/ui/global_search.py:60
+msgid "Look"
+msgstr ""
+
+#: orbits/qt/fonts.py:54 orbits/ui/fonts_browse.py:234
+#, python-brace-format
+msgid "Font install failed: {value0}"
+msgstr ""
+
+#: orbits/qt/fonts.py:57
+#, python-brace-format
+msgid "{n} families"
+msgstr ""
+
+#: orbits/qt/fonts.py:148
+msgid "Font Details & Glyphs…"
+msgstr ""
+
+#: orbits/qt/fonts.py:148
+msgid "Collections…"
+msgstr ""
+
+#: orbits/qt/fonts.py:150 orbits/qt/themes.py:147
+msgid "Install for All Users…"
+msgstr ""
+
+#: orbits/qt/fonts.py:152 orbits/qt/themes.py:149
+msgid "Remove for All Users…"
+msgstr ""
+
+#: orbits/qt/fonts.py:153 orbits/qt/themes.py:153
+msgid "Show Files"
+msgstr ""
+
+#: orbits/qt/fonts.py:155 orbits/qt/fonts.py:290 orbits/qt/themes.py:155
+#: orbits/qt/themes.py:356 orbits/ui/detail.py:239
+#: orbits/ui/fonts_browse.py:317 orbits/ui/fonts_page.py:256
+#: orbits/ui/library_page.py:125 orbits/ui/library_page.py:165
+#: orbits/ui/library_page.py:281 orbits/ui/theme_actions.py:224
+#: orbits/qml/pages/Catalogue.qml:135 orbits/qml/pages/FontBrowsePage.qml:104
+#: orbits/qml/pages/ItemDetail.qml:54 orbits/qml/pages/LibraryDetail.qml:48
+#: orbits/qml/pages/LibraryPage.qml:76
+msgid "Uninstall"
+msgstr "Desinstalar"
+
+#: orbits/qt/fonts.py:159
+#, python-brace-format
+msgid "{n} files"
+msgstr ""
+
+#: orbits/qt/fonts.py:159
+msgid "1 file"
+msgstr ""
+
+#: orbits/qt/fonts.py:170 orbits/ui/fonts_page.py:89
+#, python-brace-format
+msgid "{value0} Font"
+msgstr ""
+
+#: orbits/qt/fonts.py:188 orbits/ui/fonts_page.py:119
+#: orbits/ui/gdm_controls.py:112
+msgid "Text Scaling"
+msgstr ""
+
+#: orbits/qt/fonts.py:215
+msgid "Interface and document fonts"
+msgstr ""
+
+#: orbits/qt/fonts.py:215
+#, python-brace-format
+msgid "{role} font"
+msgstr ""
+
+#: orbits/qt/fonts.py:216 orbits/qt/themes.py:253 orbits/ui/theme_actions.py:29
+#, python-brace-format
+msgid "{value0} set to “{value1}”"
+msgstr ""
+
+#: orbits/qt/fonts.py:226 orbits/ui/font_actions.py:88
+msgid "Font set for the login screen — press Apply to save"
+msgstr ""
+
+#: orbits/qt/fonts.py:230
+msgid ""
+"The login screen can only use fonts installed system-wide; this one is only "
+"in your home folder"
+msgstr ""
+
+#: orbits/qt/fonts.py:232 orbits/ui/font_actions.py:96
+msgid "Install System-Wide?"
+msgstr ""
+
+#: orbits/qt/fonts.py:233 orbits/ui/font_actions.py:97
+#, python-brace-format
+msgid ""
+"The login screen runs as a separate user and can't see fonts in your home "
+"folder. Install “{value0}” for all users? This requires your password."
+msgstr ""
+
+#: orbits/qt/fonts.py:234 orbits/ui/font_actions.py:99
+msgid "Install System-Wide"
+msgstr ""
+
+#: orbits/qt/fonts.py:239 orbits/ui/font_actions.py:49
+msgid "Install the font for your user first"
+msgstr ""
+
+#: orbits/qt/fonts.py:245 orbits/ui/font_actions.py:55
+#, python-brace-format
+msgid "“{value0}” installed for all users"
+msgstr ""
+
+#: orbits/qt/fonts.py:254 orbits/ui/font_actions.py:70
+#, python-brace-format
+msgid "Removed system-wide copy of “{value0}”"
+msgstr ""
+
+#: orbits/qt/fonts.py:260
+msgid "Font enabled"
+msgstr ""
+
+#: orbits/qt/fonts.py:260
+msgid "Font disabled for your user; files are retained"
+msgstr ""
+
+#: orbits/qt/fonts.py:288 orbits/qt/library.py:137 orbits/qt/themes.py:360
+#: orbits/ui/fonts_page.py:259 orbits/ui/library_page.py:172
+#: orbits/ui/theme_actions.py:220
+#, python-brace-format
+msgid "Uninstalled “{value0}”"
+msgstr ""
+
+#: orbits/qt/fonts.py:289 orbits/qt/themes.py:354 orbits/ui/fonts_page.py:253
+#: orbits/ui/library_page.py:162 orbits/ui/theme_actions.py:224
+#, python-brace-format
+msgid "Uninstall “{value0}”?"
+msgstr ""
+
+#: orbits/qt/fonts.py:289 orbits/ui/fonts_page.py:254
+msgid "Apps using this font will fall back to another one."
+msgstr ""
+
+#: orbits/qt/fonts.py:297 orbits/ui/fonts_page.py:246
+msgid "Validating and installing fonts…"
+msgstr ""
+
+#: orbits/qt/fonts.py:300
+#, python-brace-format
+msgid "Installed {n} font families"
+msgstr ""
+
+#: orbits/qt/fonts.py:329 orbits/ui/font_tools.py:67
+#: orbits/ui/font_tools.py:121
+msgid "Reading font tables…"
+msgstr ""
+
+#: orbits/qt/fonts.py:340
+#, python-brace-format
+msgid "{n} glyphs"
+msgstr ""
+
+#: orbits/qt/fonts.py:341
+#, python-brace-format
+msgid "{n} characters"
+msgstr ""
+
+#: orbits/qt/fonts.py:352
+msgid "No embedded license information"
+msgstr ""
+
+#: orbits/qt/fonts.py:366
+#, python-brace-format
+msgid "Copied “{character}”"
+msgstr ""
+
+#: orbits/qt/fonts.py:373 orbits/ui/font_tools.py:180
+msgid "Font applied; axis settings are included"
+msgstr ""
+
+#: orbits/qt/fonts.py:400 orbits/ui/font_tools.py:292
+msgid "Font preferences saved — restart apps to refresh font choices"
+msgstr ""
+
+#: orbits/qt/library.py:18
+msgid "Imported"
+msgstr ""
+
+#: orbits/qt/library.py:96 orbits/ui/browse.py:263
+#: orbits/ui/library_page.py:159
+#, python-brace-format
+msgid "Wallpaper set to “{value0}”"
+msgstr ""
+
+#: orbits/qt/library.py:102 orbits/ui/library_page.py:350
+msgid "Lock screen background updated"
+msgstr ""
+
+#: orbits/qt/library.py:165
+msgid "wallpaper"
+msgstr ""
+
+#: orbits/qt/library.py:178
+msgid "No supported images found"
+msgstr ""
+
+#: orbits/qt/library.py:180
+msgid "Importing…"
+msgstr ""
+
+#: orbits/qt/library.py:198 orbits/ui/library_page.py:199
+#, python-brace-format
+msgid "Import failed: {value0}"
+msgstr ""
+
+#: orbits/qt/library.py:208
+#, python-brace-format
+msgid "Imported {count} wallpapers"
+msgstr ""
+
+#: orbits/qt/library.py:255
+msgid "Wallpaper schedule saved"
+msgstr ""
+
+#: orbits/qt/library.py:264 orbits/ui/wallpaper_tools.py:176
+msgid "Wallpaper rotated"
+msgstr ""
+
+#: orbits/qt/library.py:268 orbits/ui/wallpaper_tools.py:146
+msgid "No wallpapers match this selection"
+msgstr ""
+
+#: orbits/qt/library.py:278
+msgid "No wallpapers found"
+msgstr ""
+
+#: orbits/qt/library.py:295
+msgid "Use times from 00:00 to 23:59"
+msgstr ""
+
+#: orbits/qt/library.py:297 orbits/qml/pages/SlideshowSheet.qml:17
+msgid "Daily Wallpaper"
+msgstr ""
+
+#: orbits/qt/library.py:311 orbits/qml/pages/LibraryPage.qml:81
+msgid "Per-Monitor Wallpaper"
+msgstr ""
+
+#: orbits/qt/library.py:333 orbits/ui/wallpaper_tools.py:74
+msgid "Checking wallpaper contents…"
+msgstr ""
+
+#: orbits/qt/library.py:380
+msgid "Edited Wallpaper"
+msgstr ""
+
+#: orbits/qt/library.py:420
+msgid "never"
+msgstr ""
+
+#: orbits/qt/library.py:420
+msgid "just now"
+msgstr ""
+
+#: orbits/qt/library.py:421
+#, python-brace-format
+msgid "{n} minutes ago"
+msgstr ""
+
+#: orbits/qt/library.py:422
+#, python-brace-format
+msgid "{n} hours ago"
+msgstr ""
+
+#: orbits/qt/library.py:422
+#, python-brace-format
+msgid "{n} days ago"
+msgstr ""
+
+#: orbits/qt/library.py:423
+#, python-brace-format
+msgid "Last checked {when}"
+msgstr ""
+
+#: orbits/qt/library.py:425
+#, python-brace-format
+msgid "{n} source(s) couldn't be reached"
+msgstr ""
+
+#: orbits/qt/library.py:442
+msgid "Queued"
+msgstr ""
+
+#: orbits/qt/library.py:442
+msgid "Downloading"
+msgstr ""
+
+#: orbits/qt/library.py:442
+msgid "Paused"
+msgstr ""
+
+#: orbits/qt/library.py:442
+msgid "Cancelled"
+msgstr ""
+
+#: orbits/qt/library.py:443
+msgid "Completed"
+msgstr ""
+
+#: orbits/qt/library.py:443
+msgid "Failed"
+msgstr ""
+
+#: orbits/qt/library.py:471
+msgid "unknown"
+msgstr ""
+
+#: orbits/qt/library.py:474 orbits/ui/updates_page.py:101
+#, python-brace-format
+msgid "{value0} · updated {value1} · installed {value2}"
+msgstr ""
+
+#: orbits/qt/library.py:500
+#, python-brace-format
+msgid "Updated “{name}”"
+msgstr ""
+
+#: orbits/qt/library.py:501
+#, python-brace-format
+msgid "Couldn't update “{name}”: {error}"
+msgstr ""
+
+#: orbits/qt/login.py:27
+#, python-brace-format
+msgid "The greeter closed unexpectedly (exit code {code})"
+msgstr ""
+
+#: orbits/qt/login.py:184 orbits/ui/gdm_page.py:234
+msgid "pkexec is not available — changes can't be applied"
+msgstr ""
+
+#: orbits/qt/login.py:186 orbits/ui/gdm_page.py:237
+msgid "This system's /usr is read-only, so the login screen can't be changed"
+msgstr ""
+
+#: orbits/qt/login.py:188
+#, python-brace-format
+msgid ""
+"{name} is installed but isn't the login screen this system starts. Changes "
+"are saved for when it is."
+msgstr ""
+
+#: orbits/qt/login.py:191 orbits/ui/gdm_page.py:243
+msgid "A system update reset your login screen theme"
+msgstr ""
+
+#: orbits/qt/login.py:191
+msgid "Re-apply"
+msgstr ""
+
+#: orbits/qt/login.py:240 orbits/ui/gdm_controls.py:228
+msgid "User"
+msgstr ""
+
+#: orbits/qt/login.py:254
+msgid "No supported login manager is installed"
+msgstr ""
+
+#: orbits/qt/login.py:257
+msgid "The selected login theme has no background option"
+msgstr ""
+
+#: orbits/qt/login.py:290
+msgid "The selected SDDM theme has no color options"
+msgstr ""
+
+#: orbits/qt/login.py:296
+msgid "This Look's login settings are for GDM, which isn't installed"
+msgstr ""
+
+#: orbits/qt/login.py:334 orbits/ui/gdm_page.py:393
+msgid "Login screen updated — log out to see it"
+msgstr ""
+
+#: orbits/qt/login.py:342 orbits/ui/gdm_page.py:272
+#, python-brace-format
+msgid "Couldn't prepare login settings: {value0}"
+msgstr ""
+
+#: orbits/qt/login.py:356 orbits/ui/gdm_page.py:412
+msgid ""
+"This restores the original GNOME Shell theme, removes all Orbits GDM "
+"settings and disables automatic login. Settings made by other tools are left "
+"alone."
+msgstr ""
+
+#: orbits/qt/login.py:357
+#, python-brace-format
+msgid ""
+"This removes everything Orbits changed for {name} and restores the values it "
+"replaced. Settings made by other tools are left alone."
+msgstr ""
+
+#: orbits/qt/login.py:364 orbits/ui/gdm_page.py:425
+msgid "Login screen restored to defaults"
+msgstr ""
+
+#: orbits/qt/login.py:370 orbits/ui/gdm_page.py:411
+msgid "Reset Login Screen?"
+msgstr ""
+
+#: orbits/qt/login.py:370 orbits/ui/gdm_page.py:415
+msgid "Reset"
+msgstr ""
+
+#: orbits/qt/login.py:451
+msgid ""
+"This compositor leaves locking to a separate program such as swaylock or "
+"hyprlock. Change its background in that program's own configuration."
+msgstr ""
+
+#: orbits/qt/login.py:452
+msgid "Orbits doesn't know how to change this desktop's lock screen."
+msgstr ""
+
+#: orbits/qt/login.py:499
+msgid "Choose an image that still exists"
+msgstr ""
+
+#: orbits/qt/login.py:504
+msgid "Lock screen updated"
+msgstr ""
+
+#: orbits/qt/looks.py:20
+#, python-brace-format
+msgid "{n} min ago"
+msgstr ""
+
+#: orbits/qt/looks.py:22
+#, python-brace-format
+msgid "{n} h ago"
+msgstr ""
+
+#: orbits/qt/looks.py:81
+msgid "My Look"
+msgstr ""
+
+#: orbits/qt/looks.py:89
+#, python-brace-format
+msgid "Saved “{name}”"
+msgstr ""
+
+#: orbits/qt/looks.py:90
+#, python-brace-format
+msgid "without a screenshot: {error}"
+msgstr ""
+
+#: orbits/qt/looks.py:105 orbits/ui/looks_page.py:192
+msgid "Saved as a Look"
+msgstr ""
+
+#: orbits/qt/looks.py:117 orbits/ui/looks_page.py:250
+#, python-brace-format
+msgid "Delete “{value0}”?"
+msgstr ""
+
+#: orbits/qt/looks.py:117 orbits/ui/looks_page.py:250
+msgid "Installed themes and fonts stay."
+msgstr ""
+
+#: orbits/qt/looks.py:118 orbits/ui/colors_page.py:176
+#: orbits/ui/looks_page.py:252 orbits/qml/pages/ColorPreview.qml:40
+#: orbits/qml/pages/LooksPage.qml:34
+msgid "Delete"
+msgstr ""
+
+#: orbits/qt/looks.py:134 orbits/ui/looks_page.py:208
+msgid "Select at least one part to apply"
+msgstr ""
+
+#: orbits/qt/looks.py:138
+#, python-brace-format
+msgid "Applied selected parts of “{name}”"
+msgstr ""
+
+#: orbits/qt/looks.py:153 orbits/ui/looks_page.py:269
+#, python-brace-format
+msgid "Exported to {value0}"
+msgstr ""
+
+#: orbits/qt/looks.py:159 orbits/ui/looks_page.py:234
+#, python-brace-format
+msgid ""
+"Saved Look, screenshot and {value0}; share the folder or host it over HTTPS"
+msgstr ""
+
+#: orbits/qt/looks.py:170 orbits/ui/looks_page.py:295
+#, python-brace-format
+msgid "Couldn't import: {value0}"
+msgstr ""
+
+#: orbits/qt/looks.py:173 orbits/ui/looks_page.py:298
+#, python-brace-format
+msgid "Imported “{value0}”"
+msgstr ""
+
+#: orbits/qt/looks.py:183
+msgid "No Change"
+msgstr ""
+
+#: orbits/qt/looks.py:188
+msgid "Look schedule saved"
+msgstr ""
+
+#: orbits/qt/looks.py:205 orbits/ui/look_tools.py:95
+msgid ""
+"No public catalogue is configured. Open a catalogue shared by another Orbits "
+"user."
+msgstr ""
+
+#: orbits/qt/looks.py:209 orbits/ui/look_tools.py:120
+msgid "Loading community Looks…"
+msgstr ""
+
+#: orbits/qt/looks.py:217
+msgid "No description supplied"
+msgstr ""
+
+#: orbits/qt/looks.py:224
+#, python-brace-format
+msgid "{n} Looks available"
+msgstr ""
+
+#: orbits/qt/looks.py:224
+msgid "This catalogue has no Looks yet"
+msgstr ""
+
+#: orbits/qt/settings.py:110 orbits/ui/preferences.py:408
+#, python-brace-format
+msgid "{value0} items · {value1}"
+msgstr ""
+
+#: orbits/qt/settings.py:127 orbits/ui/preferences.py:370
+msgid "Use a six-digit hex color"
+msgstr ""
+
+#: orbits/qt/settings.py:157 orbits/ui/preferences.py:336
+#, python-brace-format
+msgid "Moved {value0} wallpapers"
+msgstr ""
+
+#: orbits/qt/settings.py:158 orbits/ui/preferences.py:325
+msgid "Move Existing Wallpapers?"
+msgstr ""
+
+#: orbits/qt/settings.py:159 orbits/ui/preferences.py:326
+#, python-brace-format
+msgid ""
+"{value0} installed wallpapers are in\n"
+"{value1}\n"
+"\n"
+"Move them to the new location, or leave them where they are?"
+msgstr ""
+
+#: orbits/qt/settings.py:160 orbits/ui/preferences.py:328
+msgid "Move"
+msgstr ""
+
+#: orbits/qt/settings.py:160 orbits/ui/preferences.py:327
+msgid "Leave Them"
+msgstr ""
+
+#: orbits/qt/settings.py:186 orbits/ui/preferences.py:262
+msgid "Checking protection status…"
+msgstr ""
+
+#: orbits/qt/settings.py:189 orbits/ui/preferences.py:294
+msgid "Updating virus definitions…"
+msgstr ""
+
+#: orbits/qt/settings.py:193 orbits/ui/preferences.py:283
+msgid "Scanning existing appearance assets…"
+msgstr ""
+
+#: orbits/qt/settings.py:197 orbits/ui/preferences.py:272
+msgid "Checking installed file hashes…"
+msgstr ""
+
+#: orbits/qt/settings.py:201 orbits/ui/preferences.py:245
+msgid "Validating older managed assets…"
+msgstr ""
+
+#: orbits/qt/settings.py:207 orbits/ui/preferences.py:417
+msgid "Thumbnail cache cleared"
+msgstr ""
+
+#: orbits/qt/settings.py:234
+msgid "This publisher key is already trusted"
+msgstr ""
+
+#: orbits/qt/themes.py:91
+#, python-brace-format
+msgid "{n} installed · export a palette for your terminal"
+msgstr ""
+
+#: orbits/qt/themes.py:94
+#, python-brace-format
+msgid "{n} installed · current: {name}"
+msgstr ""
+
+#: orbits/qt/themes.py:94 orbits/qt/themes.py:192
+msgid "Desktop default"
+msgstr ""
+
+#: orbits/qt/themes.py:104 orbits/ui/themes_page.py:149
+#, python-brace-format
+msgid "~/.config/gtk-4.0 points to “{value0}”, which no longer exists"
+msgstr ""
+
+#: orbits/qt/themes.py:105 orbits/ui/themes_page.py:151
+msgid "Clean Up"
+msgstr ""
+
+#: orbits/qt/themes.py:108
+msgid "User Themes extension is enabled"
+msgstr ""
+
+#: orbits/qt/themes.py:109
+msgid "The User Themes extension will be enabled when you apply a theme"
+msgstr ""
+
+#: orbits/qt/themes.py:113
+msgid ""
+"You can browse and install these, but applying them needs a KDE Plasma "
+"session."
+msgstr ""
+
+#: orbits/qt/themes.py:143
+msgid "Preview Boot Splash…"
+msgstr ""
+
+#: orbits/qt/themes.py:145
+msgid "Theme Health Check…"
+msgstr ""
+
+#: orbits/qt/themes.py:151 orbits/ui/detail.py:75 orbits/ui/theme_card.py:177
+#: orbits/qml/pages/BootPage.qml:54
+msgid "Open Source"
+msgstr "Abrir origen"
+
+#: orbits/qt/themes.py:194
+msgid "Adwaita (built in)"
+msgstr ""
+
+#: orbits/qt/themes.py:198
+msgid "Just you"
+msgstr ""
+
+#: orbits/qt/themes.py:198
+msgid "All users"
+msgstr ""
+
+#: orbits/qt/themes.py:202
+msgid "from Orbits"
+msgstr ""
+
+#: orbits/qt/themes.py:228 orbits/ui/themes_page.py:195
+msgid "Installed theme not found — try Rescan"
+msgstr ""
+
+#: orbits/qt/themes.py:231 orbits/ui/themes_page.py:198
+#, python-brace-format
+msgid "Selected “{value0}” — {value1} more variants are in the Installed tab"
+msgstr ""
+
+#: orbits/qt/themes.py:251 orbits/ui/theme_actions.py:50
+#, python-brace-format
+msgid "“{value0}” has no GTK4 version — libadwaita apps use their default look"
+msgstr ""
+
+#: orbits/qt/themes.py:258
+#, python-brace-format
+msgid "Installed {n} themes from “{title}”"
+msgstr ""
+
+#: orbits/qt/themes.py:265 orbits/ui/theme_actions.py:41
+msgid "Default theme restored. Restart open applications to see all changes."
+msgstr ""
+"Tema predeterminado restaurado. Reinicia las aplicaciones abiertas para ver "
+"todos los cambios."
+
+#: orbits/qt/themes.py:266 orbits/ui/theme_actions.py:39
+msgid "Default theme restored"
+msgstr "Tema predeterminado restaurado"
+
+#: orbits/qt/themes.py:272 orbits/ui/theme_actions.py:65
+msgid "Libadwaita apps restored to their default look"
+msgstr ""
+
+#: orbits/qt/themes.py:278 orbits/ui/theme_actions.py:59
+#, python-brace-format
+msgid "The current theme ({value0}) has no GTK4 stylesheet"
+msgstr ""
+
+#: orbits/qt/themes.py:287 orbits/ui/themes_page.py:153
+msgid "Removed broken links from ~/.config/gtk-4.0"
+msgstr ""
+
+#: orbits/qt/themes.py:320 orbits/ui/theme_actions.py:102
+msgid "Libadwaita apps will use the theme after they restart"
+msgstr ""
+
+#: orbits/qt/themes.py:325 orbits/qt/themes.py:339
+#: orbits/ui/theme_actions.py:89
+#, python-brace-format
+msgid "Theme Health: {value0}"
+msgstr ""
+
+#: orbits/qt/themes.py:326 orbits/ui/theme_actions.py:93
+msgid "Use Anyway"
+msgstr ""
+
+#: orbits/qt/themes.py:340
+msgid ""
+"No known problems found by static checks. This is not a guarantee that every "
+"widget will render correctly."
+msgstr ""
+
+#: orbits/qt/themes.py:350 orbits/ui/theme_actions.py:213
+#, python-brace-format
+msgid "Remove “{value0}” for All Users?"
+msgstr ""
+
+#: orbits/qt/themes.py:351 orbits/ui/theme_actions.py:213
+msgid ""
+"Permanently removes the theme files and owned cache data. Requires your "
+"password."
+msgstr ""
+"Elimina permanentemente los archivos del tema y sus datos de caché. Requiere "
+"tu contraseña."
+
+#: orbits/qt/themes.py:352 orbits/qt/themes.py:602 orbits/ui/boot_page.py:123
+#: orbits/ui/boot_page.py:222 orbits/ui/colors_page.py:127
+#: orbits/ui/theme_actions.py:213 orbits/qml/Orbits/UI/FormRow.qml:58
+#: orbits/qml/pages/BootPage.qml:55 orbits/qml/pages/SlideshowSheet.qml:34
+msgid "Remove"
+msgstr ""
+
+#: orbits/qt/themes.py:355 orbits/ui/theme_actions.py:224
+#, python-brace-format
+msgid ""
+"Permanently deletes {value0} and cache data no other installed theme uses. "
+"This cannot be undone."
+msgstr ""
+"Elimina permanentemente {value0} y los datos de caché que no usa ningún otro "
+"tema instalado. Esta acción no se puede deshacer."
+
+#: orbits/qt/themes.py:367
+#, python-brace-format
+msgid "Installing “{name}” for all users…"
+msgstr ""
+
+#: orbits/qt/themes.py:371
+#, python-brace-format
+msgid "“{name}” is now available to all users"
+msgstr ""
+
+#: orbits/qt/themes.py:390
+#, python-brace-format
+msgid "Removed “{name}” for all users"
+msgstr ""
+
+#: orbits/qt/themes.py:399 orbits/ui/theme_actions.py:138
+msgid "Plymouth preview needs X11/XWayland and a readable Xauthority file"
+msgstr ""
+
+#: orbits/qt/themes.py:401
+msgid "Previewing the boot splash for 10 seconds…"
+msgstr ""
+
+#: orbits/qt/themes.py:405
+msgid "Preview finished; boot settings were not changed"
+msgstr ""
+
+#: orbits/qt/themes.py:413
+#, python-brace-format
+msgid "Setting boot splash to “{name}” and rebuilding initramfs…"
+msgstr ""
+
+#: orbits/qt/themes.py:417
+#, python-brace-format
+msgid "Boot splash set to “{name}” — you'll see it next boot"
+msgstr ""
+
+#: orbits/qt/themes.py:420 orbits/ui/theme_actions.py:148
+#, python-brace-format
+msgid "Use “{value0}” at Boot?"
+msgstr ""
+
+#: orbits/qt/themes.py:421 orbits/ui/theme_actions.py:149
+msgid ""
+"Orbits will set the Plymouth theme and rebuild your initramfs. This takes "
+"about a minute and requires your password."
+msgstr ""
+
+#: orbits/qt/themes.py:422 orbits/ui/theme_actions.py:152
+msgid "Preview First"
+msgstr ""
+
+#: orbits/qt/themes.py:422 orbits/ui/theme_actions.py:153
+msgid "Set Boot Splash"
+msgstr ""
+
+#: orbits/qt/themes.py:438 orbits/ui/theme_actions.py:128
+msgid ""
+"Exported Kitty, Alacritty and Ptyxis color files — import one in your "
+"terminal"
+msgstr ""
+
+#: orbits/qt/themes.py:472
+msgid "Global Theme applied"
+msgstr ""
+
+#: orbits/qt/themes.py:511 orbits/ui/boot_page.py:299
+msgid ""
+"Applying a theme edits GRUB_THEME in /etc/default/grub (backed up first) and "
+"regenerates grub.cfg."
+msgstr ""
+
+#: orbits/qt/themes.py:512 orbits/ui/boot_page.py:302
+msgid ""
+"Themes are copied to EFI/refind/themes on your EFI partition and enabled "
+"with an Orbits-managed include at the end of refind.conf (backed up first)."
+msgstr ""
+
+#: orbits/qt/themes.py:518
+msgid ""
+"Your boot files are only readable by administrators. Scan to list every "
+"theme; themes installed with Orbits are listed below either way."
+msgstr ""
+
+#: orbits/qt/themes.py:519 orbits/ui/boot_page.py:84
+#, python-brace-format
+msgid "{value0} installed in {value1} · current: {value2}"
+msgstr ""
+
+#: orbits/qt/themes.py:520
+msgid "default"
+msgstr ""
+
+#: orbits/qt/themes.py:532 orbits/ui/fonts_page.py:45
+#: orbits/qml/pages/FontsPage.qml:57
+msgid "Installed with Orbits"
+msgstr ""
+
+#: orbits/qt/themes.py:532
+msgid "Installed outside Orbits"
+msgstr ""
+
+#: orbits/qt/themes.py:542 orbits/ui/boot_page.py:135
+msgid "Boot theme operation failed"
+msgstr "La operación del tema de arranque ha fallado"
+
+#: orbits/qt/themes.py:544 orbits/ui/boot_page.py:138
+msgid "Boot Partition Is Read-Only"
+msgstr "La partición de arranque es de solo lectura"
+
+#: orbits/qt/themes.py:545 orbits/ui/boot_page.py:139
+msgid ""
+"The filesystem containing /boot or your EFI system partition is mounted read-"
+"only. Orbits could not complete the boot theme change. Check that the "
+"correct partition is mounted writable, then try again."
+msgstr ""
+"El sistema de archivos que contiene /boot o la partición del sistema EFI "
+"está montado en modo de solo lectura. Orbits no pudo completar el cambio del "
+"tema de arranque. Comprueba que la partición correcta esté montada con "
+"permiso de escritura y vuelve a intentarlo."
+
+#: orbits/qt/themes.py:548 orbits/ui/boot_page.py:142
+#, python-brace-format
+msgid "Reason: {reason}"
+msgstr "Motivo: {reason}"
+
+#: orbits/qt/themes.py:553
+#, python-brace-format
+msgid "Installed “{names}” for {loader}"
+msgstr ""
+
+#: orbits/qt/themes.py:570
+msgid "Reading boot files…"
+msgstr ""
+
+#: orbits/qt/themes.py:575
+#, python-brace-format
+msgid "Setting {loader} theme to “{name}”…"
+msgstr ""
+
+#: orbits/qt/themes.py:577
+#, python-brace-format
+msgid "{loader} will use “{name}” next boot"
+msgstr ""
+
+#: orbits/qt/themes.py:584
+msgid "Restoring default…"
+msgstr ""
+
+#: orbits/qt/themes.py:585
+msgid "Default look restored"
+msgstr ""
+
+#: orbits/qt/themes.py:586 orbits/ui/boot_page.py:203
+#, python-brace-format
+msgid "Restore {value0}'s Default Look?"
+msgstr ""
+
+#: orbits/qt/themes.py:587 orbits/ui/boot_page.py:204
+msgid ""
+"Restores rEFInd’s built-in appearance by disabling custom theme includes and "
+"appearance overrides. Boot entries and installed themes are kept."
+msgstr ""
+"Restaura la apariencia integrada de rEFInd desactivando las inclusiones de "
+"temas personalizados y las modificaciones de apariencia. Se conservan las "
+"entradas de arranque y los temas instalados."
+
+#: orbits/qt/themes.py:588 orbits/ui/boot_page.py:205
+msgid "Removes the theme Orbits set. Installed themes stay available."
+msgstr ""
+
+#: orbits/qt/themes.py:588 orbits/ui/boot_page.py:88 orbits/ui/boot_page.py:207
+#: orbits/qml/Orbits/UI/FormRow.qml:44
+msgid "Use Default"
+msgstr ""
+
+#: orbits/qt/themes.py:597
+#, python-brace-format
+msgid "Removed “{name}”"
+msgstr ""
+
+#: orbits/qt/themes.py:600 orbits/ui/boot_page.py:220
+#, python-brace-format
+msgid "Remove “{value0}”?"
+msgstr ""
+
+#: orbits/qt/themes.py:601 orbits/ui/boot_page.py:220
+msgid ""
+"Permanently removes this theme and its unshared cache data. If active, the "
+"default is restored. This cannot be undone."
+msgstr ""
+"Elimina permanentemente este tema y sus datos de caché no compartidos. Si "
+"está activo, se restaura el predeterminado. Esta acción no se puede deshacer."
+
+#: orbits/qt/themes.py:607
+#, python-brace-format
+msgid "Installing {name}…"
+msgstr ""
+
+#: orbits/qt/themes.py:645 orbits/ui/boot_page.py:265
+#, python-brace-format
+msgid "Bootloader detection failed: {value0}"
+msgstr ""
+
+#: orbits/ui/boot_page.py:29
+msgid "Scan Installed Themes (needs password)"
+msgstr ""
+
+#: orbits/ui/boot_page.py:32
+msgid "Install Theme from File"
+msgstr ""
+
+#: orbits/ui/boot_page.py:40
+#, python-brace-format
+msgid "{value0} Themes"
+msgstr ""
+
+#: orbits/ui/boot_page.py:41 orbits/ui/themes_page.py:53
+msgid "Restore Default Theme"
+msgstr "Restaurar el tema predeterminado"
+
+#: orbits/ui/boot_page.py:51 orbits/ui/themes_page.py:28
+#: orbits/qml/pages/BootPage.qml:22 orbits/qml/pages/Catalogue.qml:72
+#: orbits/qml/pages/ThemesPage.qml:23
+msgid "Installed"
+msgstr ""
+
+#: orbits/ui/boot_page.py:81
+msgid ""
+"Your boot files are only readable by administrators. Press ↻ to scan them; "
+"themes installed with Orbits are listed below either way."
+msgstr ""
+
+#: orbits/ui/boot_page.py:86
+msgid "rEFInd Default Theme"
+msgstr "Tema predeterminado de rEFInd"
+
+#: orbits/ui/boot_page.py:87
+msgid "Built-in appearance. Installed themes stay available."
+msgstr "Apariencia integrada. Los temas instalados siguen disponibles."
+
+#: orbits/ui/boot_page.py:94
+msgid "No themes yet"
+msgstr ""
+
+#: orbits/ui/boot_page.py:94
+msgid "Find one in the Discover tab"
+msgstr ""
+
+#: orbits/ui/boot_page.py:110 orbits/qml/pages/BootPage.qml:56
+msgid "Reapply"
+msgstr "Volver a aplicar"
+
+#: orbits/ui/boot_page.py:117 orbits/qml/pages/HomePage.qml:36
+#: orbits/qml/pages/LibraryPage.qml:33 orbits/qml/pages/RotationSheet.qml:22
+msgid "Source"
+msgstr "Origen"
+
+#: orbits/ui/boot_page.py:158
+#, python-brace-format
+msgid "Install {value0} Theme"
+msgstr ""
+
+#: orbits/ui/boot_page.py:276 orbits/qml/pages/BootPage.qml:21
+msgid "Bootloader"
+msgstr ""
+
+#: orbits/ui/boot_page.py:286 orbits/qml/pages/BootPage.qml:33
+msgid "Detected"
+msgstr ""
+
+#: orbits/ui/boot_page.py:292
+msgid "Managing"
+msgstr ""
+
+#: orbits/ui/boot_page.py:294
+msgid "Manage"
+msgstr ""
+
+#: orbits/ui/browse.py:43
+msgid "Browse Source"
+msgstr "Explorar origen"
+
+#: orbits/ui/browse.py:47 orbits/qml/Orbits/UI/FormRow.qml:50
+#: orbits/qml/pages/HomePage.qml:37
+msgid "Refresh"
+msgstr "Actualizar"
+
+#: orbits/ui/browse.py:52
+msgid "Sort"
+msgstr ""
+
+#: orbits/ui/browse.py:58 orbits/ui/fonts_browse.py:99
+#: orbits/ui/library_page.py:32
+msgid "Search (Ctrl+F)"
+msgstr ""
+
+#: orbits/ui/browse.py:60 orbits/ui/fonts_browse.py:106
+#, python-brace-format
+msgid "Search {value0}…"
+msgstr ""
+
+#: orbits/ui/browse.py:87 orbits/qml/pages/Catalogue.qml:43
+msgid "Hide Installed"
+msgstr ""
+
+#: orbits/ui/browse.py:88 orbits/qml/pages/Catalogue.qml:44
+msgid "Fits My Screen"
+msgstr ""
+
+#: orbits/ui/browse.py:109 orbits/ui/fonts_browse.py:143
+#: orbits/qml/pages/Catalogue.qml:39 orbits/qml/pages/FontBrowsePage.qml:24
+msgid "You are offline — showing a cached catalogue"
+msgstr "Sin conexión: se muestra un catálogo guardado"
+
+#: orbits/ui/browse.py:190 orbits/ui/fonts_browse.py:34
+#: orbits/ui/fonts_browse.py:324 orbits/qml/pages/Catalogue.qml:73
+#: orbits/qml/pages/Catalogue.qml:113 orbits/qml/pages/Catalogue.qml:136
+#: orbits/qml/pages/FontBrowsePage.qml:69
+#: orbits/qml/pages/FontBrowsePage.qml:106 orbits/qml/pages/Hero.qml:39
+#: orbits/qml/pages/ItemDetail.qml:25 orbits/qml/pages/ItemDetail.qml:57
+#: orbits/qml/pages/PackageCard.qml:48 orbits/qml/pages/Welcome.qml:13
+msgid "Install"
+msgstr "Instalar"
+
+#: orbits/ui/colors_page.py:36 orbits/qml/pages/ColorsPage.qml:22
+msgid "App Colors"
+msgstr "Colores de aplicaciones"
+
+#: orbits/ui/colors_page.py:37
+msgid "Recolor libadwaita apps"
+msgstr ""
+
+#: orbits/ui/colors_page.py:42 orbits/qml/Orbits/UI/MonitorSheet.qml:27
+#: orbits/qml/pages/ColorsPage.qml:24 orbits/qml/pages/ColorsPage.qml:63
+msgid "Light"
+msgstr ""
+
+#: orbits/ui/colors_page.py:43 orbits/qml/Orbits/UI/MonitorSheet.qml:27
+#: orbits/qml/pages/ColorsPage.qml:24 orbits/qml/pages/ColorsPage.qml:63
+msgid "Dark"
+msgstr ""
+
+#: orbits/ui/colors_page.py:48
+msgid "Wallpaper Colors"
+msgstr ""
+
+#: orbits/ui/colors_page.py:54
+msgid "Match GNOME Accent"
+msgstr ""
+
+#: orbits/ui/colors_page.py:65 orbits/qml/pages/ColorsPage.qml:29
+msgid "Presets"
+msgstr ""
+
+#: orbits/ui/colors_page.py:68
+msgid "Community Palettes"
+msgstr ""
+
+#: orbits/ui/colors_page.py:69
+msgid ""
+"Import Orbits JSON or a Gradience preset. Imported palettes appear in the "
+"gallery above."
+msgstr ""
+
+#: orbits/ui/colors_page.py:77 orbits/qml/pages/ColorsPage.qml:62
+msgid "Colors"
+msgstr ""
+
+#: orbits/ui/colors_page.py:78
+msgid "Customize This Style"
+msgstr ""
+
+#: orbits/ui/colors_page.py:79
+msgid "Off keeps libadwaita's default colors for this style"
+msgstr ""
+
+#: orbits/ui/colors_page.py:94 orbits/qml/pages/ColorsPage.qml:75
+msgid "Apply To"
+msgstr ""
+
+#: orbits/ui/colors_page.py:95
+msgid "Libadwaita &amp; GTK4 apps"
+msgstr ""
+
+#: orbits/ui/colors_page.py:105
+msgid "Match Login Screen Colors"
+msgstr ""
+
+#: orbits/ui/colors_page.py:105
+msgid ""
+"Open the login editor with this accent and text color; press Apply there to "
+"save"
+msgstr ""
+
+#: orbits/ui/colors_page.py:110 orbits/qml/pages/ColorsPage.qml:86
+msgid "Export Colors"
+msgstr ""
+
+#: orbits/ui/colors_page.py:110 orbits/qml/pages/ColorsPage.qml:87
+msgid ""
+"Create importable color files for your selected style. Existing application "
+"settings are kept."
+msgstr ""
+
+#: orbits/ui/colors_page.py:116
+msgid "Export Selected…"
+msgstr ""
+
+#: orbits/ui/colors_page.py:116
+msgid ""
+"Choose a folder for Kitty, Alacritty, Ptyxis, VS Code and Firefox color files"
+msgstr ""
+
+#: orbits/ui/colors_page.py:148 orbits/ui/look_tools.py:139
+#: orbits/qml/pages/ColorPreview.qml:27 orbits/qml/pages/LoginPage.qml:34
+msgid "Preview"
+msgstr ""
+
+#: orbits/ui/colors_page.py:148
+msgid "Your apps"
+msgstr ""
+
+#: orbits/ui/colors_page.py:150 orbits/ui/welcome.py:84
+#: orbits/qml/pages/Welcome.qml:25
+msgid "Back"
+msgstr ""
+
+#: orbits/ui/colors_page.py:151
+msgid "Preview Menu"
+msgstr ""
+
+#: orbits/ui/colors_page.py:166 orbits/qml/pages/ColorPreview.qml:32
+msgid "Wi-Fi"
+msgstr ""
+
+#: orbits/ui/colors_page.py:166 orbits/qml/pages/ColorPreview.qml:32
+msgid "Connected"
+msgstr ""
+
+#: orbits/ui/colors_page.py:167 orbits/qml/pages/ColorPreview.qml:32
+msgid "Bluetooth"
+msgstr ""
+
+#: orbits/ui/colors_page.py:167 orbits/qml/pages/ColorPreview.qml:32
+msgid "Off"
+msgstr ""
+
+#: orbits/ui/colors_page.py:172 orbits/qml/pages/ColorPreview.qml:38
+msgid "Search…"
+msgstr ""
+
+#: orbits/ui/colors_page.py:175 orbits/ui/colors_page.py:352
+#: orbits/ui/fonts_page.py:228 orbits/ui/font_tools.py:22
+#: orbits/ui/library_page.py:339 orbits/ui/looks_page.py:160
+#: orbits/qml/Orbits/UI/FormRow.qml:57 orbits/qml/pages/ColorPreview.qml:40
+#: orbits/qml/pages/ColorsPage.qml:99 orbits/qml/pages/FontRules.qml:28
+#: orbits/qml/pages/FontsPage.qml:115 orbits/qml/pages/LooksPage.qml:85
+#: orbits/qml/pages/RotationSheet.qml:31
+msgid "Save"
+msgstr ""
+
+#: orbits/ui/colors_page.py:177 orbits/qml/pages/ColorPreview.qml:42
+msgid "Accent text"
+msgstr ""
+
+#: orbits/ui/colors_page.py:249
+#, python-brace-format
+msgid "{value0} style · preset: {value1}"
+msgstr ""
+
+#: orbits/ui/colors_page.py:287
+msgid "Generating a palette from the wallpaper…"
+msgstr ""
+
+#: orbits/ui/colors_page.py:312 orbits/qml/pages/ColorsPage.qml:32
+msgid "Choose Wallpaper for Colors"
+msgstr ""
+
+#: orbits/ui/colors_page.py:328 orbits/qml/pages/ColorsPage.qml:33
+msgid "Import Palette"
+msgstr ""
+
+#: orbits/ui/colors_page.py:348 orbits/qml/pages/ColorsPage.qml:96
+msgid "Save Palette"
+msgstr ""
+
+#: orbits/ui/colors_page.py:349 orbits/qml/pages/ColorsPage.qml:98
+msgid "Palette name"
+msgstr ""
+
+#: orbits/ui/colors_page.py:384
+msgid "Select at least one export target"
+msgstr ""
+
+#: orbits/ui/colors_page.py:391 orbits/qml/pages/ColorsPage.qml:88
+msgid "Export Palette Colors"
+msgstr ""
+
+#: orbits/ui/detail.py:60 orbits/qml/pages/ItemDetail.qml:22
+msgid "Files"
+msgstr ""
+
+#: orbits/ui/detail.py:61
+msgid ""
+"This item offers several downloads; install the one you want. Your choice is "
+"remembered for this item."
+msgstr ""
+
+#: orbits/ui/detail.py:65
+msgid "Install this file"
+msgstr ""
+
+#: orbits/ui/detail.py:78 orbits/ui/fonts_browse.py:277
+#: orbits/ui/library_page.py:312 orbits/qml/pages/AboutSheet.qml:23
+#: orbits/qml/pages/FontBrowsePage.qml:101 orbits/qml/pages/ItemDetail.qml:51
+#: orbits/qml/pages/LibraryDetail.qml:48
+msgid "Open in Browser"
+msgstr ""
+
+#: orbits/ui/detail.py:96
+msgid "Store Details"
+msgstr ""
+
+#: orbits/ui/detail.py:97
+msgid "Loading ratings and changelog…"
+msgstr ""
+
+#: orbits/ui/detail.py:100 orbits/qml/pages/ItemDetail.qml:40
+msgid "Comments"
+msgstr ""
+
+#: orbits/ui/detail.py:101
+msgid "Loading comments…"
+msgstr ""
+
+#: orbits/ui/detail.py:103 orbits/ui/detail.py:164
+msgid "Load More Comments"
+msgstr ""
+
+#: orbits/ui/detail.py:111
+msgid "Store details unavailable"
+msgstr ""
+
+#: orbits/ui/detail.py:114
+msgid "Retry"
+msgstr ""
+
+#: orbits/ui/detail.py:123 orbits/qml/pages/ItemDetail.qml:35
+msgid "Changelog"
+msgstr ""
+
+#: orbits/ui/detail.py:123
+msgid "Expand to read version notes"
+msgstr ""
+
+#: orbits/ui/detail.py:124
+msgid "Release notes"
+msgstr ""
+
+#: orbits/ui/detail.py:141
+msgid "Comments unavailable"
+msgstr ""
+
+#: orbits/ui/detail.py:143
+msgid "Retry Comments"
+msgstr ""
+
+#: orbits/ui/detail.py:149
+msgid "No comments yet"
+msgstr ""
+
+#: orbits/ui/detail.py:195 orbits/ui/gdm_page.py:39
+#: orbits/ui/library_page.py:284 orbits/qml/pages/LoginPage.qml:31
+#: orbits/qml/pages/ThemesPage.qml:25
+msgid "More"
+msgstr ""
+
+#: orbits/ui/detail.py:236
+msgid "Uninstall Theme?"
+msgstr "¿Desinstalar el tema?"
+
+#: orbits/ui/detail.py:237
+msgid ""
+"Permanently removes the theme files and unshared cache data. This cannot be "
+"undone."
+msgstr ""
+"Elimina permanentemente los archivos del tema y los datos de caché no "
+"compartidos. Esta acción no se puede deshacer."
+
+#: orbits/ui/downloads_page.py:8 orbits/ui/preferences.py:99
+#: orbits/qml/pages/ColorPreview.qml:21 orbits/qml/pages/DownloadsPage.qml:17
+msgid "Downloads"
+msgstr "Descargas"
+
+#: orbits/ui/downloads_page.py:17
+msgid ""
+"Pause to resume later. Cancel keeps partial data for the next Install "
+"attempt."
+msgstr ""
+
+#: orbits/ui/downloads_page.py:22 orbits/qml/pages/DownloadsPage.qml:19
+msgid "Clear Finished"
+msgstr ""
+
+#: orbits/ui/downloads_page.py:22
+msgid ""
+"Remove finished transfer history and cached archives; keep partial files"
+msgstr ""
+
+#: orbits/ui/downloads_page.py:46
+msgid "queued"
+msgstr "en cola"
+
+#: orbits/ui/downloads_page.py:46
+msgid "downloading"
+msgstr "descargando"
+
+#: orbits/ui/downloads_page.py:46
+msgid "paused"
+msgstr "en pausa"
+
+#: orbits/ui/downloads_page.py:47
+msgid "cancelled"
+msgstr "cancelada"
+
+#: orbits/ui/downloads_page.py:47
+msgid "completed"
+msgstr "completada"
+
+#: orbits/ui/downloads_page.py:47
+msgid "failed"
+msgstr "fallida"
+
+#: orbits/ui/downloads_page.py:53 orbits/qml/pages/DownloadsPage.qml:59
+msgid "Resume"
+msgstr "Reanudar"
+
+#: orbits/ui/downloads_page.py:53 orbits/qml/pages/DownloadsPage.qml:59
+msgid "Pause"
+msgstr "Pausar"
+
+#: orbits/ui/font_actions.py:94
+msgid ""
+"GDM can only use fonts installed system-wide; this one is only in your home "
+"folder"
+msgstr ""
+
+#: orbits/ui/font_actions.py:108
+msgid "Apply Font"
+msgstr ""
+
+#: orbits/ui/font_actions.py:128
+#, python-brace-format
+msgid "{value0} font set to “{value1}”"
+msgstr ""
+
+#: orbits/ui/font_actions.py:130
+#, python-brace-format
+msgid "Interface & document fonts set to “{value0}”"
+msgstr ""
+
+#: orbits/ui/fonts_browse.py:61
+msgid "No downloadable preview is available"
+msgstr ""
+
+#: orbits/ui/fonts_browse.py:258 orbits/qml/pages/FontBrowsePage.qml:97
+msgid "Type to preview…"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:26 orbits/qml/pages/FontsPage.qml:32
+msgid "My Fonts"
+msgstr "Mis fuentes"
+
+#: orbits/ui/fonts_page.py:26 orbits/qml/pages/FontsPage.qml:33
+msgid "Manage and apply fonts"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:27 orbits/qml/pages/FontsPage.qml:37
+msgid "Rescan Fonts"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:30
+msgid "Import Font Files or ZIP…"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:32 orbits/ui/font_tools.py:214
+#: orbits/qml/pages/FontCompare.qml:40 orbits/qml/pages/FontsPage.qml:35
+msgid "Compare"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:34 orbits/qml/pages/FontsPage.qml:36
+msgid "Emoji, Hinting and Substitutions"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:40
+msgid "Font Collection"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:42
+msgid "Show Collection"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:46 orbits/qml/pages/FontsPage.qml:61
+msgid "Get More Fonts"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:52 orbits/qml/pages/FontsPage.qml:85
+msgid "All Fonts on This System"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:53 orbits/qml/pages/FontsPage.qml:86
+msgid "Filter fonts…"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:86 orbits/qml/pages/FontsPage.qml:41
+msgid "Desktop Fonts"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:86 orbits/qml/pages/FontsPage.qml:42
+msgid "Applied instantly to your session."
+msgstr ""
+
+#: orbits/ui/fonts_page.py:115
+msgid "Rendering"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:151
+msgid "No fonts installed yet"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:152
+msgid "Browse Google Fonts or Nerd Fonts in the sidebar"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:166 orbits/qml/pages/FontsPage.qml:77
+msgid "Enable for Your User"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:170 orbits/qml/pages/FontsPage.qml:79
+msgid "Font Actions"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:226 orbits/qml/pages/FontsPage.qml:111
+msgid "Font Collections"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:226 orbits/qml/pages/FontsPage.qml:112
+msgid "Separate collection names with commas."
+msgstr ""
+
+#: orbits/ui/fonts_page.py:236 orbits/qml/pages/FontsPage.qml:34
+msgid "Import Fonts"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:287 orbits/qml/pages/FontsPage.qml:102
+msgid "Font Details & Glyph Map"
+msgstr ""
+
+#: orbits/ui/fonts_page.py:295
+#, python-brace-format
+msgid "{value0} font families available"
+msgstr ""
+
+#: orbits/ui/font_tools.py:44 orbits/qml/pages/FontInspector.qml:29
+msgid "Font Face"
+msgstr "Variante de la fuente"
+
+#: orbits/ui/font_tools.py:45 orbits/ui/font_tools.py:97
+#: orbits/qml/pages/FontInspector.qml:29
+#, python-brace-format
+msgid "Face {number}"
+msgstr "Variante {number}"
+
+#: orbits/ui/font_tools.py:53 orbits/qml/pages/FontInspector.qml:36
+msgid "Variable Font Axes"
+msgstr ""
+
+#: orbits/ui/font_tools.py:55 orbits/qml/pages/FontInspector.qml:45
+msgid "OpenType Features"
+msgstr ""
+
+#: orbits/ui/font_tools.py:70 orbits/qml/pages/FontInspector.qml:87
+msgid "License"
+msgstr ""
+
+#: orbits/ui/font_tools.py:73 orbits/qml/pages/FontInspector.qml:58
+msgid "Glyph Map"
+msgstr ""
+
+#: orbits/ui/font_tools.py:73 orbits/qml/pages/FontInspector.qml:59
+msgid ""
+"Click a character to copy it. Only characters present in this font are "
+"listed."
+msgstr ""
+
+#: orbits/ui/font_tools.py:74
+msgid "Character, Unicode name or U+ codepoint"
+msgstr ""
+
+#: orbits/ui/font_tools.py:83 orbits/qml/pages/FontInspector.qml:83
+msgid "Previous"
+msgstr ""
+
+#: orbits/ui/font_tools.py:85 orbits/ui/welcome.py:89
+#: orbits/qml/pages/FontInspector.qml:84 orbits/qml/pages/Welcome.qml:55
+msgid "Next"
+msgstr ""
+
+#: orbits/ui/font_tools.py:136
+#, python-brace-format
+msgid "{value0} ({value1})"
+msgstr ""
+
+#: orbits/ui/font_tools.py:169
+#, python-brace-format
+msgid "U+{value0:04X} · {value1}"
+msgstr ""
+
+#: orbits/ui/font_tools.py:172
+#, python-brace-format
+msgid "{value0} characters · page {value1}"
+msgstr ""
+
+#: orbits/ui/font_tools.py:186 orbits/qml/pages/FontCompare.qml:10
+msgid "Compare Fonts & Pairings"
+msgstr ""
+
+#: orbits/ui/font_tools.py:211 orbits/qml/pages/FontCompare.qml:38
+msgid "Heading + Body Pairings"
+msgstr ""
+
+#: orbits/ui/font_tools.py:211 orbits/qml/pages/FontCompare.qml:39
+msgid ""
+"Suggested pairs are examples; missing fonts use fallback until installed "
+"from the font browser."
+msgstr ""
+
+#: orbits/ui/font_tools.py:213
+#, python-brace-format
+msgid "{value0} + {value1}"
+msgstr ""
+
+#: orbits/ui/font_tools.py:242 orbits/qml/pages/FontRules.qml:9
+msgid "Font Preferences"
+msgstr ""
+
+#: orbits/ui/font_tools.py:245 orbits/qml/pages/FontRules.qml:15
+msgid "Emoji Fallback"
+msgstr ""
+
+#: orbits/ui/font_tools.py:245
+msgid ""
+"Per-user fontconfig preferences apply to applications that use fontconfig. "
+"Restart running apps after changes."
+msgstr ""
+
+#: orbits/ui/font_tools.py:246
+msgid "Emoji Family (blank for system default)"
+msgstr ""
+
+#: orbits/ui/font_tools.py:248 orbits/qml/pages/FontRules.qml:18
+msgid "Per-Family Hinting"
+msgstr ""
+
+#: orbits/ui/font_tools.py:249
+msgid "Font Family"
+msgstr ""
+
+#: orbits/ui/font_tools.py:250 orbits/qml/pages/FontRules.qml:20
+msgid "Hinting"
+msgstr ""
+
+#: orbits/ui/font_tools.py:252 orbits/qml/pages/FontRules.qml:20
+msgid "Add Hinting Rule"
+msgstr ""
+
+#: orbits/ui/font_tools.py:255 orbits/qml/pages/FontRules.qml:24
+msgid "Font Substitutions"
+msgstr ""
+
+#: orbits/ui/font_tools.py:256
+msgid "Requested Family"
+msgstr ""
+
+#: orbits/ui/font_tools.py:257
+msgid "Preferred Replacement"
+msgstr ""
+
+#: orbits/ui/font_tools.py:259 orbits/qml/pages/FontRules.qml:26
+msgid "Add Substitution"
+msgstr ""
+
+#: orbits/ui/font_tools.py:284 orbits/qml/pages/FontRules.qml:19
+#: orbits/qml/pages/FontRules.qml:25
+msgid "Remove Font Rule"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:36
+msgid "Login Background"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:37
+msgid "Shown behind the GDM login dialog."
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:38
+msgid "Type"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:41
+msgid "Image"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:41
+msgid "No image selected"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:44 orbits/qml/Orbits/UI/LibraryPicker.qml:9
+msgid "Choose from Library"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:49 orbits/ui/gdm_controls.py:68
+#: orbits/ui/gdm_controls.py:193 orbits/ui/gdm_page.py:343
+#: orbits/qml/Orbits/UI/FormRow.qml:76 orbits/qml/Orbits/UI/MonitorSheet.qml:31
+msgid "Choose…"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:54 orbits/qml/pages/EditorSheet.qml:19
+msgid "Blur"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:54
+msgid "Soften the image"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:55 orbits/qml/pages/EditorSheet.qml:19
+msgid "Dim"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:55
+msgid "Darken for better contrast"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:61
+msgid "Direction"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:67
+#, python-brace-format
+msgid "{value0} Background"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:70 orbits/qml/Orbits/UI/MonitorSheet.qml:28
+msgid "Use the main image"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:77
+msgid "Per-monitor Backgrounds"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:78
+msgid ""
+"Compose images for the current display layout. GDM must use the same layout; "
+"reapply after changing Displays settings. Empty choices use the global "
+"images."
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:80
+msgid "Display Layout"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:81 orbits/qml/Orbits/UI/FormRow.qml:85
+msgid "Configure…"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:83 orbits/ui/preferences.py:396
+#: orbits/qml/Orbits/UI/FormRow.qml:74 orbits/qml/Orbits/UI/FormRow.qml:84
+#: orbits/qml/Orbits/UI/MonitorSheet.qml:29
+#: orbits/qml/Orbits/UI/SearchField.qml:45
+msgid "Clear"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:93 orbits/ui/preferences.py:182
+msgid "Appearance"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:96 orbits/ui/gdm_page.py:63
+#: orbits/ui/preferences.py:183 orbits/qml/pages/ColorsPage.qml:24
+#: orbits/qml/pages/Welcome.qml:16
+msgid "Style"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:99
+msgid "Custom Panel Opacity"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:101
+msgid "Opacity"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:101
+msgid "0 is transparent; 100 is opaque"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:105
+msgid "Custom Text Color"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:105
+msgid "Login dialog and lock screen clock"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:107
+msgid "Themes &amp; Fonts"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:108
+msgid "Only themes installed system-wide (in /usr/share) are available to GDM."
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:110
+msgid "Interface Font"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:114
+msgid "Icon Theme"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:116
+msgid "Cursor Theme"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:118
+msgid "Cursor Size"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:120
+msgid "Animations"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:134
+msgid "Top Bar"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:136
+msgid "Time Format"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:143
+msgid "Lock Screen Clock"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:144
+msgid ""
+"Applies to the big clock on the lock screen. Switch the preview to “Lock "
+"Screen” to see it."
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:147 orbits/qml/pages/FontCompare.qml:16
+msgid "Size"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:148
+msgid "In em — GNOME's default is 6.5"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:152
+msgid "Weight"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:158
+msgid "Custom Clock Style"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:164
+msgid "Clock Font Family"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:165
+msgid "Use a system-wide font family; leave empty for the default"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:185
+msgid "Branding"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:186
+msgid "Logo"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:186
+msgid "Shown at the bottom of the login screen"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:191
+msgid "Remove Logo"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:200
+msgid "Welcome Message"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:200
+msgid "Text shown above the login prompt"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:202
+msgid "Message"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:210
+msgid "Behaviour"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:217
+msgid "Authentication Methods"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:223
+msgid "Automatic Login"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:224
+msgid "Skips the login screen entirely on boot. Use with care."
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:226
+msgid "Log In Automatically"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:246
+msgid "Use Wayland"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:246
+msgid "Turn off to force the X11 login screen"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:251
+msgid "Touchpad &amp; Mouse"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:256
+msgid "Mouse Speed"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:258
+msgid "Power"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:264
+msgid "Night Light"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:266
+msgid "Accessibility"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:270
+msgid "System Updates"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:271
+msgid ""
+"Keep the applied login theme after package updates. Uses pacman/apt hooks "
+"and a systemd watcher for DNF/RPM updates. Enabling or disabling takes "
+"effect on Apply."
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:273
+msgid "Reapply Theme After Updates"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:350
+msgid "Color"
+msgstr ""
+
+#: orbits/ui/gdm_controls.py:377
+msgid "Accent Color"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:31 orbits/ui/gdm_page.py:55
+#: orbits/qml/pages/LoginPage.qml:27 orbits/qml/pages/LoginPage.qml:34
+#: orbits/qml/pages/Welcome.qml:16 orbits/qml/pages/Welcome.qml:49
+msgid "Login Screen"
+msgstr "Pantalla de acceso"
+
+#: orbits/ui/gdm_page.py:32
+msgid "Customize GDM & the lock screen"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:34
+msgid "Reset Everything to Defaults…"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:35 orbits/qml/pages/LoginPage.qml:31
+msgid "Open Theme Backup Folder"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:36 orbits/qml/pages/LoginPage.qml:30
+msgid "Preview Greeter"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:36
+msgid "Open the real greeter in a nested window"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:56 orbits/qml/pages/LockPage.qml:21
+#: orbits/qml/pages/LoginPage.qml:34
+msgid "Lock Screen"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:62
+msgid "Background"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:64
+msgid "Clock"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:65
+msgid "Login"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:86 orbits/qml/Orbits/UI/ApplyBar.qml:27
+msgid "Revert"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:163
+msgid ""
+"Your library is empty.\n"
+"Install some wallpapers first!"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:187 orbits/qml/pages/LoginPage.qml:40
+msgid "Unsaved changes — applying requires your password"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:190 orbits/qml/pages/LoginPage.qml:40
+msgid "Originals are backed up and can be restored at any time"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:240
+msgid "GDM doesn't appear to be installed on this system"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:301 orbits/qml/pages/LoginPage.qml:44
+msgid "Greeter Preview"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:302 orbits/qml/pages/LoginPage.qml:48
+msgid ""
+"The greeter is running in a separate window using your draft settings. "
+"Authentication is unavailable in this preview. Close it here when finished."
+msgstr ""
+
+#: orbits/ui/gdm_page.py:304 orbits/qml/pages/LoginPage.qml:49
+msgid "Close Preview"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:321
+msgid "Login Backgrounds by Monitor"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:322
+msgid "Choose light and dark images for each connected display."
+msgstr ""
+
+#: orbits/ui/gdm_page.py:341
+#, python-brace-format
+msgid "{value0} — {value1}"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:351
+msgid "Choose Login Background"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:362 orbits/ui/gdm_page.py:365
+msgid "Use global image"
+msgstr ""
+
+#: orbits/ui/gdm_page.py:369 orbits/qml/Orbits/UI/MonitorSheet.qml:36
+msgid "Use This Layout"
+msgstr ""
+
+#: orbits/ui/gdm_preview.py:148
+msgid "N"
+msgstr ""
+
+#: orbits/ui/gdm_preview.py:153 orbits/qml/pages/LoginPreview.qml:102
+msgid "Password"
+msgstr ""
+
+#: orbits/ui/gdm_preview.py:156 orbits/qml/pages/LoginPreview.qml:103
+msgid "Not listed?"
+msgstr ""
+
+#: orbits/ui/gdm_preview.py:172 orbits/qml/pages/LoginPreview.qml:91
+msgid "Click or press a key to unlock"
+msgstr ""
+
+#: orbits/ui/global_search.py:11 orbits/qml/pages/SearchSheet.qml:10
+msgid "Search Orbits"
+msgstr "Buscar en Orbits"
+
+#: orbits/ui/global_search.py:27 orbits/qml/pages/SearchSheet.qml:19
+msgid "Wallpapers, themes, fonts and Looks…"
+msgstr "Fondos, temas, fuentes y estilos…"
+
+#: orbits/ui/global_search.py:28
+msgid "Search your library"
+msgstr "Buscar en tu biblioteca"
+
+#: orbits/ui/global_search.py:47
+msgid "Searches installed items. Use each store’s search to discover more."
+msgstr ""
+
+#: orbits/ui/global_search.py:81 orbits/ui/window.py:147
+#: orbits/qml/pages/SwitcherSheet.qml:9
+msgid "Quick Switcher"
+msgstr "Selector rápido"
+
+#: orbits/ui/global_search.py:88 orbits/ui/looks_page.py:85
+#: orbits/qml/pages/LooksPage.qml:47 orbits/qml/pages/SwitcherSheet.qml:13
+msgid "Looks"
+msgstr "Estilos"
+
+#: orbits/ui/global_search.py:96 orbits/ui/wallpaper_tools.py:93
+#: orbits/qml/pages/RotationSheet.qml:9 orbits/qml/pages/SwitcherSheet.qml:24
+msgid "Wallpaper Rotation"
+msgstr "Rotación de fondos"
+
+#: orbits/ui/global_search.py:107 orbits/qml/pages/SwitcherSheet.qml:25
+msgid "Next Wallpaper"
+msgstr "Siguiente fondo"
+
+#: orbits/ui/library_page.py:27 orbits/ui/preferences.py:166
+#: orbits/ui/preferences.py:407 orbits/qml/pages/LibraryPage.qml:19
+msgid "Library"
+msgstr "Biblioteca"
+
+#: orbits/ui/library_page.py:27
+msgid "Your installed wallpapers"
+msgstr ""
+
+#: orbits/ui/library_page.py:28
+msgid "Import Images…"
+msgstr ""
+
+#: orbits/ui/library_page.py:29 orbits/ui/look_tools.py:141
+#: orbits/qml/pages/FontsPage.qml:34 orbits/qml/pages/LibraryPage.qml:23
+#: orbits/qml/pages/LookGallery.qml:28 orbits/qml/pages/LookGallery.qml:38
+#: orbits/qml/pages/LooksPage.qml:51
+msgid "Import"
+msgstr ""
+
+#: orbits/ui/library_page.py:34
+msgid "Open Download Folder"
+msgstr ""
+
+#: orbits/ui/library_page.py:37 orbits/ui/wallpaper_tools.py:57
+msgid "Wallpaper Tools"
+msgstr ""
+
+#: orbits/ui/library_page.py:42
+msgid "Filter by name…"
+msgstr ""
+
+#: orbits/ui/library_page.py:124
+msgid "Toggle Favorite"
+msgstr ""
+
+#: orbits/ui/library_page.py:163
+#, python-brace-format
+msgid "{value0} file(s) will be deleted from disk."
+msgstr ""
+
+#: orbits/ui/library_page.py:185 orbits/qml/pages/LibraryPage.qml:23
+msgid "Import Wallpapers"
+msgstr ""
+
+#: orbits/ui/library_page.py:262
+msgid "Light + Dark"
+msgstr ""
+
+#: orbits/ui/library_page.py:335
+msgid "Wallpaper Collections"
+msgstr ""
+
+#: orbits/ui/library_page.py:336
+msgid "Nature, Favorites, Work"
+msgstr ""
+
+#: orbits/ui/looks_page.py:60 orbits/qml/pages/LooksPage.qml:33
+msgid "Look Actions"
+msgstr ""
+
+#: orbits/ui/looks_page.py:85
+msgid "Whole-desktop setups"
+msgstr ""
+
+#: orbits/ui/looks_page.py:87 orbits/qml/pages/LooksPage.qml:52
+#: orbits/qml/pages/LooksPage.qml:54 orbits/qml/pages/LooksPage.qml:76
+msgid "Save Current Look"
+msgstr ""
+
+#: orbits/ui/looks_page.py:90
+msgid "Import a Look…"
+msgstr ""
+
+#: orbits/ui/looks_page.py:93 orbits/qml/pages/LooksPage.qml:49
+msgid "Community"
+msgstr ""
+
+#: orbits/ui/looks_page.py:95 orbits/ui/look_tools.py:32
+#: orbits/qml/pages/LookSchedule.qml:9
+msgid "Schedule Looks"
+msgstr ""
+
+#: orbits/ui/looks_page.py:100 orbits/qml/pages/LooksPage.qml:54
+msgid "No Looks Yet"
+msgstr ""
+
+#: orbits/ui/looks_page.py:101 orbits/qml/pages/LooksPage.qml:54
+msgid ""
+"Save your current wallpaper, themes, fonts and colors as a Look, then switch "
+"between setups — or share them as a file."
+msgstr ""
+
+#: orbits/ui/looks_page.py:103 orbits/qml/pages/LooksPage.qml:66
+msgid "History"
+msgstr ""
+
+#: orbits/ui/looks_page.py:104 orbits/qml/pages/LooksPage.qml:67
+msgid "Saved automatically before each Look is applied"
+msgstr ""
+
+#: orbits/ui/looks_page.py:134
+#, python-brace-format
+msgid "{value0} · {value1}"
+msgstr ""
+
+#: orbits/ui/looks_page.py:135 orbits/qml/pages/LooksPage.qml:68
+msgid "Restore"
+msgstr ""
+
+#: orbits/ui/looks_page.py:138 orbits/qml/pages/LooksPage.qml:68
+msgid "Keep as a Look"
+msgstr ""
+
+#: orbits/ui/looks_page.py:148 orbits/qml/pages/LooksPage.qml:77
+msgid "Captures your wallpaper, themes, fonts, accent color and app colors."
+msgstr ""
+
+#: orbits/ui/looks_page.py:150 orbits/qml/pages/LooksPage.qml:81
+#: orbits/qml/pages/LooksPage.qml:92 orbits/qml/pages/SlideshowSheet.qml:17
+msgid "Name"
+msgstr ""
+
+#: orbits/ui/looks_page.py:153
+msgid "Include Login Screen"
+msgstr ""
+
+#: orbits/ui/looks_page.py:155
+msgid "Capture Desktop Screenshot"
+msgstr ""
+
+#: orbits/ui/looks_page.py:155 orbits/qml/pages/LooksPage.qml:83
+msgid "Uses the desktop screenshot portal; included when this Look is exported"
+msgstr ""
+
+#: orbits/ui/looks_page.py:195
+#, python-brace-format
+msgid "Apply “{value0}”?"
+msgstr ""
+
+#: orbits/ui/looks_page.py:195 orbits/qml/pages/ApplyLookSheet.qml:12
+msgid ""
+"Choose which parts of this Look to apply. Login settings are loaded into the "
+"editor for a separate Apply action."
+msgstr ""
+
+#: orbits/ui/looks_page.py:203 orbits/qml/pages/ApplyLookSheet.qml:15
+msgid "Apply Selected"
+msgstr ""
+
+#: orbits/ui/looks_page.py:227 orbits/qml/pages/LooksPage.qml:35
+msgid "Export Community Gallery Bundle"
+msgstr ""
+
+#: orbits/ui/looks_page.py:239 orbits/qml/pages/LooksPage.qml:90
+msgid "Rename Look"
+msgstr ""
+
+#: orbits/ui/looks_page.py:243 orbits/qml/pages/LooksPage.qml:93
+msgid "Rename"
+msgstr ""
+
+#: orbits/ui/looks_page.py:259 orbits/qml/pages/LooksPage.qml:35
+msgid "Export Look"
+msgstr ""
+
+#: orbits/ui/looks_page.py:271
+#, python-brace-format
+msgid "Export failed: {value0}"
+msgstr ""
+
+#: orbits/ui/looks_page.py:280 orbits/qml/pages/LooksPage.qml:51
+msgid "Import Look"
+msgstr ""
+
+#: orbits/ui/look_tools.py:23 orbits/qml/pages/LookSchedule.qml:34
+msgid "Save Schedule"
+msgstr ""
+
+#: orbits/ui/look_tools.py:38 orbits/ui/wallpaper_tools.py:96
+#: orbits/qml/pages/LooksPage.qml:50
+msgid "Schedule"
+msgstr ""
+
+#: orbits/ui/look_tools.py:38 orbits/qml/pages/LookSchedule.qml:10
+msgid ""
+"Uses systemd user services, including while Orbits is closed. Applies "
+"desktop settings only; login changes always require the login editor."
+msgstr ""
+
+#: orbits/ui/look_tools.py:39
+msgid "Enable Scheduled Looks"
+msgstr ""
+
+#: orbits/ui/look_tools.py:41
+msgid "Schedule Type"
+msgstr ""
+
+#: orbits/ui/look_tools.py:44
+msgid "Daily Looks"
+msgstr ""
+
+#: orbits/ui/look_tools.py:44 orbits/qml/pages/LookSchedule.qml:23
+msgid "Uses your desktop's local time. Start times may cross midnight."
+msgstr ""
+
+#: orbits/ui/look_tools.py:46
+msgid "Day Starts (HH:MM)"
+msgstr ""
+
+#: orbits/ui/look_tools.py:48
+msgid "Night Starts (HH:MM)"
+msgstr ""
+
+#: orbits/ui/look_tools.py:50
+msgid "Weekday Looks"
+msgstr ""
+
+#: orbits/ui/look_tools.py:80 orbits/qml/pages/LookGallery.qml:9
+msgid "Community Looks"
+msgstr ""
+
+#: orbits/ui/look_tools.py:84
+msgid "Community Catalogue"
+msgstr ""
+
+#: orbits/ui/look_tools.py:84 orbits/qml/pages/LookGallery.qml:10
+msgid ""
+"Open a shared index.json or enter its HTTPS URL. Preview and import Looks "
+"here; apply them separately from your saved collection."
+msgstr ""
+
+#: orbits/ui/look_tools.py:87
+msgid "Catalogue URL or Local File"
+msgstr ""
+
+#: orbits/ui/look_tools.py:90
+msgid "Load Catalogue"
+msgstr ""
+
+#: orbits/ui/look_tools.py:92 orbits/qml/pages/LookGallery.qml:16
+msgid "Open File…"
+msgstr ""
+
+#: orbits/ui/look_tools.py:109 orbits/qml/pages/LookGallery.qml:16
+msgid "Open Community Catalogue"
+msgstr ""
+
+#: orbits/ui/preferences.py:87 orbits/ui/window.py:148
+msgid "Preferences"
+msgstr "Preferencias"
+
+#: orbits/ui/preferences.py:94
+msgid "General"
+msgstr "General"
+
+#: orbits/ui/preferences.py:96
+msgid "Network"
+msgstr ""
+
+#: orbits/ui/preferences.py:96
+msgid "Cached catalogues and installed items remain available offline."
+msgstr ""
+
+#: orbits/ui/preferences.py:97
+msgid "Offline Mode"
+msgstr "Modo sin conexión"
+
+#: orbits/ui/preferences.py:97
+msgid "Use cached catalogues without making network requests"
+msgstr ""
+
+#: orbits/ui/preferences.py:100
+msgid "Where installed wallpapers are stored on disk."
+msgstr ""
+
+#: orbits/ui/preferences.py:101
+msgid "Download Location"
+msgstr ""
+
+#: orbits/ui/preferences.py:104 orbits/qml/Orbits/UI/FormRow.qml:67
+msgid "Change…"
+msgstr ""
+
+#: orbits/ui/preferences.py:107 orbits/qml/Orbits/UI/FormRow.qml:65
+#: orbits/qml/pages/LibraryPage.qml:29
+msgid "Open Folder"
+msgstr ""
+
+#: orbits/ui/preferences.py:113 orbits/qml/Orbits/UI/FormRow.qml:66
+msgid "Use Default Location"
+msgstr ""
+
+#: orbits/ui/preferences.py:117
+msgid "Scan Downloads for Malware"
+msgstr ""
+
+#: orbits/ui/preferences.py:118
+msgid ""
+"Require a successful local ClamAV scan before installation. Requires "
+"clamscan and virus definitions. No files are uploaded."
+msgstr ""
+
+#: orbits/ui/preferences.py:120
+msgid "Automatically Update Virus Definitions"
+msgstr ""
+
+#: orbits/ui/preferences.py:121
+msgid ""
+"Check for updates before scanning, at most once a day. Requires freshclam "
+"and a connection. Does not change system ClamAV services."
+msgstr ""
+
+#: orbits/ui/preferences.py:123
+msgid "Update Virus Definitions Now"
+msgstr ""
+
+#: orbits/ui/preferences.py:124
+msgid "Download definitions for Orbits without administrator access"
+msgstr ""
+
+#: orbits/ui/preferences.py:128
+msgid "Scan Existing Appearance Assets"
+msgstr ""
+
+#: orbits/ui/preferences.py:129
+msgid ""
+"Scan user wallpapers, fonts, themes and Looks with ClamAV. Includes assets "
+"installed outside Orbits; system assets and symlink targets are excluded."
+msgstr ""
+
+#: orbits/ui/preferences.py:133
+msgid "Check Installed File Integrity"
+msgstr ""
+
+#: orbits/ui/preferences.py:134
+msgid "Compare managed appearance files with their recorded SHA-256 hashes"
+msgstr ""
+
+#: orbits/ui/preferences.py:138
+msgid "Malware Protection Status"
+msgstr ""
+
+#: orbits/ui/preferences.py:140
+msgid "Refresh Protection Status"
+msgstr ""
+
+#: orbits/ui/preferences.py:145
+msgid "Validate Older Managed Assets"
+msgstr ""
+
+#: orbits/ui/preferences.py:146
+msgid ""
+"Validate files before recording their first integrity baseline. Existing "
+"baselines are never replaced; publisher identity remains unverified."
+msgstr ""
+
+#: orbits/ui/preferences.py:150
+msgid "Trusted Publishers"
+msgstr ""
+
+#: orbits/ui/preferences.py:151
+msgid ""
+"Only add keys obtained through an independently trusted channel. A signature "
+"authenticates its publisher, not harmlessness. Hostnames must publish "
+"a .minisig beside each download."
+msgstr ""
+
+#: orbits/ui/preferences.py:152
+msgid "Require Verified Publishers for New Installs"
+msgstr ""
+
+#: orbits/ui/preferences.py:153
+msgid ""
+"Reject unsigned downloads and imports. Most community stores do not "
+"currently provide signatures."
+msgstr ""
+
+#: orbits/ui/preferences.py:154
+msgid "Publisher Hostname"
+msgstr ""
+
+#: orbits/ui/preferences.py:155
+msgid "Publisher Name"
+msgstr ""
+
+#: orbits/ui/preferences.py:156
+msgid "Minisign Public Key"
+msgstr ""
+
+#: orbits/ui/preferences.py:159
+msgid "Trust This Publisher Key"
+msgstr ""
+
+#: orbits/ui/preferences.py:168
+msgid "Show in GNOME Settings"
+msgstr ""
+
+#: orbits/ui/preferences.py:169
+msgid "List installed wallpapers under Settings → Appearance"
+msgstr ""
+
+#: orbits/ui/preferences.py:172 orbits/ui/wallpaper_tools.py:117
+msgid "Also Set Lock Screen"
+msgstr ""
+
+#: orbits/ui/preferences.py:173
+msgid "“Set as Wallpaper” updates the lock screen background too"
+msgstr ""
+
+#: orbits/ui/preferences.py:175
+msgid "Start Page"
+msgstr ""
+
+#: orbits/ui/preferences.py:175
+msgid "Shown when Orbits opens"
+msgstr ""
+
+#: orbits/ui/preferences.py:184
+msgid "Show Welcome Tour"
+msgstr ""
+
+#: orbits/ui/preferences.py:204 orbits/qml/Orbits/UI/Publishers.qml:16
+msgid "Remove Trusted Publisher"
+msgstr ""
+
+#: orbits/ui/preferences.py:303
+msgid "Choose Download Location"
+msgstr ""
+
+#: orbits/ui/preferences.py:338
+#, python-brace-format
+msgid "Could not move wallpapers: {value0}"
+msgstr ""
+
+#: orbits/ui/preferences.py:350 orbits/qml/pages/AboutSheet.qml:20
+msgid "Sources"
+msgstr ""
+
+#: orbits/ui/preferences.py:352
+msgid "KDE Store"
+msgstr ""
+
+#: orbits/ui/preferences.py:353
+msgid "Results per Page"
+msgstr ""
+
+#: orbits/ui/preferences.py:357
+msgid "Wallhaven"
+msgstr ""
+
+#: orbits/ui/preferences.py:358
+msgid "Minimum Resolution"
+msgstr ""
+
+#: orbits/ui/preferences.py:358
+msgid "Hide wallpapers smaller than this"
+msgstr ""
+
+#: orbits/ui/preferences.py:359
+msgid "“Top” Time Range"
+msgstr ""
+
+#: orbits/ui/preferences.py:360
+msgid "API Key (optional)"
+msgstr ""
+
+#: orbits/ui/preferences.py:364
+msgid "Color filter (#RRGGBB; blank for any)"
+msgstr ""
+
+#: orbits/ui/preferences.py:377
+msgid "Additional Sources"
+msgstr ""
+
+#: orbits/ui/preferences.py:383
+msgid ""
+"Openverse includes license and attribution details. Reddit tokens expire; "
+"renew them here."
+msgstr ""
+
+#: orbits/ui/preferences.py:386
+msgid "Changes take effect the next time a page is refreshed."
+msgstr ""
+
+#: orbits/ui/preferences.py:392
+msgid "Storage"
+msgstr ""
+
+#: orbits/ui/preferences.py:393
+msgid "Thumbnail Cache"
+msgstr ""
+
+#: orbits/ui/preferences.py:394
+msgid "Previews downloaded while browsing. Safe to clear."
+msgstr ""
+
+#: orbits/ui/preferences.py:395
+msgid "Cache Size"
+msgstr ""
+
+#: orbits/ui/preferences.py:400
+msgid "Maximum Cache Size"
+msgstr ""
+
+#: orbits/ui/preferences.py:400
+msgid "Oldest previews are removed past this limit"
+msgstr ""
+
+#: orbits/ui/preferences.py:408
+msgid "Installed Wallpapers"
+msgstr ""
+
+#: orbits/ui/system_check.py:15 orbits/ui/window.py:149
+#: orbits/qml/pages/SystemCheckPage.qml:15
+msgid "System Check"
+msgstr "Comprobación del sistema"
+
+#: orbits/ui/system_check.py:30
+msgid "Couldn't check this system"
+msgstr ""
+
+#: orbits/ui/theme_actions.py:28
+#, python-brace-format
+msgid "{value0} installed · current: {value1}"
+msgstr ""
+
+#: orbits/ui/theme_actions.py:118
+#, python-brace-format
+msgid "Export {value0} for Your Terminal"
+msgstr ""
+
+#: orbits/ui/theme_card.py:32
+msgid "● Current"
+msgstr ""
+
+#: orbits/ui/theme_card.py:96
+msgid "No raster preview available"
+msgstr "No hay una vista previa de imagen rasterizada disponible"
+
+#: orbits/ui/theme_card.py:157
+msgid "Aa"
+msgstr ""
+
+#: orbits/ui/theme_card.py:184 orbits/qml/pages/ThemesPage.qml:77
+msgid "Theme Actions"
+msgstr ""
+
+#: orbits/ui/themes_page.py:49 orbits/qml/pages/ThemesPage.qml:25
+msgid "Rescan"
+msgstr ""
+
+#: orbits/ui/themes_page.py:54
+msgid "Restore the desktop default without uninstalling themes"
+msgstr "Restaurar el tema predeterminado del escritorio sin desinstalar temas"
+
+#: orbits/ui/themes_page.py:57
+msgid "Install from File…"
+msgstr ""
+
+#: orbits/ui/themes_page.py:134
+msgid ""
+"Legacy themes use a separate GTK rc file; restart older apps after applying. "
+"Some themes require GTK engines supplied by your distribution."
+msgstr ""
+
+#: orbits/ui/themes_page.py:136
+msgid ""
+"Sets GNOME's event-sound theme and enables event sounds. Applications must "
+"support sound themes to use it."
+msgstr ""
+
+#: orbits/ui/themes_page.py:138
+msgid ""
+"Imports Konsole, Ptyxis, Kitty, Alacritty, iTerm and terminal.sexy palettes "
+"as data. Export for your terminal; downloaded scripts are never executed."
+msgstr ""
+
+#: orbits/ui/themes_page.py:141
+msgid "Also Theme Libadwaita Apps"
+msgstr ""
+
+#: orbits/ui/themes_page.py:142
+msgid ""
+"Links the theme's GTK4 stylesheet into ~/.config/gtk-4.0. Restart apps to "
+"see it. Some themes may look off in newer apps."
+msgstr ""
+
+#: orbits/ui/themes_page.py:148
+msgid "Broken libadwaita theme link"
+msgstr ""
+
+#: orbits/ui/themes_page.py:157
+msgid "Libadwaita theme"
+msgstr ""
+
+#: orbits/ui/themes_page.py:160
+msgid "User Themes extension"
+msgstr ""
+
+#: orbits/ui/themes_page.py:170
+msgid ""
+"Boot splashes are system-wide. Applying one rebuilds your initramfs, which "
+"takes about a minute and asks for your password."
+msgstr ""
+
+#: orbits/ui/themes_page.py:173
+msgid ""
+"Themes installed just for you don't show on the login screen; use “Install "
+"for All Users” for that."
+msgstr ""
+
+#: orbits/ui/themes_page.py:207
+#, python-brace-format
+msgid "Install {value0} from File"
+msgstr ""
+
+#: orbits/ui/updates_page.py:37 orbits/qml/pages/UpdatesPage.qml:18
+msgid "Updates"
+msgstr ""
+
+#: orbits/ui/updates_page.py:37
+msgid "Wallpapers, themes & fonts"
+msgstr ""
+
+#: orbits/ui/updates_page.py:38
+msgid "Check for Updates"
+msgstr ""
+
+#: orbits/ui/updates_page.py:41 orbits/qml/pages/UpdatesPage.qml:21
+msgid "Update All"
+msgstr ""
+
+#: orbits/ui/updates_page.py:46 orbits/qml/pages/UpdatesPage.qml:33
+msgid "Everything Is Up to Date"
+msgstr ""
+
+#: orbits/ui/updates_page.py:48 orbits/qml/pages/UpdatesPage.qml:20
+msgid "Check Now"
+msgstr ""
+
+#: orbits/ui/updates_page.py:52 orbits/qml/pages/UpdatesPage.qml:33
+msgid "Checking for Updates…"
+msgstr ""
+
+#: orbits/ui/updates_page.py:61
+msgid "Check Automatically"
+msgstr ""
+
+#: orbits/ui/updates_page.py:61
+msgid "Once a day, a few seconds after Orbits starts"
+msgstr ""
+
+#: orbits/ui/updates_page.py:97 orbits/ui/window.py:188
+#, python-brace-format
+msgid "{value0} update{value1} available"
+msgstr ""
+
+#: orbits/ui/updates_page.py:111 orbits/qml/pages/UpdatesPage.qml:51
+msgid "Update"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:15
+msgid "Open"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:60 orbits/qml/pages/LibraryPage.qml:25
+msgid "Library Tools"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:83
+#, python-brace-format
+msgid "{value0} Duplicate Groups"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:96
+msgid "Requires systemd user services. Rotation runs while Orbits is closed."
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:97
+msgid "Enable Rotation"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:99
+msgid "Daily at Midnight"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:103
+msgid "Wallpaper Selection"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:107
+msgid "Selection"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:109
+msgid "Favorites Only"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:113
+msgid "Search Source"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:181
+msgid "Time-of-Day Wallpaper"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:186
+msgid "Frames"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:186
+msgid ""
+"Start with 00:00. Each frame lasts until the next; the schedule repeats "
+"daily."
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:199
+#, python-brace-format
+msgid "Frame {value0}"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:223
+msgid "Per-Monitor Wallpapers"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:229
+msgid "Monitor Layout"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:229
+msgid ""
+"Use logical positions from Displays settings. Mirrored monitors share the "
+"same wallpaper."
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:246
+msgid "Import some wallpapers first"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:272 orbits/qml/pages/EditorSheet.qml:9
+msgid "Edit Wallpaper"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:284
+msgid "Effects"
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:284
+msgid "A new image is saved to your Library; the original stays available."
+msgstr ""
+
+#: orbits/ui/wallpaper_tools.py:288
+msgid "Tint Color"
+msgstr ""
+
+#: orbits/ui/welcome.py:80 orbits/qml/pages/Welcome.qml:26
+msgid "Skip"
+msgstr ""
+
+#: orbits/ui/window.py:11 orbits/ui/window.py:161
+msgid "Orbits"
+msgstr ""
+
+#: orbits/ui/window.py:146
+msgid "Search Everywhere"
+msgstr "Buscar en todas partes"
+
+#: orbits/ui/window.py:150
+msgid "Welcome Tour"
+msgstr ""
+
+#: orbits/ui/window.py:151 orbits/qml/pages/AboutSheet.qml:8
+#: orbits/qml/pages/Sidebar.qml:113 orbits/qml/pages/Sidebar.qml:118
+msgid "About Orbits"
+msgstr ""
+
+#: orbits/ui/window.py:152 orbits/qml/pages/Sidebar.qml:30
+msgid "Search Everywhere (Ctrl+K)"
+msgstr ""
+
+#: orbits/ui/window.py:155
+msgid "Main Menu"
+msgstr "Menú principal"
+
+#: orbits/ui/window.py:162
+msgid "Explore"
+msgstr ""
+
+#: orbits/qml/Main.qml:70 orbits/qml/pages/Sidebar.qml:16
+msgid "Navigation"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/ColorButton.qml:20
+msgid "Choose"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/FontButton.qml:10
+msgid "Default"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/FontSample.qml:33
+msgid "No preview available"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/FormRow.qml:49 orbits/qml/pages/Catalogue.qml:73
+#: orbits/qml/pages/Catalogue.qml:113
+msgid "Use"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/FormRow.qml:56
+msgid "Saved — type to replace"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/FormRow.qml:56
+msgid "Not set"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/FormRow.qml:75 orbits/qml/Orbits/UI/MonitorSheet.qml:30
+#: orbits/qml/pages/SlideshowSheet.qml:24
+msgid "Library…"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/LibraryPicker.qml:12
+msgid "Your library is empty"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/LibraryPicker.qml:12
+msgid "Install or import some wallpapers first."
+msgstr ""
+
+#: orbits/qml/Orbits/UI/MonitorSheet.qml:12
+msgid "Backgrounds by Monitor"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/MonitorSheet.qml:13
+msgid ""
+"Choose images for each connected display. Empty choices use the main image."
+msgstr ""
+
+#: orbits/qml/Orbits/UI/Pick.qml:11 orbits/qml/pages/SlideshowSheet.qml:22
+msgid "Images"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/Publishers.qml:24
+msgid "Hostname"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/Publishers.qml:25
+msgid "Publisher name"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/Publishers.qml:26
+msgid "Minisign public key"
+msgstr ""
+
+#: orbits/qml/Orbits/UI/Publishers.qml:27
+msgid "Trust Key"
+msgstr ""
+
+#: orbits/qml/pages/AboutSheet.qml:26
+msgid "Website"
+msgstr ""
+
+#: orbits/qml/pages/AboutSheet.qml:26
+msgid "Report an Issue"
+msgstr ""
+
+#: orbits/qml/pages/ApplyLookSheet.qml:11
+msgid "Apply “{name}”?"
+msgstr ""
+
+#: orbits/qml/pages/BootPage.qml:19
+msgid "Bootloader Themes"
+msgstr ""
+
+#: orbits/qml/pages/BootPage.qml:20
+msgid "GRUB and rEFInd menus"
+msgstr ""
+
+#: orbits/qml/pages/BootPage.qml:23 orbits/qml/pages/ThemesPage.qml:24
+msgid "Install File"
+msgstr ""
+
+#: orbits/qml/pages/BootPage.qml:23
+msgid "Install Boot Theme"
+msgstr ""
+
+#: orbits/qml/pages/BootPage.qml:23
+msgid "Theme archives"
+msgstr ""
+
+#: orbits/qml/pages/BootPage.qml:26
+msgid "Looking for Bootloaders…"
+msgstr ""
+
+#: orbits/qml/pages/BootPage.qml:32
+msgid "No Themeable Bootloader"
+msgstr ""
+
+#: orbits/qml/pages/BootPage.qml:32
+msgid "Orbits can theme GRUB and rEFInd."
+msgstr ""
+
+#: orbits/qml/pages/BootPage.qml:33 orbits/qml/pages/BootPage.qml:52
+msgid "in use"
+msgstr ""
+
+#: orbits/qml/pages/BootPage.qml:39
+msgid "Scan"
+msgstr ""
+
+#: orbits/qml/pages/BootPage.qml:39 orbits/qml/pages/ThemesPage.qml:25
+msgid "Restore Default"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:32 orbits/qml/pages/FontBrowsePage.qml:20
+msgid "Search {name}…"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:35 orbits/qml/pages/FontBrowsePage.qml:21
+msgid "Sort by"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:36 orbits/qml/pages/FontBrowsePage.qml:22
+msgid "Refresh (F5)"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:37
+msgid "Grid View"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:37
+msgid "List View"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:39
+msgid "Offline mode is on — showing cached results"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:46 orbits/qml/pages/FontBrowsePage.qml:26
+#: orbits/qml/pages/HomePage.qml:39
+msgid "Category"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:123 orbits/qml/pages/FontBrowsePage.qml:78
+msgid "Loading…"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:123 orbits/qml/pages/HomeSection.qml:34
+msgid "Couldn't Load"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:123 orbits/qml/pages/HomeSection.qml:34
+#: orbits/qml/pages/LibraryPage.qml:68 orbits/qml/pages/SearchSheet.qml:34
+msgid "Nothing Found"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:124
+msgid "Everything loaded so far is hidden by your filters."
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:124 orbits/qml/pages/FontBrowsePage.qml:79
+msgid "Try another search or category."
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:125 orbits/qml/pages/FontBrowsePage.qml:80
+#: orbits/qml/pages/HomeSection.qml:36 orbits/qml/pages/ItemDetail.qml:34
+#: orbits/qml/pages/ItemDetail.qml:44
+msgid "Try Again"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:125 orbits/qml/pages/ItemDetail.qml:44
+msgid "Load More"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:134 orbits/qml/pages/Hero.qml:40
+msgid "Details"
+msgstr ""
+
+#: orbits/qml/pages/Catalogue.qml:136 orbits/qml/pages/ItemDetail.qml:58
+msgid "Install and Apply"
+msgstr ""
+
+#: orbits/qml/pages/ColorPreview.qml:17
+msgid "Preview of the selected colors"
+msgstr ""
+
+#: orbits/qml/pages/ColorPreview.qml:21 orbits/qml/pages/HomePage.qml:33
+msgid "Home"
+msgstr ""
+
+#: orbits/qml/pages/ColorPreview.qml:21
+msgid "Starred"
+msgstr ""
+
+#: orbits/qml/pages/ColorPreview.qml:21
+msgid "Trash"
+msgstr ""
+
+#: orbits/qml/pages/ColorPreview.qml:45
+msgid "Applied"
+msgstr ""
+
+#: orbits/qml/pages/ColorPreview.qml:45
+msgid "Preview only"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:23
+msgid "One palette for GTK, Plasma and Qt apps, each applied on its own"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:31
+msgid "From Wallpaper"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:32
+msgid "From Image…"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:33
+msgid "Palette Actions"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:33
+msgid "Import Palette…"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:33
+msgid "Save Palette to Gallery…"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:33
+msgid "Browse Gradience Presets"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:33
+msgid "Palette JSON"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:63
+msgid "{style} style · preset: {name}"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:64
+msgid "Customize this style"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:64
+msgid "Off keeps each toolkit's default colors for this style"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:78
+msgid "applied"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:80
+msgid "Match login screen colors"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:80
+msgid "Open the login editor with this accent; press Apply there to save"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:80
+msgid "Open Editor"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:88 orbits/qml/pages/LooksPage.qml:34
+msgid "Export…"
+msgstr ""
+
+#: orbits/qml/pages/ColorsPage.qml:92
+msgid "Remove Colors"
+msgstr ""
+
+#: orbits/qml/pages/DownloadsPage.qml:18
+msgid "{n} in progress"
+msgstr ""
+
+#: orbits/qml/pages/DownloadsPage.qml:18
+msgid "Installation progress and history"
+msgstr ""
+
+#: orbits/qml/pages/DownloadsPage.qml:30
+msgid "No Downloads Yet"
+msgstr ""
+
+#: orbits/qml/pages/DownloadsPage.qml:30
+msgid ""
+"Wallpapers, fonts and themes you install appear here with their progress."
+msgstr ""
+
+#: orbits/qml/pages/DuplicatesSheet.qml:9
+msgid "Duplicate Wallpapers"
+msgstr ""
+
+#: orbits/qml/pages/DuplicatesSheet.qml:10
+msgid ""
+"These files have identical contents. Review them before removing any from "
+"the library."
+msgstr ""
+
+#: orbits/qml/pages/DuplicatesSheet.qml:12
+msgid "No Duplicates Found"
+msgstr ""
+
+#: orbits/qml/pages/DuplicatesSheet.qml:19
+#: orbits/qml/pages/LibraryDetail.qml:48 orbits/qml/pages/LibraryPage.qml:76
+msgid "Show in Files"
+msgstr ""
+
+#: orbits/qml/pages/EditorSheet.qml:10
+msgid "Saves a new wallpaper; the original is kept."
+msgstr ""
+
+#: orbits/qml/pages/EditorSheet.qml:19
+msgid "Crop from left"
+msgstr ""
+
+#: orbits/qml/pages/EditorSheet.qml:19
+msgid "Crop to right"
+msgstr ""
+
+#: orbits/qml/pages/EditorSheet.qml:19
+msgid "Crop from top"
+msgstr ""
+
+#: orbits/qml/pages/EditorSheet.qml:19
+msgid "Crop to bottom"
+msgstr ""
+
+#: orbits/qml/pages/EditorSheet.qml:19
+msgid "Tint strength"
+msgstr ""
+
+#: orbits/qml/pages/EditorSheet.qml:30
+msgid "Tint color"
+msgstr ""
+
+#: orbits/qml/pages/EditorSheet.qml:32
+msgid "Save and Apply"
+msgstr ""
+
+#: orbits/qml/pages/FontApply.qml:14 orbits/qml/pages/FontInspector.qml:88
+msgid "Use as {name}"
+msgstr ""
+
+#: orbits/qml/pages/FontApply.qml:14
+msgid "Use for Everything"
+msgstr ""
+
+#: orbits/qml/pages/FontApply.qml:14
+msgid "Use for Login Screen…"
+msgstr ""
+
+#: orbits/qml/pages/FontBrowsePage.qml:25
+msgid "Type your own preview text…"
+msgstr ""
+
+#: orbits/qml/pages/FontBrowsePage.qml:78
+msgid "Couldn't Load Fonts"
+msgstr ""
+
+#: orbits/qml/pages/FontBrowsePage.qml:78
+msgid "No Fonts Found"
+msgstr ""
+
+#: orbits/qml/pages/FontCompare.qml:15 orbits/qml/pages/FontInspector.qml:31
+msgid "Preview text"
+msgstr ""
+
+#: orbits/qml/pages/FontCompare.qml:40
+msgid "Both installed"
+msgstr ""
+
+#: orbits/qml/pages/FontCompare.qml:40
+msgid "Install missing families to see the intended pairing"
+msgstr ""
+
+#: orbits/qml/pages/FontInspector.qml:28
+msgid "Font File"
+msgstr ""
+
+#: orbits/qml/pages/FontInspector.qml:52
+msgid "Switches between default, on and off"
+msgstr ""
+
+#: orbits/qml/pages/FontInspector.qml:60
+msgid "Character, name or U+ code"
+msgstr ""
+
+#: orbits/qml/pages/FontInspector.qml:82
+msgid "{n} characters · page {p}"
+msgstr ""
+
+#: orbits/qml/pages/FontRules.qml:10
+msgid "Per-user fontconfig preferences. Restart running apps after changes."
+msgstr ""
+
+#: orbits/qml/pages/FontRules.qml:15
+msgid "Emoji family"
+msgstr ""
+
+#: orbits/qml/pages/FontRules.qml:15
+msgid "Blank for the system default"
+msgstr ""
+
+#: orbits/qml/pages/FontRules.qml:20 orbits/qml/pages/FontRules.qml:26
+msgid "Add rule"
+msgstr ""
+
+#: orbits/qml/pages/FontRules.qml:20
+msgid "Font family"
+msgstr ""
+
+#: orbits/qml/pages/FontRules.qml:20
+msgid "None"
+msgstr ""
+
+#: orbits/qml/pages/FontRules.qml:20
+msgid "Slight"
+msgstr ""
+
+#: orbits/qml/pages/FontRules.qml:20
+msgid "Medium"
+msgstr ""
+
+#: orbits/qml/pages/FontRules.qml:20
+msgid "Full"
+msgstr ""
+
+#: orbits/qml/pages/FontRules.qml:26
+msgid "Requested"
+msgstr ""
+
+#: orbits/qml/pages/FontRules.qml:26
+msgid "Replacement"
+msgstr ""
+
+#: orbits/qml/pages/FontsPage.qml:34
+msgid "Fonts and ZIP archives"
+msgstr ""
+
+#: orbits/qml/pages/FontsPage.qml:58
+msgid ""
+"No fonts installed yet. Browse Google Fonts or Nerd Fonts, or drop font "
+"files here."
+msgstr ""
+
+#: orbits/qml/pages/FontsPage.qml:60
+msgid "All Fonts"
+msgstr ""
+
+#: orbits/qml/pages/FontsPage.qml:85
+msgid "{n} font families available"
+msgstr ""
+
+#: orbits/qml/pages/FontsPage.qml:101
+msgid "The quick brown fox"
+msgstr ""
+
+#: orbits/qml/pages/FontsPage.qml:106
+msgid "No Matching Fonts"
+msgstr ""
+
+#: orbits/qml/pages/GlobalThemesPage.qml:15
+msgid "Global Themes"
+msgstr ""
+
+#: orbits/qml/pages/GlobalThemesPage.qml:15
+msgid "Complete Plasma looks installed on this system"
+msgstr ""
+
+#: orbits/qml/pages/GlobalThemesPage.qml:16
+msgid ""
+"Global Themes contain code that runs in your session. Orbits applies the "
+"ones your system already has and never downloads them."
+msgstr ""
+
+#: orbits/qml/pages/GlobalThemesPage.qml:28 orbits/qml/pages/LibraryPage.qml:56
+#: orbits/qml/pages/ThemesPage.qml:68
+msgid "In Use"
+msgstr ""
+
+#: orbits/qml/pages/GlobalThemesPage.qml:30
+msgid "No Global Themes Installed"
+msgstr ""
+
+#: orbits/qml/pages/GlobalThemesPage.qml:30
+msgid "Needs KDE Plasma"
+msgstr ""
+
+#: orbits/qml/pages/GlobalThemesPage.qml:30
+msgid "Global Themes can only be applied in a Plasma session."
+msgstr ""
+
+#: orbits/qml/pages/HomePage.qml:34
+msgid "Discover wallpapers, themes, icons and more"
+msgstr ""
+
+#: orbits/qml/pages/HomePage.qml:35
+msgid "Search every store…"
+msgstr ""
+
+#: orbits/qml/pages/HomePage.qml:54
+msgid "Nothing to Search Here"
+msgstr ""
+
+#: orbits/qml/pages/HomePage.qml:54
+msgid "The selected source doesn't support search."
+msgstr ""
+
+#: orbits/qml/pages/HomeSection.qml:26
+msgid "See All"
+msgstr ""
+
+#: orbits/qml/pages/ItemDetail.qml:25
+msgid "Reinstall"
+msgstr ""
+
+#: orbits/qml/pages/ItemDetail.qml:31
+msgid "From the Store"
+msgstr ""
+
+#: orbits/qml/pages/ItemDetail.qml:33
+msgid "Loading details…"
+msgstr ""
+
+#: orbits/qml/pages/ItemDetail.qml:34
+msgid "Couldn't load details"
+msgstr ""
+
+#: orbits/qml/pages/ItemDetail.qml:41
+msgid "No comments yet."
+msgstr ""
+
+#: orbits/qml/pages/ItemDetail.qml:41
+msgid "Comments couldn't be loaded."
+msgstr ""
+
+#: orbits/qml/pages/ItemDetail.qml:55 orbits/qml/pages/LibraryDetail.qml:51
+#: orbits/qml/pages/LibraryPage.qml:75
+msgid "Use for Login Screen"
+msgstr ""
+
+#: orbits/qml/pages/ItemDetail.qml:56 orbits/qml/pages/LibraryDetail.qml:52
+#: orbits/qml/pages/LibraryPage.qml:74
+msgid "Set as Lock Screen"
+msgstr ""
+
+#: orbits/qml/pages/LibraryDetail.qml:19 orbits/qml/pages/LibraryPage.qml:65
+#: orbits/qml/pages/LibraryPage.qml:76
+msgid "Remove from Favorites"
+msgstr ""
+
+#: orbits/qml/pages/LibraryDetail.qml:19 orbits/qml/pages/LibraryPage.qml:65
+#: orbits/qml/pages/LibraryPage.qml:76
+msgid "Add to Favorites"
+msgstr ""
+
+#: orbits/qml/pages/LibraryDetail.qml:45
+msgid "Collections"
+msgstr ""
+
+#: orbits/qml/pages/LibraryDetail.qml:45
+msgid "Separate names with commas"
+msgstr ""
+
+#: orbits/qml/pages/LibraryDetail.qml:48
+msgid "More Actions"
+msgstr ""
+
+#: orbits/qml/pages/LibraryDetail.qml:48 orbits/qml/pages/LibraryPage.qml:75
+msgid "Edit…"
+msgstr ""
+
+#: orbits/qml/pages/LibraryDetail.qml:48 orbits/qml/pages/LibraryPage.qml:75
+msgid "Generate App Colors"
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:20
+msgid "{n} installed wallpapers"
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:21
+msgid "Search your library…"
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:22
+msgid "All Collections"
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:26
+msgid "Wallpaper Rotation…"
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:27
+msgid "Create Slideshow…"
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:28
+msgid "Per-Monitor Wallpaper…"
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:29
+msgid "Find Duplicates"
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:68
+msgid "Your Library Is Empty"
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:68
+msgid "Try another filter."
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:68
+msgid "Install wallpapers from a store, or drop images here to import them."
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:68
+msgid "Browse Wallpapers"
+msgstr ""
+
+#: orbits/qml/pages/LibraryPage.qml:81
+msgid ""
+"Choose an image for every connected display. Orbits joins them into one "
+"wallpaper for the current layout."
+msgstr ""
+
+#: orbits/qml/pages/LockPage.qml:21
+msgid "Shown when your session is locked; separate from the login screen"
+msgstr ""
+
+#: orbits/qml/pages/LockPage.qml:22
+msgid "Not Available on This Desktop"
+msgstr ""
+
+#: orbits/qml/pages/LockPage.qml:35
+msgid ""
+"The clock style of GNOME's lock screen belongs to the GDM theme; change it "
+"under Login Screen → Clock."
+msgstr ""
+
+#: orbits/qml/pages/LockPage.qml:37
+msgid "Unsaved changes"
+msgstr ""
+
+#: orbits/qml/pages/LockPage.qml:37
+msgid "Changes apply to your user only"
+msgstr ""
+
+#: orbits/qml/pages/LoginPage.qml:14
+msgid "No Supported Login Manager"
+msgstr ""
+
+#: orbits/qml/pages/LoginPage.qml:14
+msgid ""
+"This system starts {name}. Orbits can customize GDM, SDDM and Plasma Login "
+"Manager."
+msgstr ""
+
+#: orbits/qml/pages/LoginPage.qml:14
+msgid "Orbits can customize GDM, SDDM and Plasma Login Manager."
+msgstr ""
+
+#: orbits/qml/pages/LoginPage.qml:28
+msgid "Customize {name}"
+msgstr ""
+
+#: orbits/qml/pages/LoginPage.qml:29
+msgid "Login Manager"
+msgstr ""
+
+#: orbits/qml/pages/LoginPage.qml:29
+msgid "active"
+msgstr ""
+
+#: orbits/qml/pages/LoginPage.qml:30
+msgid "Opens the real login screen in a window"
+msgstr ""
+
+#: orbits/qml/pages/LoginPage.qml:31
+msgid "Reset to Defaults…"
+msgstr ""
+
+#: orbits/qml/pages/LoginPage.qml:31
+msgid "Open Configuration Folder"
+msgstr ""
+
+#: orbits/qml/pages/LoginPage.qml:36
+msgid "A sketch. Preview Greeter shows the selected theme itself."
+msgstr ""
+
+#: orbits/qml/pages/LoginPage.qml:36
+msgid "A sketch of your settings. Preview Greeter shows the real login screen."
+msgstr ""
+
+#: orbits/qml/pages/LoginPreview.qml:38
+msgid "Login screen preview"
+msgstr ""
+
+#: orbits/qml/pages/LoginPreview.qml:102
+msgid "Username"
+msgstr ""
+
+#: orbits/qml/pages/LookGallery.qml:15
+msgid "Catalogue URL or local file"
+msgstr ""
+
+#: orbits/qml/pages/LookGallery.qml:16
+msgid "Orbits catalogue"
+msgstr ""
+
+#: orbits/qml/pages/LookGallery.qml:17
+msgid "Load"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:17
+msgid "Enable scheduled Looks"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:18
+msgid "Schedule type"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:18
+msgid "Day / Night"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:18
+msgid "By Weekday"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:24
+msgid "Day Look"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:25
+msgid "Day starts (HH:MM)"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:26
+msgid "Night Look"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:27
+msgid "Night starts (HH:MM)"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:32
+msgid "Monday"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:32
+msgid "Tuesday"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:32
+msgid "Wednesday"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:32
+msgid "Thursday"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:32
+msgid "Friday"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:32
+msgid "Saturday"
+msgstr ""
+
+#: orbits/qml/pages/LookSchedule.qml:32
+msgid "Sunday"
+msgstr ""
+
+#: orbits/qml/pages/LooksPage.qml:34
+msgid "Update to Current Desktop"
+msgstr ""
+
+#: orbits/qml/pages/LooksPage.qml:34
+msgid "Rename…"
+msgstr ""
+
+#: orbits/qml/pages/LooksPage.qml:34
+msgid "Share Gallery Bundle…"
+msgstr ""
+
+#: orbits/qml/pages/LooksPage.qml:48
+msgid "Whole-desktop setups you can switch between"
+msgstr ""
+
+#: orbits/qml/pages/LooksPage.qml:51
+msgid "Orbits Looks"
+msgstr ""
+
+#: orbits/qml/pages/LooksPage.qml:76
+msgid "Update Look"
+msgstr ""
+
+#: orbits/qml/pages/LooksPage.qml:82
+msgid "Include login screen"
+msgstr ""
+
+#: orbits/qml/pages/LooksPage.qml:82
+msgid "GDM settings only"
+msgstr ""
+
+#: orbits/qml/pages/LooksPage.qml:83
+msgid "Capture desktop screenshot"
+msgstr ""
+
+#: orbits/qml/pages/PackageCard.qml:46
+msgid "Icons"
+msgstr ""
+
+#: orbits/qml/pages/PackageCard.qml:46
+msgid "Cursor"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:10
+msgid "Runs as a systemd user timer, including while Orbits is closed."
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:18
+msgid "Change wallpaper automatically"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:19
+msgid "Choose from"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:19
+msgid "My Library"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:19
+msgid "Bing Daily"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:19
+msgid "An Online Source"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:20
+msgid "Everything"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:21
+msgid "Favorites only"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:23
+msgid "Search for"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:23
+msgid "Anything"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:27
+msgid "Once a day"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:28
+msgid "Every"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:29
+msgid "Also change the lock screen"
+msgstr ""
+
+#: orbits/qml/pages/RotationSheet.qml:31
+msgid "Change Now"
+msgstr ""
+
+#: orbits/qml/pages/SearchSheet.qml:11
+msgid "Searches installed items. Use each store's search to discover more."
+msgstr ""
+
+#: orbits/qml/pages/SearchSheet.qml:34
+msgid "Try another name."
+msgstr ""
+
+#: orbits/qml/pages/SettingsPage.qml:16
+msgid "Changes are saved immediately"
+msgstr ""
+
+#: orbits/qml/pages/Sidebar.qml:31
+msgid "Expand Sidebar"
+msgstr ""
+
+#: orbits/qml/pages/Sidebar.qml:31
+msgid "Collapse Sidebar"
+msgstr ""
+
+#: orbits/qml/pages/SlideshowSheet.qml:9
+msgid "Create Slideshow"
+msgstr ""
+
+#: orbits/qml/pages/SlideshowSheet.qml:10
+msgid "Changes the wallpaper through the day. Each image starts at its time."
+msgstr ""
+
+#: orbits/qml/pages/SlideshowSheet.qml:18
+msgid "Transition"
+msgstr ""
+
+#: orbits/qml/pages/SlideshowSheet.qml:23
+msgid "Add at least two images."
+msgstr ""
+
+#: orbits/qml/pages/SlideshowSheet.qml:24
+msgid "Add Files…"
+msgstr ""
+
+#: orbits/qml/pages/SlideshowSheet.qml:33
+msgid "Start time"
+msgstr ""
+
+#: orbits/qml/pages/SlideshowSheet.qml:39
+msgid "Create and Apply"
+msgstr ""
+
+#: orbits/qml/pages/SwitcherSheet.qml:14
+msgid "Save a Look first to switch to it here."
+msgstr ""
+
+#: orbits/qml/pages/SwitcherSheet.qml:25
+msgid "Switch"
+msgstr ""
+
+#: orbits/qml/pages/SystemCheckPage.qml:15
+msgid "Which Orbits features work on this system"
+msgstr ""
+
+#: orbits/qml/pages/SystemCheckPage.qml:15
+msgid "Check Again"
+msgstr ""
+
+#: orbits/qml/pages/SystemCheckPage.qml:16
+msgid "Checking…"
+msgstr ""
+
+#: orbits/qml/pages/SystemCheckPage.qml:16
+msgid "Couldn't Check This System"
+msgstr ""
+
+#: orbits/qml/pages/SystemCheckPage.qml:17
+msgid "{n} things to look at. Some features are limited; details below."
+msgstr ""
+
+#: orbits/qml/pages/SystemCheckPage.qml:17
+msgid "All Orbits features are available on this system."
+msgstr ""
+
+#: orbits/qml/pages/ThemesPage.qml:15
+msgid "Export Terminal Colors"
+msgstr ""
+
+#: orbits/qml/pages/ThemesPage.qml:24
+msgid "Install from File"
+msgstr ""
+
+#: orbits/qml/pages/ThemesPage.qml:39
+msgid "Theme libadwaita apps"
+msgstr ""
+
+#: orbits/qml/pages/ThemesPage.qml:69
+msgid "Export"
+msgstr ""
+
+#: orbits/qml/pages/ThemesPage.qml:80
+msgid "Nothing Installed"
+msgstr ""
+
+#: orbits/qml/pages/ThemesPage.qml:80
+msgid "Find something you like in Discover, or install a file."
+msgstr ""
+
+#: orbits/qml/pages/Toasts.qml:42
+msgid "Dismiss"
+msgstr ""
+
+#: orbits/qml/pages/UpdatesPage.qml:23
+msgid "Check automatically"
+msgstr ""
+
+#: orbits/qml/pages/UpdatesPage.qml:23
+msgid "Looks for newer versions of installed items once a day"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:11
+msgid "Welcome to Orbits"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:11
+msgid ""
+"Your desktop, beautifully curated. Discover wallpapers, build a collection "
+"and make your login screen your own."
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:12
+msgid "Browse thousands of wallpapers from the community."
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:12
+msgid "The same catalogue Plasma's “Get New Wallpapers” uses"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:12
+msgid "Hand-picked, high resolution, searchable"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:12
+msgid "A stunning new photograph every day"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:13
+msgid "Your Library"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:13
+msgid "Install and uninstall with one click."
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:13
+msgid "Packages are unpacked, light and dark variants detected"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:13
+msgid "Set your desktop wallpaper from the Library"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:14
+msgid "Find the perfect typeface and use it everywhere."
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:14
+msgid "2,000+ open-source families with live previews"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:14
+msgid "Icon-patched developer fonts for your terminal"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:14
+msgid "Interface, documents, monospace — and the login screen"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:15
+msgid "Restyle every corner of your desktop — from boot to apps."
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:15
+msgid "Apps and desktop"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:15
+msgid "GTK, Plasma and GNOME Shell themes and colors"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:15
+msgid "Icons and Cursors"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:15
+msgid "Previewed with real icons and pointers before you apply"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:15
+msgid "Boot Splash"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:15
+msgid "Plymouth animations, with the initramfs rebuilt for you"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:16
+msgid "Customize GDM, SDDM or Plasma Login Manager with a live preview."
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:16
+msgid "Backgrounds"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:16
+msgid "Images with blur and dim, or solid colors"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:16
+msgid "Accent color, fonts, icons, pointers and clock"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:16
+msgid "Safe"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:16
+msgid "Originals are backed up; one click restores them"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:17
+msgid "You're All Set"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:17
+msgid "Where would you like to start?"
+msgstr ""
+
+#: orbits/qml/pages/Welcome.qml:55
+msgid "Get Started"
+msgstr ""
+
+#~ msgid "No Results"
+#~ msgstr "Sin resultados"

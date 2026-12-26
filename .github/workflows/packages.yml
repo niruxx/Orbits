@@ -26,7 +26,7 @@ jobs:
       - name: Install build dependencies on Arch
         if: matrix.target == 'arch'
         run: |
-          pacman -Syu --noconfirm --needed meson ninja gettext python python-gobject gtk4 libadwaita glib2 gdk-pixbuf2 pango hicolor-icon-theme bubblewrap python-pillow python-fonttools fontconfig polkit dconf gsettings-desktop-schemas
+          pacman -Syu --noconfirm --needed meson ninja gettext python pyside6 qt6-declarative qt6-svg python-gobject gtk4 libadwaita glib2 gdk-pixbuf2 pango hicolor-icon-theme bubblewrap python-pillow python-fonttools fontconfig polkit dconf gsettings-desktop-schemas
           useradd --create-home builder
           mkdir -p dist/arch
           chown builder dist/arch
