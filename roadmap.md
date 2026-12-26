@@ -8,6 +8,12 @@ This roadmap tracks pending features, verification and technical debt.
   wallpaper applications. No keys or integration are exposed until this is resolved.
 - **GNOME Console custom terminal colors:** pending an arbitrary-palette API from Console.
 
+## Qt interface
+
+- Work through the rows marked *Migrated* and *Tested* in [FEATURE_PARITY.md](FEATURE_PARITY.md), then retire the GTK interface.
+- Apply and reset SDDM and Plasma Login Manager settings end to end on real installations.
+- Check screen readers and fractional scaling on real Plasma and GNOME desktops.
+
 ## Desktop and system verification
 
 - Verify live namespace isolation and sandbox access restrictions on a host permitting namespaces,

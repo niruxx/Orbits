@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title">
-  <title id="title">Orbits — Desktop customization for GNOME</title>
+  <title id="title">Orbits — Desktop customization for Linux</title>
   <defs>
     <linearGradient id="sky" x2="1" y2="1" gradientUnits="objectBoundingBox">
       <stop stop-color="#130e2d"/>
@@ -37,7 +37,7 @@
     </g>
     <g font-family="system-ui, sans-serif">
       <text x="86" y="155" fill="#fff8ff" font-size="86" font-weight="750">Orbits</text>
-      <text x="91" y="204" fill="#e2d4fa" font-size="26">Desktop customization for GNOME</text>
+      <text x="91" y="204" fill="#e2d4fa" font-size="26">Desktop customization for Linux</text>
     </g>
   </g>
 </svg>

@@ -4,8 +4,9 @@ keys, source IDs, filenames and user-provided names must not be translated.
 
 Update the template from the repository root:
 
-    xgettext --language=Python --from-code=UTF-8 --keyword=_ --keyword=tr \
-      --keyword=ngettext:1,2 --files-from=po/POTFILES --output=po/orbits.pot
+    po/update.sh
+
+It extracts strings from Python and QML, then merges them into every catalogue.
 
 Add a language to LINGUAS, create its .po file with msginit, and merge updates with
 msgmerge. Validate with `msgfmt --check`. Meson compiles and installs catalogues;

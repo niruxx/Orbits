@@ -4,12 +4,12 @@
 
 ## Feature overview
 
-A modern GTK4 / libadwaita app for GNOME that lets you:
+A Qt 6 app for KDE Plasma, GNOME and other desktops that lets you:
 
 - **Discover wallpapers** from the **KDE Store** (the same catalogue Plasma's "Get New Wallpapers" uses),
   **Wallhaven**, **Bing Daily**, **NASA APOD**, **Openverse**, and authenticated **Reddit** communities.
   Search, filter by category, hide installed results, and filter known resolutions to fit your screen.
-  Wallhaven also has a color filter in Preferences → Sources.
+  Wallhaven also has a color filter in Settings → Sources.
 - **Manage a wallpaper library.** Install and uninstall with one click. Plasma wallpaper packages
   (`.tar.xz`/`.zip`) are unpacked, and their light/dark variants are detected and applied as GNOME's
   light/dark wallpaper pair. You can also import local images or drag them in. Installed wallpapers
@@ -70,7 +70,7 @@ A modern GTK4 / libadwaita app for GNOME that lets you:
   - Optional automatic theme reapplication after system updates (pacman, apt, and systemd for DNF/RPM)
   - Logo, welcome banner, hiding the user list or power buttons, and authentication methods
   - Automatic login, Wayland on/off, touchpad, power-button and idle actions, night light, accessibility
-- A **welcome tour** on first launch and a **Preferences** window. Preferences covers the download
+- A **welcome tour** on first launch and a **Settings** page. Settings covers the download
   location (it can move your existing wallpapers), GNOME Settings integration, source options such as
   Wallhaven's minimum resolution and API key, the app's style, and the thumbnail cache.
 
@@ -89,7 +89,7 @@ restarts. OCS MD5 checksums are checked before extraction. Cached downloads with
 are revalidated online so upstream updates are not hidden. **Clear Finished** removes completed
 archive cache and finished rows while preserving partial transfers.
 
-Enable **Preferences → General → Offline Mode** to browse previously cached catalogue queries and
+Enable **Settings → Downloads → Offline Mode** to browse previously cached catalogue queries and
 installed items. It pauses active transfers. Cached previews and completed downloads remain usable;
 uncached requests explain that a connection is needed. Network failures also fall back to cached
 catalogue responses when available. Authentication errors are reported rather than hidden by cache.
@@ -122,6 +122,10 @@ to the next wallpaper. It uses a window rather than depending on a tray implemen
 
 ## Desktop support and translations
 
+- **KDE Plasma 6** uses Plasma's own tools for wallpapers, color schemes, accents, Plasma themes, Global Themes, icons,
+  pointers and fonts. The lock screen has its own page. The login screen is edited through SDDM or Plasma Login Manager.
+- **niri and Hyprland** use a running `swww` or `hyprpaper` for wallpapers and shared GNOME application settings for
+  themes and fonts. App Colors can color Qt apps through `qt6ct`.
 - **Budgie** uses shared GNOME desktop settings for wallpaper, GTK themes, icons, cursors, and fonts.
   In Budgie 10.10's Wayland session, Orbits applies a single static wallpaper. Time-of-day slideshows,
   spanning, separate dark wallpapers, and independent lock-screen wallpapers are unavailable there.
@@ -132,7 +136,7 @@ to the next wallpaper. It uses a window rather than depending on a tray implemen
   Use static image files for desktop wallpapers.
 
 Separate lock-screen wallpaper settings are available in GNOME and Budgie X11 sessions where the
-session locker uses them. Shell themes require GNOME Shell. Login-screen edits require GDM.
+session locker uses them. Shell themes require GNOME Shell. Login-screen edits require GDM, SDDM or Plasma Login Manager.
 When a Look includes a wallpaper or Shell theme that the session cannot apply, Orbits reports it
 and applies the supported parts of the Look.
 
@@ -148,12 +152,12 @@ publish a release or submit an AUR package.
 
 ## Requirements
 
-Python 3.11+, PyGObject, GTK ≥ 4.14, libadwaita ≥ 1.7, GNOME desktop GSettings schemas,
+Python 3.11+, PySide6 (Qt 6.8 or newer, with Qt Quick and Qt SVG), PyGObject, GTK ≥ 4.14, libadwaita ≥ 1.7, GNOME desktop GSettings schemas,
 polkit (`pkexec`), `glib-compile-resources`, fontconfig, Pillow, and FontTools.
 The GNOME integration targets GNOME 47+ (tested on GNOME Shell 51). Login-screen edits require GDM.
 Wallpaper rotation requires systemd user services; HEIC import optionally requires pillow-heif.
 
-Arch: `sudo pacman -S bubblewrap python-gobject gtk4 libadwaita polkit glib2 fontconfig python-pillow python-fonttools`
+Arch: `sudo pacman -S bubblewrap pyside6 qt6-declarative qt6-svg python-gobject gtk4 libadwaita polkit glib2 fontconfig python-pillow python-fonttools`
 
 ## Install on Arch Linux
 
@@ -222,11 +226,28 @@ from the latest distribution theme without changing login methods or automatic l
 option off and applying, resetting the login screen, or uninstalling the Arch package removes the
 hooks, watcher and saved theme. These integrations still need verification on real distributions.
 
+### SDDM and Plasma Login Manager
+
+The same helper and password prompt apply these settings. The Login Screen page offers each supported manager that is
+installed and marks the one your system starts.
+
+| What | SDDM | Plasma Login Manager |
+|---|---|---|
+| Settings | `/etc/sddm.conf.d/zz-orbits.conf`; conflicting keys in `/etc/sddm.conf` are updated in place | `/etc/plasmalogin.conf` |
+| Background | `theme.conf.user` of the selected theme, if the theme has a background option | The wallpaper section of the same file |
+| Appearance | Pointer, font and the options the theme declares | Color scheme, accent, icons, pointer and font in the greeter account's folder |
+
+- Every changed file is saved first. **⋮ → Reset to Defaults…** restores it.
+- Orbits reads which options an SDDM theme declares and offers only those. SDDM themes contain code, so Orbits lists the ones
+  you have installed and does not download any.
+- Blur, dim and gradients are rendered into the background image, because these greeters do not draw them.
+- **Preview Greeter** runs the greeter's test mode without network access or a view of your files.
+
 ## Your files
 
 | Data | Location |
 |---|---|
-| Wallpapers | `~/.local/share/backgrounds/orbits/` (changeable in Preferences) |
+| Wallpapers | `~/.local/share/backgrounds/orbits/` (changeable in Settings) |
 | Fonts | `~/.local/share/fonts/orbits/` |
 | Themes | `~/.local/share/themes/`, `~/.local/share/icons/` |
 | Libadwaita theme links / App Colors | `~/.config/gtk-4.0/` (real files there are moved to `orbits-backup/` first) |
@@ -247,7 +268,7 @@ validation of imported Looks, update detection and theme detection.
 
 ## Wallpaper sources and color exports
 
-NASA uses the shared `DEMO_KEY` unless you add your own key in Preferences → Sources. Reddit needs
+NASA uses the shared `DEMO_KEY` unless you add your own key in Settings → Sources. Reddit needs
 an OAuth access token (and API access); renew expired tokens there. Openverse shows each image's
 license, attribution and source link in its detail view. API-backed sources may rate-limit requests.
 Unsplash and Pexels integration remains pending provider permission: their
@@ -420,7 +441,7 @@ independently of the optional malware scanner.
 | Privileged staging checks | Copies and revalidates assets before replacing system files, without running third-party cache parsers as root | Reduces exposure during system-wide installs and keeps the previous installation when staging fails |
 
 **Enable malware protection:** install ClamAV (`clamscan` and `freshclam`), open
-Preferences → General → Downloads, enable **Scan Downloads for Malware**, then use
+Settings → Protection, enable **Scan Downloads for Malware**, then use
 **Update Virus Definitions Now** or enable **Automatically Update Virus Definitions**.
 Both switches are off by default. **Malware Protection Status** shows missing tools,
 scanning state and definition information. If scanning is requested but cannot complete,
@@ -435,7 +456,7 @@ Orbits' worker isolation. Keep those components and virus definitions updated.
 
 #### Malware scanning, rejection and cleanup
 
-Preferences → General → Downloads → **Scan Downloads for Malware** enables local
+Settings → Protection → **Scan Downloads for Malware** enables local
 ClamAV scanning for all files fetched through the installation download manager,
 including wallpaper, theme and font updates. Install `clamscan` (usually the
 `clamav` package) and install `freshclam` for definition updates. The scanning switch can be enabled or
@@ -488,7 +509,7 @@ scanning so the importer consumes the bytes checked. HEIC imports preserve up to
 200 frames, bounded by a 512 MiB aggregate raw-pixel limit; other imported and
 downloaded wallpapers must be single-frame images.
 
-**Scan Existing Appearance Assets** in Preferences explicitly scans current user
+**Scan Existing Appearance Assets** in Settings explicitly scans current user
 wallpapers, Orbits fonts, user theme directories and Looks, even when automatic
 scanning is disabled. It reports errors/detections without deleting or rewriting
 installed files. System assets and symlink targets are excluded. Existing files
@@ -534,13 +555,13 @@ or prove the desktop's font/theme parsers are vulnerability-free.
 
 New managed wallpapers, fonts, themes and Looks record SHA-256 manifests. Orbits
 checks them before applicable appearance changes. **Check Installed File Integrity**
-in Preferences finds changed, added or deleted files without replacing their
+in Settings finds changed, added or deleted files without replacing their
 baseline. Older assets without a baseline are reported as unverified. These are
 local change records, not signed attestations; a process with access to the same
 account can also modify its user-owned records. Root-installed records retain the
 system installation's permissions.
 
-**Malware Protection Status** in Preferences shows scanning state, missing tools,
+**Malware Protection Status** in Settings shows scanning state, missing tools,
 the last successful Orbits definition check and private daily-database file age.
 A file older than seven days is flagged for an update. File age is not a guarantee
 of current signature contents; system-managed database age is labeled unknown
@@ -558,7 +579,7 @@ system font. System font discovery uses Fontconfig; installing or applying a fon
 still exposes it to the desktop's font engine. These processes cannot be isolated
 by Orbits on behalf of every other application.
 
-**Trusted Publishers** in Preferences lets users pin a publisher hostname, display
+**Trusted Publishers** in Settings lets users pin a publisher hostname, display
 name and Minisign public key. Obtain keys through an independently authenticated
 channel; no key from a download is trusted automatically. For a configured host,
 Orbits requires a valid prehashed Minisign signature at the original download URL
