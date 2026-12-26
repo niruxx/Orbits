@@ -55,7 +55,7 @@ def _submit(pool, func, callback, args):
 def _open(url, timeout=30, headers=None):
     if offline_enabled():
         raise OfflineError("You are offline. This file is not cached yet.")
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
+    req = urllib.request.Request(quoted_url(url), headers={"User-Agent": USER_AGENT, **(headers or {})})
     from orbits.safe_network import open_remote
     return open_remote(req, timeout=timeout)
 
@@ -132,6 +132,11 @@ def download(url, dest, progress=None, chunk=1 << 16, checksum="", algorithm="md
     result=manager.wait(manager.submit(url, dest, progress, checksum, algorithm))
     if new_destination:register_created_file(dest)
     return result
+
+
+def quoted_url(url):
+    """Escape spaces and other characters that some stores leave unescaped in file names."""
+    return urllib.parse.quote(url, safe="%/:=&?~#+!$,;'@()*[]")
 
 
 def cached_image(url, size=640):

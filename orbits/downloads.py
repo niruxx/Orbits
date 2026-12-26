@@ -65,7 +65,8 @@ class DownloadManager:
             raise ValueError('Unsupported checksum algorithm')
         if checksum and not re.fullmatch('[0-9a-fA-F]{'+str(32 if algorithm == 'md5' else 64)+'}', checksum):
             raise ValueError('Invalid download checksum')
-        job = Transfer(url, Path(destination), checksum.lower(), algorithm, label or Path(destination).name,
+        from orbits.net import quoted_url
+        job = Transfer(quoted_url(url), Path(destination), checksum.lower(), algorithm, label or Path(destination).name,
                        progress=progress)
         with self.lock:
             self.jobs[job.id] = job
