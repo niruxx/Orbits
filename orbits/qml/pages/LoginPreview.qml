@@ -29,7 +29,7 @@ Item {
     readonly property font face: App.parseFont((manager === "gdm" ? v.font_name : v.font) || "Sans 11")
     readonly property bool usersHidden: manager === "gdm" && !!v.disable_user_list
     readonly property bool avatar: manager !== "sddm" || v.avatars !== false
-    readonly property bool sketch: manager !== "sddm" || login.screenshot === ""
+    readonly property bool sketch: manager !== "sddm" || login.screenshot === "" || (v.bg_mode ?? "default") !== "default"
     property date now: new Date()
     Timer { interval: 1000; repeat: true; running: preview.visible; onTriggered: preview.now = new Date() }
     implicitHeight: width / aspect

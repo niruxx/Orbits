@@ -11,7 +11,7 @@ EXPORT_DIR = CACHE_DIR / "login"
 
 # Orbits' own choices: the source image and effects are not recoverable from the rendered background.
 BACKGROUND_DEFAULTS = {"bg_mode": "default", "bg_image": "", "bg_blur": 0, "bg_dim": 0, "bg_monitors": [],
-                       "bg_color": "#1e1e2e"}
+                       "bg_color": "#1e1e2e", "bg_color2": "#5b3a8e", "bg_gradient": "vertical"}
 
 
 def row(key, kind, label, subtitle="", **extra):
@@ -56,6 +56,7 @@ def merged(paths):
 class LoginBackend:
     id = ""
     defaults = {}
+    native_color = False  # the greeter draws solid colors itself
 
     def __init__(self):
         EXPORT_DIR.mkdir(parents=True, exist_ok=True)
@@ -77,8 +78,12 @@ class LoginBackend:
         self.store.save()
 
     def render_background(self):
-        """Render the chosen image with blur, dim and monitor layout. Runs in a worker thread."""
-        from orbits.gdm.backgrounds import render_backgrounds
+        """Render the chosen background to a file, or None to leave it to the greeter. Runs in a worker thread."""
+        from orbits.gdm.backgrounds import render_backgrounds, render_gradient
+        if self.values["bg_mode"] == "gradient" or (self.values["bg_mode"] == "color" and not self.native_color):
+            v = self.values
+            end = v["bg_color2"] if v["bg_mode"] == "gradient" else v["bg_color"]
+            return render_gradient(v["bg_color"], end, v["bg_gradient"] == "horizontal", EXPORT_DIR / self.id)
         if self.values["bg_mode"] != "image":
             return None
         return render_backgrounds(self.values, EXPORT_DIR / self.id)["dark"]
@@ -100,15 +105,19 @@ class LoginBackend:
         self.read_system()
 
     @staticmethod
-    def background_rows(extra_modes=(), per_monitor=True):
-        modes = [("default", "Unchanged"), ("image", "Image"), *extra_modes]
+    def background_rows(per_monitor=True):
+        modes = [("default", "Unchanged"), ("image", "Image"), ("color", "Solid color"), ("gradient", "Gradient")]
         image = {"bg_mode": ["image"]}
         return [row("bg_mode", "choice", "Background", choices=choices(modes)),
                 row("bg_image", "image", "Image", "Copied to a system folder when applied", when=image),
                 row("bg_monitors", "monitors", "Per-monitor images", "Leave a monitor empty to use the main image",
                     when=image) if per_monitor else None,
                 row("bg_blur", "slider", "Blur", min=0, max=100, unit="px", when=image),
-                row("bg_dim", "slider", "Dim", min=0, max=90, unit="%", when=image)]
+                row("bg_dim", "slider", "Dim", min=0, max=90, unit="%", when=image),
+                row("bg_color", "color", "Color", when={"bg_mode": ["color", "gradient"]}),
+                row("bg_color2", "color", "Second color", when={"bg_mode": ["gradient"]}),
+                row("bg_gradient", "choice", "Direction", choices=choices({"vertical": "Vertical", "horizontal": "Horizontal"}),
+                    when={"bg_mode": ["gradient"]})]
 
 
 def sandboxed_preview(command, *, overlays=()):

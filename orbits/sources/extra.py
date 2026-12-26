@@ -79,7 +79,7 @@ class RedditSource(Source):
     def fetch(self, query, sort, category, page):
         token = settings.get("reddit_token")
         if not token:
-            raise RuntimeError("Add a Reddit OAuth access token in Preferences → Sources")
+            raise RuntimeError("Add a Reddit OAuth access token in Settings → Sources")
         subreddit = category if category in dict(self.categories) else "wallpapers"
         params = {"limit": 24, "raw_json": 1, "t": "week"}
         key = (query, sort, subreddit)

@@ -48,3 +48,22 @@ def render_backgrounds(values, directory):
         image.save(target, "JPEG", quality=93)
         result[variant] = str(target)
     return result
+
+
+def render_gradient(start, end, horizontal, directory):
+    """A two-color JPEG for login screens that only accept images."""
+    import re
+    from pathlib import Path
+    from PIL import Image
+    if not all(re.fullmatch(r"#[0-9a-fA-F]{6}", c) for c in (start, end)):
+        raise ValueError("Invalid background color")
+    ramp = Image.linear_gradient("L")
+    if horizontal:
+        ramp = ramp.rotate(90)
+    size = (1920, 1080)
+    image = Image.composite(Image.new("RGB", size, end), Image.new("RGB", size, start), ramp.resize(size, Image.Resampling.BICUBIC))
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / "gradient.jpg"
+    image.save(target, "JPEG", quality=95)
+    return str(target)

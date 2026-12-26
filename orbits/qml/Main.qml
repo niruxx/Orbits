@@ -122,5 +122,5 @@ Window {
         Txt { id: rejectionText; Layout.fillWidth: true; wrapMode: Text.Wrap; lineHeight: 1.25 }
         footer: [Item { Layout.fillWidth: true }, AppButton { text: App.tr("Close"); onClicked: rejection.close() }]
     }
-    Toasts { id: toasts; anchors { bottom: parent.bottom; bottomMargin: 24; horizontalCenter: parent.horizontalCenter } z: 100 }
+    Toasts { id: toasts; anchors { bottom: parent.bottom; bottomMargin: 76; horizontalCenter: parent.horizontalCenter } z: 100 }
 }

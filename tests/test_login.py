@@ -199,5 +199,17 @@ class BackendTests(unittest.TestCase):
                          (False, "kim", True, True))
 
 
+class RenderedBackgroundTests(unittest.TestCase):
+    def test_gradient_is_rendered_in_the_chosen_direction(self):
+        from PIL import Image
+        from orbits.gdm.backgrounds import render_gradient
+        with tempfile.TemporaryDirectory(prefix="orbits-test-") as folder:
+            for horizontal, corner in ((False, (0, 1079)), (True, (1919, 0))):
+                with Image.open(render_gradient("#000000", "#ffffff", horizontal, folder)) as image:
+                    self.assertLess(max(image.getpixel((0, 0))), 12)
+                    self.assertGreater(min(image.getpixel(corner)), 243)
+            with self.assertRaises(ValueError):
+                render_gradient("red", "#ffffff", False, folder)
+
 if __name__ == "__main__":
     unittest.main()

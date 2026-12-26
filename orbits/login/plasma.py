@@ -31,6 +31,7 @@ def _supports(name):
 
 class PlasmaLogin(LoginBackend):
     id = "plasmalogin"
+    native_color = True
     defaults = {"fill": "2", "show_clock": True, "sync_appearance": False, "color_scheme": "", "accent": "", "icon_theme": "",
                 "cursor_theme": "", "cursor_size": 24, "font": "", "preselected_user": "", "preselected_session": "",
                 "autologin_enable": False, "autologin_user": "", "autologin_session": "", "relogin": False,
@@ -72,11 +73,10 @@ class PlasmaLogin(LoginBackend):
     def tabs(self):
         from orbits.gdm.model import cursor_themes, icon_themes
         when = {"sync_appearance": [True]}
-        background = self.background_rows([("color", "Solid color")], per_monitor=False)
+        background = self.background_rows(per_monitor=False)
         return [
             {"id": "background", "title": "Background", "sections": [section(
-                "Background", *background, row("fill", "choice", "Positioning", choices=choices(FILLS), when={"bg_mode": ["image"]}),
-                row("bg_color", "color", "Color", when={"bg_mode": ["color"]}))]},
+                "Background", *background, row("fill", "choice", "Positioning", choices=choices(FILLS), when={"bg_mode": ["image"]}))]},
             {"id": "style", "title": "Style", "sections": [section(
                 "Appearance",
                 row("sync_appearance", "switch", "Customize the login appearance",
@@ -157,7 +157,7 @@ class PlasmaLogin(LoginBackend):
             config["Greeter"]["ScreenOffTimeout"] = str(int(v["screen_off"]))
         spec = {"config": config, "background": background, "greeter": self.greeter_files()}
         if background:
-            config[IMAGE] = {"FillMode": v["fill"]}
+            config[IMAGE] = {"FillMode": v["fill"] if v["bg_mode"] == "image" else "0"}
         elif v["bg_mode"] == "color":
             config["Greeter"]["WallpaperPluginId"] = "org.kde.color"
             config[COLOR] = {"Color": ",".join(str(int(v["bg_color"][i:i + 2], 16)) for i in (1, 3, 5))}
