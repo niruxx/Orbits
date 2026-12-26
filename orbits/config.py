@@ -59,6 +59,11 @@ settings = JsonStore(
         "download_dir": "",            # "" = ~/.local/share/backgrounds/orbits
         "apply_lockscreen_too": False,  # "Set as Wallpaper" also sets the lock screen
         "color_scheme": "default",      # default | light | dark
+        "accent_mode": "orbits",        # orbits | system | custom
+        "accent_custom": "#c3b0f5",
+        "surface_mode": "orbits",       # orbits | system (Plasma color scheme or Qt palette)
+        "reduce_motion": False,
+        "sidebar_collapsed": False,
         "wallhaven_min_res": "1920x1080",
         "wallhaven_top_range": "1y",
         "wallhaven_api_key": "",
