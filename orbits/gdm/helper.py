@@ -19,6 +19,8 @@ usage: helper.py apply <spec.json>
        helper.py boot-theme-remove <grub|refind> <name>
        helper.py boot-theme-reset <grub|refind>
        helper.py boot-theme-default <grub|refind>
+       helper.py login-apply <sddm|plasmalogin> <spec.json>
+       helper.py login-reset <sddm|plasmalogin>
 
 The spec is produced by orbits.gdm.model.build_spec().  Everything the helper writes is tagged so a
 reset returns the system to exactly what it was before Orbits touched it.
@@ -1613,6 +1615,346 @@ def cmd_reapply():
     atomic_write(manifest, json.dumps(theme).encode(), mode=0o600)
 
 
+# ---------------------------------------------------------------- SDDM and Plasma Login Manager
+SDDM_CONF = "/etc/sddm.conf"
+# SDDM reads /etc/sddm.conf.d alphabetically, then /etc/sddm.conf. KDE writes kde_settings.conf there.
+SDDM_DROPIN = "/etc/sddm.conf.d/zz-orbits.conf"
+SDDM_THEMES = "/usr/share/sddm/themes"
+PLASMALOGIN_CONF = "/etc/plasmalogin.conf"
+PLASMALOGIN_USER = "plasmalogin"
+LOGIN_STATE = "/var/lib/orbits/login"
+LOGIN_USER_RE = re.compile(r"[A-Za-z0-9_.$-]{0,64}")
+LOGIN_NAME_RE = re.compile(r"([A-Za-z0-9][A-Za-z0-9._+ ()-]{0,100})?")
+LOGIN_BOOL_RE = re.compile(r"true|false")
+LOGIN_SIZE_RE = re.compile(r"[1-9][0-9]{0,2}")
+LOGIN_FONT_RE = re.compile(r"[^\x00-\x1f\\\"=;\[\]]{1,200}")
+LOGIN_COLOR_RE = re.compile(r"[0-9]{1,3},[0-9]{1,3},[0-9]{1,3}")
+LOGIN_IMAGE_GROUP = "Greeter][Wallpaper][org.kde.image][General"
+LOGIN_KEYS = {
+    "sddm": {
+        ("Theme", "Current"): LOGIN_NAME_RE, ("Theme", "CursorTheme"): LOGIN_NAME_RE,
+        ("Theme", "CursorSize"): LOGIN_SIZE_RE, ("Theme", "Font"): LOGIN_FONT_RE,
+        ("Theme", "EnableAvatars"): LOGIN_BOOL_RE,
+        ("Autologin", "User"): LOGIN_USER_RE, ("Autologin", "Session"): LOGIN_NAME_RE,
+        ("Autologin", "Relogin"): LOGIN_BOOL_RE, ("General", "Numlock"): re.compile(r"on|off|none"),
+        ("Users", "HideUsers"): re.compile(r"[A-Za-z0-9_.$,-]{0,500}"),
+        ("Users", "RememberLastUser"): LOGIN_BOOL_RE, ("Users", "RememberLastSession"): LOGIN_BOOL_RE,
+    },
+    "plasmalogin": {
+        ("Greeter", "ShowClock"): LOGIN_BOOL_RE, ("Greeter", "PreselectedUser"): LOGIN_USER_RE,
+        ("Greeter", "PreselectedSession"): LOGIN_NAME_RE,
+        ("Greeter", "ScreenOffTimeout"): re.compile(r"[0-9]{1,5}"),
+        ("Greeter", "WallpaperPluginId"): re.compile(r"org\.kde\.(image|color|haenau|hunyango)"),
+        (LOGIN_IMAGE_GROUP, "FillMode"): re.compile(r"[0-6]"),
+        ("Greeter][Wallpaper][org.kde.color][General", "Color"): LOGIN_COLOR_RE,
+        ("Autologin", "User"): LOGIN_USER_RE, ("Autologin", "Session"): LOGIN_NAME_RE,
+        ("Autologin", "Relogin"): LOGIN_BOOL_RE,
+    },
+}
+GREETER_FILES = ("kdeglobals", "kcminputrc", "plasmarc")
+
+
+def _login_dm(dm):
+    if dm not in LOGIN_KEYS:
+        raise ValueError(f"unsupported login manager: {dm}")
+    return dm
+
+
+def _read_text(path, limit=1 << 20):
+    try:
+        with open(path, encoding="utf-8") as source:
+            text = source.read(limit + 1)
+    except FileNotFoundError:
+        return None
+    if len(text) > limit:
+        raise ValueError(f"{path} is too large")
+    return text
+
+
+def merge_ini(text, changes):
+    """Set, or with None remove, keys in an INI/KConfig file. Everything else is kept as written.
+
+    Returns (new text, previous values in the same shape as changes).
+    """
+    previous = {group: dict.fromkeys(keys) for group, keys in changes.items()}
+    pending = {group: dict(keys) for group, keys in changes.items()}
+    out, group = [], None
+
+    def flush():
+        if group in pending:
+            trailing = []
+            while out and not out[-1].strip():
+                trailing.append(out.pop())
+            out.extend(f"{k}={v}" for k, v in pending.pop(group).items() if v is not None)
+            out.extend(trailing)
+    for line in (text or "").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            flush()
+            group = stripped[1:-1]
+        elif "=" in stripped and stripped[0] not in "#;" and group in changes:
+            key, value = (part.strip() for part in stripped.split("=", 1))
+            base = re.sub(r"\[\$\w+\]$", "", key)
+            if base in changes[group]:
+                if base != key:
+                    raise PermissionError(f"{base} is locked by the system administrator")
+                previous[group][base] = value
+                wanted = pending.get(group, {}).pop(base, None)
+                if wanted is not None:
+                    out.append(f"{base}={wanted}")
+                continue
+        out.append(line)
+    flush()
+    for name in list(pending):
+        values = [f"{k}={v}" for k, v in pending[name].items() if v is not None]
+        if values:
+            out += ([""] if out and out[-1].strip() else []) + [f"[{name}]", *values]
+    return "\n".join(out).rstrip("\n") + "\n", previous
+
+
+def _login_state_path(dm):
+    return os.path.join(LOGIN_STATE, dm + ".json")
+
+
+def _load_login_state(dm):
+    text = _read_text(_login_state_path(dm))
+    return json.loads(text) if text else {"files": {}, "greeter": None}
+
+
+def _edit_login_file(state, path, changes):
+    """Merge changes into path, remembering each key's value from before Orbits first changed it."""
+    if os.path.islink(path):
+        raise ValueError(f"{path} is a link; edit it manually")
+    text = _read_text(path)
+    merged, previous = merge_ini(text, changes)
+    record = state["files"].setdefault(path, {"existed": text is not None, "keys": {}})
+    for group, keys in changes.items():
+        for key, value in keys.items():
+            entry = record["keys"].setdefault(group, {}).setdefault(key, {"before": previous[group][key]})
+            if "wrote" in entry and entry["wrote"] != previous[group][key]:
+                entry["before"] = previous[group][key]  # someone else changed it since
+            entry["wrote"] = value
+    atomic_write(path, merged.encode())
+    log(f"updated {path}")
+
+
+def _restore_login_files(state):
+    for path, record in state["files"].items():
+        text = _read_text(path)
+        if text is None:
+            continue
+        current = {g: dict.fromkeys(keys) for g, keys in record["keys"].items()}
+        _same, values = merge_ini(text, current)
+        changes = {g: {k: e["before"] for k, e in keys.items() if values[g][k] == e["wrote"]}
+                   for g, keys in record["keys"].items()}
+        merged, _previous = merge_ini(text, changes)
+        if not record["existed"] and not re.search(r"^[^#;\[\n][^\n]*=", merged, re.M):
+            os.unlink(path)
+        else:
+            atomic_write(path, merged.encode())
+        log(f"restored {path}")
+
+
+def _publish_login_background(dm, source):
+    data = read_user_file(source, 64 << 20)
+    if not (data.startswith(b"\xff\xd8\xff") and data.rstrip(b"\0").endswith(b"\xff\xd9")):
+        raise ValueError("Login backgrounds must be rendered JPEG images")
+    # A new name each time: greeters cache images by path.
+    target = os.path.join(DATA_DIR, f"login-{dm}-{hashlib.sha256(data).hexdigest()[:16]}.jpg")
+    os.makedirs(DATA_DIR, mode=0o755, exist_ok=True)
+    atomic_write(target, data)
+    return target
+
+
+def _clean_login_backgrounds(dm, keep=""):
+    for path in glob.glob(os.path.join(glob.escape(DATA_DIR), f"login-{dm}-*.jpg")):
+        if path != keep:
+            os.unlink(path)
+    if os.path.isdir(DATA_DIR) and not os.listdir(DATA_DIR):
+        os.rmdir(DATA_DIR)
+
+
+def _validate_login_config(dm, config):
+    changes = {}
+    if not isinstance(config, dict):
+        raise ValueError("invalid login settings")
+    for group, keys in config.items():
+        for key, value in keys.items():
+            rule = LOGIN_KEYS[dm].get((group, key))
+            if rule is None:
+                raise ValueError(f"refusing to set {group}/{key}")
+            if value is not None and not rule.fullmatch(str(value)):
+                raise ValueError(f"bad value for {key}")
+            changes.setdefault(group, {})[key] = None if value is None else str(value)
+    return changes
+
+
+def _sddm_theme_dir(name):
+    if not name or not THEME_NAME_RE.fullmatch(name):
+        raise ValueError("invalid SDDM theme name")
+    directory = os.path.join(SDDM_THEMES, name)
+    if os.path.islink(directory) or not os.path.isfile(os.path.join(directory, "metadata.desktop")):
+        raise ValueError(f"SDDM theme {name} is not installed")
+    return directory
+
+
+def _validate_theme_options(directory, options):
+    """Only options the theme itself declares; themes do not share a common set."""
+    declared = set(re.findall(r"^\s*([A-Za-z][\w-]*)\s*=", _read_text(os.path.join(directory, "theme.conf")) or "", re.M))
+    changes = {}
+    for key, value in options.items():
+        if key not in declared:
+            raise ValueError(f"this SDDM theme has no “{key}” option")
+        if value is not None:
+            value = str(value)
+            if len(value) > 500 or re.search(r'[\x00-\x1f\\"]', value) or value.startswith("@"):
+                raise ValueError(f"bad value for {key}")
+            if re.search(r"[;,]", value):
+                value = f'"{value}"'
+        changes[key] = value
+    return {"General": changes} if changes else {}
+
+
+def _as_greeter(function):
+    """Run function as the greeter account, never as root, inside the folder that account controls."""
+    import pwd
+    account = pwd.getpwnam(PLASMALOGIN_USER)
+    reader, writer = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        status = 1
+        try:
+            os.close(reader)
+            os.setgroups([])
+            os.setgid(account.pw_gid)
+            os.setuid(account.pw_uid)
+            os.umask(0o022)
+            result = json.dumps(function(os.path.join(account.pw_dir, ".config"))).encode()
+            with os.fdopen(writer, "wb") as stream:
+                stream.write(result)
+            status = 0
+        except BaseException as error:
+            print(f"greeter settings: {error}", file=sys.stderr)
+        finally:
+            os._exit(status)
+    os.close(writer)
+    with os.fdopen(reader, "rb") as stream:
+        data = stream.read(4 << 20)
+    if os.waitpid(pid, 0)[1]:
+        raise RuntimeError("The login screen's appearance settings could not be accessed")
+    return json.loads(data)
+
+
+def read_greeter():
+    def work(folder):
+        out = {}
+        for name in GREETER_FILES:
+            try:
+                fd = os.open(os.path.join(folder, name), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            except FileNotFoundError:
+                out[name] = None
+                continue
+            with os.fdopen(fd, encoding="utf-8") as stream:
+                out[name] = stream.read(1 << 20)
+        return out
+    return _as_greeter(work)
+
+
+def write_greeter(files):
+    def work(folder):
+        os.makedirs(folder, exist_ok=True)
+        for name in GREETER_FILES:
+            if name not in files:
+                continue
+            path = os.path.join(folder, name)
+            if files[name] is None:
+                if os.path.lexists(path):
+                    os.unlink(path)
+                continue
+            fd, temporary = tempfile.mkstemp(dir=folder)
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                stream.write(files[name])
+            os.chmod(temporary, 0o644)
+            os.replace(temporary, path)
+        return True
+    _as_greeter(work)
+
+
+def _validate_greeter(files):
+    if not isinstance(files, dict) or not set(files) <= set(GREETER_FILES):
+        raise ValueError("invalid login appearance settings")
+    for name, text in files.items():
+        if not isinstance(text, str) or len(text) > 65536:
+            raise ValueError(f"invalid {name}")
+        for line in text.splitlines():
+            if line and not re.fullmatch(r"\[[A-Za-z0-9_:. -]+(\]\[[A-Za-z0-9_:. -]+)*\]|[A-Za-z]\w*=[^\x00-\x1f$]*", line):
+                raise ValueError(f"invalid line in {name}")
+    return files
+
+
+def cmd_login_apply(dm, spec_path):
+    _login_dm(dm)
+    spec = json.loads(read_user_file(spec_path, 4 << 20))
+    changes = _validate_login_config(dm, spec.get("config") or {})
+    state = _load_login_state(dm)
+    options, directory = {}, None
+    if dm == "sddm":
+        theme = changes.get("Theme", {}).get("Current")
+        if theme:
+            directory = _sddm_theme_dir(theme)
+            options = _validate_theme_options(directory, spec.get("theme_options") or {})
+    greeter = _validate_greeter(spec["greeter"]) if dm == "plasmalogin" and spec.get("greeter") else None
+    keep = ""
+    if spec.get("background"):  # everything above was validated before the first write
+        keep = _publish_login_background(dm, spec["background"])
+        if dm == "plasmalogin":
+            changes.setdefault("Greeter", {})["WallpaperPluginId"] = "org.kde.image"
+            changes.setdefault(LOGIN_IMAGE_GROUP, {})["Image"] = "file://" + keep
+        elif directory is not None and spec.get("background_option"):
+            options = {"General": {**options.get("General", {}),
+                                   **_validate_theme_options(directory, {spec["background_option"]: keep}).get("General", {})}}
+    elif spec.get("keep_background"):
+        keep = str(spec["keep_background"])
+    if dm == "sddm":
+        text, _previous = merge_ini(f"{ORBITS_TAG}\n", {g: {k: v for k, v in keys.items() if v is not None}
+                                                     for g, keys in changes.items()})
+        atomic_write(SDDM_DROPIN, text.encode())
+        log(f"updated {SDDM_DROPIN}")
+        main_text = _read_text(SDDM_CONF)
+        if main_text is not None:  # /etc/sddm.conf wins over the drop-in, so update keys it already sets
+            _same, present = merge_ini(main_text, {g: dict.fromkeys(keys) for g, keys in changes.items()})
+            conflicts = {g: {k: changes[g][k] for k, v in keys.items() if v is not None} for g, keys in present.items()}
+            conflicts = {g: keys for g, keys in conflicts.items() if keys}
+            if conflicts:
+                _edit_login_file(state, SDDM_CONF, conflicts)
+        if options:
+            _edit_login_file(state, os.path.join(directory, "theme.conf.user"), options)
+    else:
+        _edit_login_file(state, PLASMALOGIN_CONF, changes)
+        if greeter is not None:
+            if state.get("greeter") is None:
+                state["greeter"] = read_greeter()
+            write_greeter(greeter)
+            log("updated login screen appearance")
+    _clean_login_backgrounds(dm, keep)
+    os.makedirs(LOGIN_STATE, mode=0o755, exist_ok=True)
+    atomic_write(_login_state_path(dm), json.dumps(state).encode(), mode=0o600)
+
+
+def cmd_login_reset(dm):
+    _login_dm(dm)
+    state = _load_login_state(dm)
+    _restore_login_files(state)
+    if state.get("greeter") is not None:
+        write_greeter(state["greeter"])
+    if dm == "sddm" and os.path.lexists(SDDM_DROPIN):
+        os.unlink(SDDM_DROPIN)
+        log(f"removed {SDDM_DROPIN}")
+    _clean_login_backgrounds(dm)
+    if os.path.exists(_login_state_path(dm)):
+        os.unlink(_login_state_path(dm))
+
+
 # ---------------------------------------------------------------- authenticated undo
 UNDO_DIR = "/var/lib/orbits/undo"
 
@@ -1629,6 +1971,18 @@ def undo_targets(argv):
             paths.extend([link, "/etc/alternatives/"+name, "/var/lib/dpkg/alternatives/"+name,
                           "/var/lib/alternatives/"+name])
         refresh = "gdm"
+    elif command in ("login-apply", "login-reset") and len(argv) >= 3:
+        dm = _login_dm(argv[2])
+        paths = [_login_state_path(dm), DATA_DIR, *_load_login_state(dm)["files"]]
+        if dm == "sddm":
+            paths += [SDDM_CONF, SDDM_DROPIN]
+            if command == "login-apply" and len(argv) == 4:
+                theme = ((json.loads(read_user_file(argv[3], 4 << 20)).get("config") or {}).get("Theme") or {}).get("Current")
+                if theme:
+                    paths.append(os.path.join(_sddm_theme_dir(theme), "theme.conf.user"))
+        else:
+            paths.append(PLASMALOGIN_CONF)
+        refresh = "login"
     elif command == "font-remove" and len(argv) == 3:
         if not SLUG_RE.fullmatch(argv[2]):
             raise ValueError("Invalid font name")
@@ -1679,6 +2033,8 @@ def capture_undo(argv):
                 _undo_copy(path, os.path.join(directory, str(index)))
             entries.append({"path":path, "exists":exists})
         manifest = {"uid":invoking_uid(), "paths":entries, "refresh":refresh}
+        if refresh == "login" and argv[2] == "plasmalogin":
+            manifest["greeter"] = read_greeter()
         atomic_write(os.path.join(directory, "manifest.json"), json.dumps(manifest).encode(), mode=0o600)
         return token
     except Exception:
@@ -1710,6 +2066,8 @@ def cmd_undo(token):
             subprocess.run(["systemctl", "daemon-reload"], check=True)
             subprocess.run(["systemctl", "enable" if os.path.exists(UPDATE_PATH) else "disable",
                             "--now", "orbits-gdm-reapply.path"], check=False)
+    elif manifest.get("greeter") is not None:
+        write_greeter(manifest["greeter"])
     elif refresh == "fonts":
         pass  # User-session Fontconfig handles cache refresh after undo.
     elif refresh == "plymouth":
@@ -1790,6 +2148,8 @@ def main(argv):
             require_writable(_themes_root(argv[2]))
             if argv[2] == "grub":
                 require_writable(os.path.dirname(GRUB_DEFAULT))
+        elif len(argv) >= 3 and argv[1].startswith("login-"):
+            require_writable("/etc", DATA_DIR)
         undo_token = capture_undo(argv)
         if len(argv) == 3 and argv[1] == "undo":
             cmd_undo(argv[2])
@@ -1803,6 +2163,9 @@ def main(argv):
             cmd_reset()
         elif len(argv) == 2 and argv[1] == "uninstall":
             cleanup_gdm_theme()
+            for dm in LOGIN_KEYS:
+                if os.path.exists(_login_state_path(dm)):
+                    cmd_login_reset(dm)
             if os.path.exists(BACKUP) and os.path.exists(GRESOURCE) and not is_ours(GRESOURCE):
                 os.unlink(BACKUP)
         elif len(argv) == 4 and argv[1] == "font-install":
@@ -1830,6 +2193,10 @@ def main(argv):
             cmd_boot_theme_default(argv[2])
         elif len(argv) == 3 and argv[1] == "boot-theme-reset":
             cmd_boot_theme_reset(argv[2])
+        elif len(argv) == 4 and argv[1] == "login-apply":
+            cmd_login_apply(argv[2], argv[3])
+        elif len(argv) == 3 and argv[1] == "login-reset":
+            cmd_login_reset(argv[2])
         else:
             print(__doc__, file=sys.stderr)
             return 2
