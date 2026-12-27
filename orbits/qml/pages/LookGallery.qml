@@ -19,6 +19,7 @@ Sheet {
     Txt { Layout.fillWidth: true; muted: true; text: sheet.looks.galleryStatus; wrapMode: Text.Wrap }
     CardGrid {
         id: grid
+        name: sheet.title
         Layout.fillWidth: true
         Layout.preferredHeight: count ? 440 : 0
         itemWidth: 270

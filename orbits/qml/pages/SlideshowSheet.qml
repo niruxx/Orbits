@@ -14,7 +14,7 @@ Sheet {
     function add(path) { const n = frames.length; frames = frames.concat([{path: path, time: String((6 + n * 6) % 24).padStart(2, "0") + ":00"}]) }
     Section {
         Layout.fillWidth: true
-        SettingRow { first: true; label: App.tr("Name"); TextBox { id: name; text: App.tr("Daily Wallpaper") } }
+        SettingRow { first: true; label: App.tr("Name"); TextBox { id: name; name: App.tr("Name"); text: App.tr("Daily Wallpaper") } }
         SettingRow { label: App.tr("Transition"); Spin { id: transition; name: App.tr("Transition"); minimum: 0; maximum: 3600; unit: "s"; number: 5; onPicked: n => number = n } }
     }
     Section {

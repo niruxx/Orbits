@@ -133,7 +133,7 @@ class ThemeTests(unittest.TestCase):
             BACKUP='shell/theme.backup', OUR_DIR='shell/orbits', OUR_GRES='shell/orbits/custom.gresource',
             ALT_BASE_FILE='shell/orbits/base', UPDATE_STATE='state', UPDATE_RUNNER='libexec/update',
             PACMAN_HOOK='pacman/hook', APT_HOOK='apt/hook', UPDATE_SERVICE='systemd/update.service',
-            UPDATE_PATH='systemd/update.path').items():
+            UPDATE_PATH='systemd/update.path', DCONF_RECORD='gdm-dconf.json').items():
             setattr(h, name, str(self.root/suffix))
         h.ALT_CMD = 'orbits-test-no-alternatives'
         self.root.joinpath('shell').mkdir()
@@ -383,8 +383,12 @@ class PreviewTests(unittest.TestCase):
     def test_command_is_nested_and_uses_a_separate_bus(self):
         with patch.object(preview.shutil, 'which', side_effect=lambda name:'/usr/bin/'+name), \
              patch.object(preview.subprocess, 'run', return_value=types.SimpleNamespace(stdout='--devkit')), \
+             patch.object(preview, 'devkit_viewer', return_value=Path('/usr/libexec/mutter-devkit')) as viewer, \
              patch.dict(os.environ, {'WAYLAND_DISPLAY':'wayland-test'}):
             command = preview.preview_command()
+            viewer.return_value = None  # the Shell would run without ever showing a window
+            with self.assertRaisesRegex(RuntimeError, 'mutter-devkit'):
+                preview.preview_command()
         self.assertEqual(command[:2], ['/usr/bin/dbus-run-session', '--'])
         self.assertIn('--devkit', command)
         self.assertIn('--mode=gdm', command)

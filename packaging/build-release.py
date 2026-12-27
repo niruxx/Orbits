@@ -2,6 +2,7 @@
 """Build a deterministic release archive and a checksum-pinned AUR recipe; never publish."""
 import argparse
 import ast
+from email.utils import parsedate_to_datetime
 import hashlib
 import os
 from pathlib import Path
@@ -13,6 +14,14 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def release_time(root):
+    """One timestamp for every file: the newest packaging changelog entry. Debian rejects files dated before 2000."""
+    if 'SOURCE_DATE_EPOCH' in os.environ:
+        return int(os.environ['SOURCE_DATE_EPOCH'])
+    entry = re.search(r'^ -- .*>  (.+)$', (root/'packaging/debian/changelog').read_text(), re.MULTILINE)
+    return int(parsedate_to_datetime(entry[1]).timestamp())
+
+
 def build(root=ROOT, output=None):
     root = Path(root)
     output = Path(output or root/'dist')
@@ -21,6 +30,7 @@ def build(root=ROOT, output=None):
     version = next(node.value.value for node in tree.body if isinstance(node,ast.Assign)
                    and any(isinstance(t,ast.Name) and t.id=='VERSION' for t in node.targets))
     archive = output/f'orbits-{version}.tar.xz'
+    timestamp = release_time(root)
     excluded = {'.git', '__pycache__', 'dist', 'build', '_build', '.venv', '.pytest_cache'}
     allowed = {
         'orbits', 'tests', 'data', 'po', 'packaging', 'docs', '.github', 'README.md', 'MIGRATION.md',
@@ -40,7 +50,7 @@ def build(root=ROOT, output=None):
             info = bundle.gettarinfo(str(path), arcname=f'orbits-{version}/{relative}')
             info.uid = info.gid = 0
             info.uname = info.gname = ''
-            info.mtime = int(os.environ.get('SOURCE_DATE_EPOCH', '0'))
+            info.mtime = timestamp
             if path.is_file() and not path.is_symlink():
                 with path.open('rb') as stream:
                     bundle.addfile(info, stream)

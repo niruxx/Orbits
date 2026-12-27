@@ -78,7 +78,7 @@ FocusScope {
         preferredWidth: 520
         Section {
             Layout.fillWidth: true
-            SettingRow { first: true; label: App.tr("Name"); TextBox { id: name; implicitWidth: 280 } }
+            SettingRow { first: true; label: App.tr("Name"); TextBox { id: name; name: App.tr("Name"); implicitWidth: 280 } }
             SettingRow { label: App.tr("Include login screen"); subtitle: App.tr("GDM settings only"); Toggle { id: login; name: App.tr("Include login screen") } }
             SettingRow { label: App.tr("Capture desktop screenshot"); subtitle: App.tr("Uses the desktop screenshot portal; included when this Look is exported"); Toggle { id: shot; name: App.tr("Capture desktop screenshot") } }
         }

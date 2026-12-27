@@ -90,20 +90,19 @@ synthetic pointer. They were not run on physical machines.
 | Area | Result |
 | --- | --- |
 | GNOME Shell 51.2 | Header and sidebar dragging, resizing, double-click to maximize, button layout, file drops on Library and My Fonts, wallpaper with undo, time-of-day slideshow, per-monitor wallpaper, Shell theme, search provider |
+| Sway, with a virtual pointer | Dragging and resizing a floating window at scale 1, 1.25 and 1.5; tiled window |
+| labwc, with a virtual pointer | Dragging, resizing, maximizing, restoring |
 | X11 with Openbox | Dragging, resizing, maximizing, minimizing, file drop |
 | Plasma, nested Wayland session | Wallpapers, lock screen, rotation, themes, all Plasma add-ons, Looks, fonts, downloads |
 | systemd timers | A scheduled Look and a wallpaper rotation both fired |
 | For all users | Icon theme and font, install and remove |
-| Login screens | GDM and SDDM, apply and reset |
+| Login screens | GDM and SDDM, apply and reset. Plasma Login Manager, apply, reset and preview. GDM preview: the picture arrives, but without GDM running there is no login dialog |
+| Updates | An outdated wallpaper, font and color scheme from the live stores |
+| Security profile | Live sandboxes, signatures, root staging and malware detection, on Arch |
 | Boot splash | Set with mkinitcpio, dracut and Debian's `update-initramfs`; the theme is in the new image |
 | GRUB and rEFInd | Install, apply, default, remove. `grub.cfg` passes `grub-script-check`, but `grub-probe` was a stub and the boot files were made up |
 | Packages | Arch, Debian trixie and Fedora 44: built, installed, `orbits --help` runs |
 | GDM theme, minisign, root permission and HEIF tests | Pass where their tools are installed; skipped elsewhere |
-
-### Not finished
-
-A last round was interrupted and gave no results: accessible names on GNOME, the GTK interface on GNOME, and Sway with
-a virtual pointer. The GDM greeter preview and Plasma Login Manager were next and had not been started.
 
 ### Fixed along the way
 
@@ -112,6 +111,13 @@ a virtual pointer. The GDM greeter preview and Plasma Login Manager were next an
 - Removing an active GTK, icon or cursor theme on Plasma returns to Plasma's own default. Cursor themes are linked into `~/.icons`.
 - Openverse requests stay within its page limit, and an HTTP 5xx error says the service is unavailable.
 - The unused `TopBar.qml` is gone.
+- Resetting rEFInd and Plasma Login Manager returns the original file byte for byte.
+- Resetting GDM also removes the theme backup, and the dconf profile and database if Orbits created them.
+  Installs from before this change have no record of that, so their profile stays.
+- The Plasma Login Manager preview uses the chosen settings. Greeter previews no longer expose the real folder around a file they replace.
+- The GDM preview reaches the session's PipeWire, and says so when `mutter-devkit` is missing.
+- Sway gets only a close button and square corners, like niri and Hyprland. The title bar above a tiled window is Sway's own;
+  `default_border pixel` in its configuration removes it.
 
 ### Traps when testing
 
@@ -120,4 +126,6 @@ a virtual pointer. The GDM greeter preview and Plasma Login Manager were next an
 - A new synthetic pointer reaches the window late; move it and wait a second before the first press.
 - Qt reads dropped files through the document portal, which needs `/dev/fuse`. Without it the drop arrives with no files.
 - A container needs `/run/lock` for the privileged helper.
+- The packaged `sway` and `labwc` carry a file capability and do not start in a container; run a copy of the program.
+- GNOME Shell needs logind, so preview GDM in a container that runs systemd.
 - Rotation timers can fire up to a minute late, systemd's default accuracy. Wait at least 140 seconds.

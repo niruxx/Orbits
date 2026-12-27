@@ -114,7 +114,7 @@ FocusScope {
         title: App.tr("Font Collections")
         subtitle: App.tr("Separate collection names with commas.")
         preferredWidth: 440
-        TextBox { id: names; Layout.fillWidth: true; onAccepted: save.click() }
+        TextBox { id: names; name: App.tr("Collections"); Layout.fillWidth: true; onAccepted: save.click() }
         footer: [Item { Layout.fillWidth: true }, AppButton { id: save; kind: "primary"; text: App.tr("Save"); onClicked: { page.fonts.saveCollections(collections.key, names.text); collections.close() } }]
     }
     FontInspector {}

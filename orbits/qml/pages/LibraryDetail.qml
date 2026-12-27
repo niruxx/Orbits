@@ -42,7 +42,7 @@ Sheet {
     }
     Section {
         Layout.fillWidth: true
-        SettingRow { first: true; label: App.tr("Collections"); subtitle: App.tr("Separate names with commas"); TextBox { id: collections; implicitWidth: 260; onAccepted: sheet.library.saveCollections(sheet.info.key, text) } }
+        SettingRow { first: true; label: App.tr("Collections"); subtitle: App.tr("Separate names with commas"); TextBox { id: collections; name: App.tr("Collections"); implicitWidth: 260; onAccepted: sheet.library.saveCollections(sheet.info.key, text) } }
     }
     footer: [
         MenuButton { text: App.tr("More Actions"); entries: [{id: "edit", label: App.tr("Edit…"), icon: "edit"}, {id: "colors", label: App.tr("Generate App Colors"), icon: "drop"}, {id: "files", label: App.tr("Show in Files"), icon: "folder"}].concat(sheet.info.url ? [{id: "web", label: App.tr("Open in Browser"), icon: "external"}] : []).concat([{id: "uninstall", label: App.tr("Uninstall"), icon: "trash", danger: true}])

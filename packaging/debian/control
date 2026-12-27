@@ -13,5 +13,6 @@ Depends: ${misc:Depends}, ${python3:Depends}, bubblewrap, python3-pyside6.qtcore
 Recommends: xdg-desktop-portal
 Suggests: gdm3, sddm, qt6ct, gnome-shell, gnome-shell-extensions, xfconf, clamav, clamav-freshclam, minisign, plymouth, python3-pillow-heif
 Description: Wallpapers, fonts, themes, desktop Looks and login screen manager
- Discover desktop assets, apply coordinated Looks, and customize GDM or SDDM with
- authenticated system operations and reversible appearance changes.
+ Discover desktop assets, apply coordinated Looks, and customize the GDM, SDDM
+ or Plasma login screen with authenticated system operations and reversible
+ appearance changes.

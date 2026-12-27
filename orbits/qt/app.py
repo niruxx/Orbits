@@ -51,6 +51,13 @@ def navigation():
     ]
 
 
+def tiling():
+    """Compositors that arrange windows themselves: they ignore maximizing and draw their own straight borders."""
+    from orbits.desktop import detect
+    names = os.environ.get("XDG_CURRENT_DESKTOP", "").lower().split(":")
+    return detect() in ("niri", "hyprland") or "sway" in names or bool(os.environ.get("SWAYSOCK"))
+
+
 def window_buttons():
     """Title bar buttons as the desktop arranges them: {"left": [...], "right": [...]}."""
     from orbits.desktop import detect
@@ -66,7 +73,7 @@ def window_buttons():
         if source is not None and source.lookup(schema, True):
             sides = (Gio.Settings.new(schema).get_string("button-layout") + ":").split(":")
             left, right = ([n for n in side.split(",") if n in ("minimize", "maximize", "close")] for side in sides[:2])
-    elif desktop in ("niri", "hyprland"):
+    elif tiling():
         right = ["close"]
     if "close" not in left + right:
         right.append("close")
@@ -469,6 +476,10 @@ class App(QObject):
     @Property("QVariantMap", constant=True)
     def windowButtons(self):
         return window_buttons()
+
+    @Property(bool, constant=True)
+    def squareWindow(self):
+        return tiling()
 
     @Property(bool, constant=True)
     def firstRun(self):

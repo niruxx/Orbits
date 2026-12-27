@@ -4,6 +4,7 @@ import QtQuick.Templates as T
 // A virtualized grid that keeps `itemWidth` as its column size target and fills the row.
 GridView {
     id: grid
+    property string name
     property real itemWidth: 196
     property real gap: 18
     property real ratio: 1.5
@@ -23,6 +24,8 @@ GridView {
     boundsBehavior: Flickable.StopAtBounds
     keyNavigationEnabled: true
     activeFocusOnTab: true
+    Accessible.role: Accessible.List
+    Accessible.name: name
     currentIndex: -1
     onActiveFocusChanged: if (activeFocus && currentIndex < 0 && count) currentIndex = 0
     Keys.onReturnPressed: event => { if (currentIndex >= 0) { if (event.modifiers & Qt.ControlModifier) acted(currentIndex); else opened(currentIndex) } }

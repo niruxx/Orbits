@@ -12,12 +12,15 @@ BuildRequires:  gtk4 libadwaita glib2-devel gobject-introspection fontconfig gse
 Requires:       python3 >= 3.11, python3-gobject, python3-pillow, python3-fonttools
 Requires:       python3-pyside6, qt6-qtdeclarative, qt6-qtsvg
 Requires:       gtk4 >= 4.14, libadwaita >= 1.7
-Requires:       bubblewrap glib2 glib2-devel gobject-introspection polkit dconf fontconfig gsettings-desktop-schemas hicolor-icon-theme
-Suggests:       gdm sddm qt6ct gnome-shell gnome-shell-extension-user-theme xfconf clamav minisign plymouth
+Requires:       bubblewrap gobject-introspection polkit dconf fontconfig gsettings-desktop-schemas hicolor-icon-theme
+# Builds the GDM theme; Fedora ships it in a -devel package.
+Requires:       /usr/bin/glib-compile-resources
+Suggests:       gdm mutter-devkit sddm qt6ct gnome-shell gnome-shell-extension-user-theme xfconf clamav minisign plymouth
 Recommends:     xdg-desktop-portal
 
 %description
-Discover wallpapers, fonts and themes, save desktop Looks and customize the login screen.
+Discover wallpapers, fonts and themes, save desktop Looks and customize the
+login screen.
 
 %prep
 %autosetup
@@ -45,6 +48,7 @@ fi
 %doc %{_pkgdocdir}/README.md
 %doc %{_pkgdocdir}/MIGRATION.md
 %{_bindir}/orbits
+%{_mandir}/man1/orbits.1*
 /usr/lib/orbits/
 %{_datadir}/applications/io.github.niruxx.Orbits.desktop
 %{_datadir}/dbus-1/services/io.github.niruxx.Orbits.SearchProvider.service

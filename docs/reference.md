@@ -197,6 +197,7 @@ Changing GDM needs root. Orbits runs a small, self-contained helper
 - When a `gnome-shell` package update replaces the theme, Orbits notices and offers to re-apply your
   design.
 - **⋮ → Reset Everything to Defaults** restores the original theme and removes everything Orbits added.
+  A greeter dconf profile that someone edited after Orbits created it is kept.
 - Changes show up the next time you log out.
 
 On SELinux systems (Fedora), everything the helper writes is relabelled with `restorecon`. On
@@ -216,7 +217,7 @@ images; monitor layouts and automatic update policy stay local.
 
 **Preview Greeter** opens `dbus-run-session -- gnome-shell --wayland --devkit --mode=gdm` as your
 user, with a temporary theme, read-only settings database, isolated XDG directories and runtime
-state. It requires GNOME Shell with Devkit support and `dconf`. Authentication is unavailable;
+state. It requires GNOME Shell with Devkit support, `mutter-devkit` and `dconf`. Authentication is unavailable;
 close the preview using **Close Preview**. Previewing does not apply system settings.
 
 Enable **System → Reapply Theme After Updates** and press **Apply** to install update integration.
@@ -243,6 +244,7 @@ installed and marks the one your system starts.
   you have installed and does not download any.
 - Blur, dim and gradients are rendered into the background image, because these greeters do not draw them.
 - **Preview Greeter** runs the greeter's test mode without network access or a view of your files.
+  Plasma draws the login background in a separate program, so its preview leaves the background out.
 
 ## Your files
 

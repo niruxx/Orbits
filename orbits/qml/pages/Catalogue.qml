@@ -50,6 +50,7 @@ FocusScope {
             Layout.fillHeight: true
             CardGrid {
                 id: grid
+                name: view.title || App.tr("Discover")
                 anchors { fill: parent; rightMargin: -gutter }
                 focus: !view.asList
                 visible: !view.asList && view.browse.rows.count > 0

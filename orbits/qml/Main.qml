@@ -20,7 +20,7 @@ Window {
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     function toggleMaximized() { maximized ? showNormal() : showMaximized() }
     function showWindowMenu(item, x, y) { windowMenu.popup(item, x, y) }
-    Binding { target: Theme; property: "windowRadius"; value: window.maximized ? 0 : Theme.radiusLarge }
+    Binding { target: Theme; property: "windowRadius"; value: window.maximized || App.squareWindow ? 0 : Theme.radiusLarge }
     Binding { target: Theme; property: "controlsWidth"; value: controls.width + 28 }
     Binding { target: Theme; property: "controlsInset"; value: window.compact ? 0 : controls.width + 28 }
     // Buttons on the left sit above the sidebar's logo. The collapsed sidebar is too narrow, so they move to the right.

@@ -13,24 +13,15 @@ This roadmap tracks pending features, verification and technical debt.
 Every GTK feature exists in the Qt interface. [MIGRATION.md](MIGRATION.md#where-the-work-stands) records what has been checked
 and how. Still open before the GTK interface is retired:
 
-- **Sway:** dragging and resizing the floating window failed in a headless session that had no pointer device, so the result
-  says nothing about Orbits. Repeat it with a real or virtual pointer. Also decide whether Sway's own title bar
-  above the frameless window is acceptable.
-- **labwc:** the window opens, maximizes and restores; dragging and resizing have not been tried.
-- **Look of the frameless window:** it draws a thin border and no shadow. Look at it on GNOME, X11 and tiling desktops.
-- **Screen readers:** find controls without an accessible name on every page, then listen with Orca.
-- **Fractional scaling:** GNOME at 1.33 reports the right scale; look for blurry or clipped content, and try Plasma.
-- **Plasma Login Manager:** apply, reset and preview on a real installation.
-- **GDM:** apply and reset work. Check the greeter preview, and decide whether reset should also remove the
-  theme backup, `/etc/dconf/profile/gdm` and `/etc/dconf/db/gdm`, which it leaves behind.
-- **rEFInd:** `refind.conf` differs from the original after a reset. Compare the two and fix it if anything but the managed
-  block changed.
-- Browse NASA APOD (its service was down, HTTP 503) and Reddit (needs an access token).
-- Install an update for an outdated item.
+- **Screen readers:** every control on every page and sheet has a name, and a test keeps it that way. Listen to the result with Orca.
+- **Fractional scaling:** sharp on Sway at 1.25 and 1.5. Look at GNOME and Plasma.
+- **GDM greeter preview:** the picture arrives and the top bar is drawn. The login dialog needs a running GDM, so check it on a
+  real GNOME installation.
+- **Plasma Login Manager:** apply, reset and preview work in a container. Log out once on a real installation to see the result.
+- Browse NASA APOD (its service still answers HTTP 503) and Reddit (needs an access token).
 
 ## Desktop and system verification
 
-- Run the security CI profile.
 - Check the GTK interface on a real GNOME desktop: wallpapers, colors, themes, font dialogs and the font collection
   face selector. Local-import family summaries currently use the first face.
 - Check Cinnamon, Budgie and XFCE settings, and the screenshot portal.
@@ -51,10 +42,10 @@ and how. Still open before the GTK interface is retired:
 - Font enable/disable and fontconfig preferences are per-user. Already-running applications may
   need restarting.
 - Applied desktop theme/font engines remain outside Orbits isolation.
+- Publisher verification accepts Ed25519 Minisign keys and `.minisig` files. Minisign 2 creates another kind of key and
+  `.minisig2` files unless it is run with `-E`.
 
 ## Distribution and translations
 
-- Fix the rpmlint errors: explicit dependency on `glib2`, dependency on `glib2-devel`, and a description line that is too long.
-- Run lintian on the Debian package.
 - Publish a release and submit the AUR package.
 - Have a Spanish speaker review the catalogue. It is complete, but nobody has proofread it.

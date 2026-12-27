@@ -30,6 +30,7 @@ T.SpinBox {
     valueFromText: (t, locale) => { try { return Math.round(Number.fromLocaleString(locale, t.replace(unit, "").trim()) * factor) } catch (e) { return value } }
     contentItem: TextInput {
         text: control.displayText
+        Accessible.name: control.name
         color: Theme.text
         font.pixelSize: Theme.body
         horizontalAlignment: Text.AlignHCenter

@@ -30,6 +30,7 @@ FocusScope {
             Layout.fillHeight: true
             CardGrid {
                 id: grid
+                name: page.browse.title
                 anchors { fill: parent; rightMargin: -gutter }
                 focus: true
                 visible: count > 0

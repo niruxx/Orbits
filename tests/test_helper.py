@@ -9,18 +9,17 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 
-import gi
+from gi.repository import Gio
 
-gi.require_version("Gtk", "4.0")
-from gi.repository import Gio  # noqa: E402
-
-from orbits.gdm import helper as H  # noqa: E402
+from orbits.gdm import helper as H
 
 HERE = Path(__file__).resolve().parent
 PREFIX = "/org/gnome/shell/theme"
 
 
 def make_gresource(path: Path, files: dict):
+    if not shutil.which("glib-compile-resources"):
+        raise unittest.SkipTest("GLib resource tools required")
     src = Path(tempfile.mkdtemp())
     for name, data in files.items():
         (src / name).write_text(data)
@@ -170,6 +169,83 @@ class ConfigTests(HelperTestCase):
             H.edit_custom_conf({"AutomaticLogin": "bob\n[evil]"})
 
 
+class DconfResetTests(HelperTestCase):
+    GROUPS = {"org/gnome/login-screen": {"banner-message-enable": "true"}}
+
+    def setUp(self):
+        super().setUp()
+        etc = self.tmp / "dconf"
+        paths = dict(DCONF_PROFILE=etc / "profile/gdm", DCONF_DB_DIR=etc / "db/gdm.d", DCONF_FILE=etc / "db/gdm.d/99-orbits",
+                     DCONF_RECORD=self.tmp / "state/gdm-dconf.json", UPDATE_STATE=self.tmp / "state/gdm", DATA_DIR=self.tmp / "data",
+                     UPDATE_RUNNER=self.tmp / "runner", PACMAN_HOOK=self.tmp / "hook", APT_HOOK=self.tmp / "apt",
+                     UPDATE_SERVICE=self.tmp / "service", UPDATE_PATH=self.tmp / "path", GDM_CONF_CANDIDATES=[str(self.tmp / "custom.conf")])
+        self.profile, self.database = paths["DCONF_PROFILE"], paths["DCONF_DB_DIR"]
+        self.compiled = etc / "db/gdm"
+        for name, value in paths.items():
+            patcher = patch.object(H, name, value if isinstance(value, list) else str(value))
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        # What `dconf update` does with a database folder, without needing dconf.
+        patcher = patch.object(H, "dconf_update", side_effect=lambda: self.database.is_dir() and self.compiled.write_text("compiled"))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = patch.object(H.shutil, "which", side_effect=lambda name, find=shutil.which: find(name) if name == "glib-compile-resources" else None)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_reset_removes_the_profile_and_database_orbits_created(self):
+        H.write_dconf(self.GROUPS)
+        H.write_dconf(self.GROUPS)  # applying twice still remembers the first state
+        self.assertTrue(self.profile.exists() and self.compiled.exists())
+        H.cmd_reset()
+        for path in (self.profile, self.database, self.compiled, Path(H.DCONF_RECORD)):
+            self.assertFalse(path.exists(), path)
+
+    def test_reset_restores_an_edited_profile_and_keeps_other_settings(self):
+        original = "user-db:user\nfile-db:/usr/share/gdm/greeter-dconf-defaults"
+        self.profile.parent.mkdir(parents=True)
+        self.profile.write_text(original)
+        self.database.mkdir(parents=True)
+        (self.database / "10-site").write_text("[a]\n")
+        H.write_dconf(self.GROUPS)
+        self.assertIn("system-db:gdm", self.profile.read_text())
+        H.cmd_reset()
+        self.assertEqual(self.profile.read_text(), original)
+        self.assertEqual([p.name for p in self.database.iterdir()], ["10-site"])
+        self.assertTrue(self.compiled.exists())
+
+    def test_reset_leaves_profiles_it_did_not_write(self):
+        self.profile.parent.mkdir(parents=True)
+        self.profile.write_text(H.PROFILE_DEFAULT)
+        H.write_dconf(self.GROUPS)
+        H.cmd_reset()
+        self.assertEqual(self.profile.read_text(), H.PROFILE_DEFAULT)
+
+    def test_reset_keeps_a_profile_edited_after_orbits_created_it(self):
+        H.write_dconf(self.GROUPS)
+        edited = self.profile.read_text() + "system-db:site\n"
+        self.profile.write_text(edited)
+        H.cmd_reset()
+        self.assertEqual(self.profile.read_text(), edited)
+        self.assertTrue(self.compiled.exists(), "the edited profile still reads this database")
+
+    def test_undoing_the_first_apply_leaves_nothing_behind(self):
+        with patch.object(H, "invoking_uid", return_value=1000):
+            token = H.capture_undo(["helper", "apply"])
+            H.write_dconf(self.GROUPS)
+            H.cmd_undo(token)
+        for path in (self.profile, self.database, self.compiled, Path(H.DCONF_RECORD)):
+            self.assertFalse(path.exists(), path)
+
+    def test_reset_removes_the_theme_backup_once_the_original_is_back(self):
+        make_gresource(Path(H.GRESOURCE), self.theme)
+        original = Path(H.GRESOURCE).read_bytes()
+        H.apply_theme("a { color: red; }", None)
+        H.cmd_reset()
+        self.assertEqual(Path(H.GRESOURCE).read_bytes(), original)
+        self.assertFalse(Path(H.BACKUP).exists())
+
+
 class TreeCheckTests(HelperTestCase):
     def test_symlink_escaping_theme_is_rejected(self):
         d = self.tmp / "theme"
@@ -269,6 +345,26 @@ class BootloaderTests(HelperTestCase):
         H.cmd_boot_theme_reset("refind")
         self.assertEqual(self.conf.read_text(), "timeout 5\ninclude themes/old/theme.conf\n")
         self.assertTrue(os.path.exists(str(self.conf) + ".orbits-backup"))
+
+    def test_refind_reset_returns_the_original_file_byte_for_byte(self):
+        H.cmd_boot_theme_install("refind", str(self.src), "neat")
+        for text in ("timeout 5\n", "timeout 5", "timeout 5\n\n", "timeout 5\n\n\n", "timeout 5\r\n\r\n", "timeout 5\r\nscanfor manual"):
+            for codec in ("utf-8", "utf-8-sig", "utf-16"):
+                with self.subTest(text=text, codec=codec):
+                    original = text.encode(codec)
+                    self.conf.write_bytes(original)
+                    Path(str(self.conf) + ".orbits-backup").unlink(missing_ok=True)
+                    H.cmd_boot_theme_apply("refind", "neat")
+                    H.cmd_boot_theme_apply("refind", "neat")
+                    H.cmd_boot_theme_reset("refind")
+                    self.assertEqual(self.conf.read_bytes(), original)
+
+    def test_refind_reset_removes_the_separator_of_older_versions(self):
+        original = "timeout 5\n"
+        Path(str(self.conf) + ".orbits-backup").write_text(original)
+        self.conf.write_text(f'{original}\n{H.REFIND_BEGIN}\ninclude "themes\\neat\\theme.conf"\n{H.REFIND_END}\n')
+        H.cmd_boot_theme_reset("refind")
+        self.assertEqual(self.conf.read_text(), original)
 
     def test_refind_builtin_default_disables_styling_but_preserves_boot_entries(self):
         old=self.conf.parent/'themes/old'

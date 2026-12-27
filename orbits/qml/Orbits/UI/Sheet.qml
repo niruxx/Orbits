@@ -28,10 +28,10 @@ T.Popup {
     exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast; easing.type: Easing.OutCubic } NumberAnimation { property: "scale"; to: 0.97; duration: Theme.fast; easing.type: Easing.InCubic } }
     T.Overlay.modal: Rectangle { color: Theme.scrim; radius: Theme.windowRadius; Behavior on opacity { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } } }
     background: Rectangle { color: Theme.background; radius: Theme.radiusLarge; border { width: 1; color: Theme.border } }
+    // The item Qt creates for a popup already has the dialog role, but no name.
+    Component.onCompleted: contentItem.parent.Accessible.name = Qt.binding(() => sheet.title)
     contentItem: ColumnLayout {
         spacing: 0
-        Accessible.role: Accessible.Dialog
-        Accessible.name: sheet.title
         RowLayout {
             id: header
             Layout.fillWidth: true

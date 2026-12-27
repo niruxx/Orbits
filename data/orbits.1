@@ -1,0 +1,44 @@
+.TH ORBITS 1 "" "Orbits" "User Commands"
+.SH NAME
+orbits \- personalize wallpapers, fonts, themes and the login screen
+.SH SYNOPSIS
+.B orbits
+[\fIOPTION\fR]
+.SH DESCRIPTION
+Orbits finds and installs wallpapers, fonts and themes, saves complete desktop
+setups as Looks, and customizes the GDM, SDDM or Plasma login screen.
+Without options it opens its window. If Orbits is already running, the options
+act on that window.
+.SH OPTIONS
+.TP
+.B \-\-page \fIID\fR
+Open a page, for example \fBlibrary\fR or \fBsettings\fR.
+.TP
+.B \-\-search \fITEXT\fR
+Open global search with this text.
+.TP
+.B \-\-quick\-switcher
+Open the compact Look and wallpaper switcher.
+.TP
+.B \-\-apply\-look \fIID\fR
+Apply a saved Look, for example \fBlook:my\-look\fR. No window is needed.
+Login screen changes are left out, because they need your password.
+.TP
+.B \-\-gtk
+Use the previous GTK interface.
+.TP
+.B \-\-version
+Show the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Show a summary of the options and exit.
+.SH ENVIRONMENT
+.TP
+.B ORBITS_FRONTEND
+Set to \fBgtk\fR to use the previous GTK interface.
+.SH FILES
+.TP
+.I ~/.config/orbits/
+Settings.
+.SH SEE ALSO
+https://github.com/niruxx/Orbits

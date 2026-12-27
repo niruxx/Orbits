@@ -357,16 +357,24 @@ class PackagingTests(unittest.TestCase):
         build=runpy.run_path(str(ROOT/'packaging/build-release.py'))['build']
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
-            for part in ('orbits','packaging/aur','packaging/arch','.git','__pycache__'):(root/part).mkdir(parents=True)
+            for part in ('orbits','packaging/aur','packaging/arch','packaging/debian','.git','__pycache__'):(root/part).mkdir(parents=True)
             (root/'orbits/__init__.py').write_text('VERSION="1.2.3"')
             (root/'packaging/aur/PKGBUILD.in').write_text('pkgver=@VERSION@\nsha256sums=("@SHA256@")')
             (root/'packaging/arch/orbits.install').write_text('# package hooks')
+            (root/'packaging/debian/changelog').write_text('orbits (1.2.3-1) unstable; urgency=medium\n\n  * Test.\n\n -- Name <name@example.com>  Wed, 04 Nov 2026 12:00:00 -0600\n')
             (root/'.git/secret').write_text('never bundle')
+            import tarfile
+            with patch.dict(os.environ,{'SOURCE_DATE_EPOCH':'1700000000'}):
+                with tarfile.open(build(root)) as archive:self.assertEqual({member.mtime for member in archive},{1700000000})
+            # Package builds set the variable; without it the newest changelog entry decides.
+            environment=patch.dict(os.environ);environment.start();self.addCleanup(environment.stop)
+            os.environ.pop('SOURCE_DATE_EPOCH',None)
             first=build(root);content=first.read_bytes();second=build(root)
             self.assertEqual(content,second.read_bytes())
             self.assertIn(hashlib.sha256(content).hexdigest(),(root/'dist/aur/PKGBUILD').read_text())
-            import tarfile
-            with tarfile.open(first) as archive:self.assertFalse(any('/.git/' in name for name in archive.getnames()))
+            with tarfile.open(first) as archive:
+                self.assertFalse(any('/.git/' in name for name in archive.getnames()))
+                self.assertEqual({member.mtime for member in archive}, {1793815200})
 
 
 if __name__=='__main__':

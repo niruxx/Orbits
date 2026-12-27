@@ -8,6 +8,12 @@ import tempfile
 import threading
 
 
+def devkit_viewer():
+    """The program that shows the nested Shell. Arch packages it separately; without it nothing appears."""
+    folders = (Path("/usr/libexec"), Path("/usr/lib"), *Path("/usr/lib").glob("*-linux-gnu*"), Path("/usr/lib64"))
+    return next((folder / "mutter-devkit" for folder in folders if (folder / "mutter-devkit").is_file()), None)
+
+
 def preview_command():
     shell = shutil.which("gnome-shell")
     bus = shutil.which("dbus-run-session")
@@ -17,6 +23,8 @@ def preview_command():
                                timeout=10, check=True).stdout
     if "--devkit" not in help_text:
         raise RuntimeError("This GNOME Shell does not support Devkit previews")
+    if devkit_viewer() is None:
+        raise RuntimeError("Install mutter-devkit to preview the greeter")
     if not os.environ.get("WAYLAND_DISPLAY") and not os.environ.get("DISPLAY"):
         raise RuntimeError("A graphical session is required to preview the greeter")
     return [bus, "--", shell, "--wayland", "--devkit", "--mode=gdm"]
@@ -75,6 +83,9 @@ def prepare_preview(spec, directory):
         if not host_runtime:
             raise RuntimeError("The graphical session has no runtime directory")
         env["WAYLAND_DISPLAY"] = str(Path(host_runtime) / wayland)
+    # The viewer receives the greeter's picture through the session's PipeWire.
+    if env.get("XDG_RUNTIME_DIR"):
+        env.setdefault("PIPEWIRE_RUNTIME_DIR", env["XDG_RUNTIME_DIR"])
     env["XDG_RUNTIME_DIR"] = str(runtime)
     env.pop("DBUS_SESSION_BUS_ADDRESS", None)
     env.pop("DBUS_STARTER_ADDRESS", None)

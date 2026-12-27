@@ -62,6 +62,25 @@ class LoginHelperTests(unittest.TestCase):
         self.assertIsNone(self.greeter["kdeglobals"])
         self.assertFalse((self.root / "share").exists())
 
+    def test_untouched_file_is_restored_byte_for_byte(self):
+        conf = self.root / "plasmalogin.conf"
+        for original in ("# mine\n[Greeter]\nShowClock=true\n\n[Autologin]\nSession=plasma\n", "[Autologin]\nSession=x\nUser=kim", "", "\n\n"):
+            with self.subTest(original):
+                conf.write_text(original)
+                spec = self.spec(config={"Greeter": {"ShowClock": "false"}, "Autologin": {"Session": None, "User": None}}, background=self.image())
+                H.cmd_login_apply("plasmalogin", spec)
+                H.cmd_login_apply("plasmalogin", spec)
+                H.cmd_login_reset("plasmalogin")
+                self.assertEqual(conf.read_text(), original)
+
+    def test_reset_of_an_edited_file_leaves_no_empty_groups(self):
+        conf = self.root / "plasmalogin.conf"
+        conf.write_text("[Greeter]\nShowClock=true\n\n[Empty]\n")
+        H.cmd_login_apply("plasmalogin", self.spec(config={"Greeter": {"ShowClock": "false"}}, background=self.image()))
+        conf.write_text(conf.read_text() + "[Site]\nKey=1\n")
+        H.cmd_login_reset("plasmalogin")
+        self.assertEqual(conf.read_text(), "[Greeter]\nShowClock=true\n\n[Empty]\n[Site]\nKey=1\n")
+
     def test_reset_keeps_later_administrator_changes_and_removes_created_files(self):
         conf = self.root / "plasmalogin.conf"
         H.cmd_login_apply("plasmalogin", self.spec(config={"Greeter": {"ShowClock": "false", "PreselectedUser": "kim"}}))
@@ -210,6 +229,33 @@ class RenderedBackgroundTests(unittest.TestCase):
                     self.assertGreater(min(image.getpixel(corner)), 243)
             with self.assertRaises(ValueError):
                 render_gradient("red", "#ffffff", False, folder)
+
+
+class PreviewTests(unittest.TestCase):
+    def test_preview_never_exposes_the_users_folders(self):
+        """Files placed over missing ones must not bring the real folder around them into the sandbox."""
+        with tempfile.TemporaryDirectory(prefix="orbits-test-") as home, patch.object(common.Path, "home", return_value=Path(home)), \
+                patch("shutil.which", return_value="/usr/bin/bwrap"), patch.object(common.subprocess, "Popen") as popen:
+            (Path(home) / ".config").mkdir()
+            (Path(home) / ".config/secret").write_text("private")
+            common.sandboxed_preview(["greeter"], overlays=[("/x/theme", "/tmp/orbits-theme"), ("/x/globals", f"{home}/.config/kdeglobals")])
+        argv = popen.call_args.args[0]
+        self.assertNotIn(f"{home}/.config/secret", argv)
+        self.assertEqual(argv.count("/tmp"), 1)
+        self.assertIn(("--tmpfs", home), list(zip(argv, argv[1:])))
+
+    def test_plasma_preview_shows_the_chosen_background(self):
+        with tempfile.TemporaryDirectory(prefix="orbits-test-") as folder, patch.object(plasma, "EXPORT_DIR", Path(folder)), \
+                patch.object(plasma, "greeter", return_value="/greeter"), patch.object(plasma, "sandboxed_preview") as preview:
+            backend = plasma.PlasmaLogin()
+            backend.values["bg_mode"] = "image"
+            with patch.object(backend, "render_background", return_value="/cache/background.jpg"):
+                _process, made = backend.preview()
+            text = (made / "plasmalogin.conf").read_text()
+        self.assertIn("Image=file:///tmp/orbits-background.jpg", text)
+        self.assertIn("WallpaperPluginId=org.kde.image", text)
+        self.assertIn(("/cache/background.jpg", "/tmp/orbits-background.jpg"), preview.call_args.kwargs["overlays"])
+
 
 if __name__ == "__main__":
     unittest.main()

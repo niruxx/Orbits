@@ -88,7 +88,10 @@ class LiveSignatureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             public, private, payload = root/'publisher.pub', root/'publisher.key', root/'payload'
-            subprocess.run([executable, '-G', '-W', '-p', str(public), '-s', str(private)], capture_output=True, check=True)
+            # Minisign 2 creates another kind of key unless it is asked for Ed25519, the kind Orbits accepts.
+            usage = subprocess.run([executable, '-h'], capture_output=True, text=True, check=False)
+            ed25519 = ['-E'] if '\n-E ' in usage.stdout + usage.stderr else []
+            subprocess.run([executable, '-G', *ed25519, '-W', '-p', str(public), '-s', str(private)], capture_output=True, check=True)
             payload.write_bytes(b'signed asset')
             subprocess.run([executable, '-S', '-m', str(payload), '-s', str(private)], capture_output=True, check=True)
             key = public.read_text().splitlines()[-1]

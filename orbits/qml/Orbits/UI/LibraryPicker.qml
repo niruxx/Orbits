@@ -12,6 +12,7 @@ Sheet {
     EmptyState { Layout.fillWidth: true; visible: !sheet.images.length; icon: "library"; title: App.tr("Your library is empty"); text: App.tr("Install or import some wallpapers first.") }
     CardGrid {
         id: grid
+        name: App.tr("Library")
         visible: sheet.images.length > 0
         Layout.fillWidth: true
         Layout.preferredHeight: 460

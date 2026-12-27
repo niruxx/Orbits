@@ -37,6 +37,7 @@ FocusScope {
             Layout.fillHeight: true
             CardGrid {
                 id: grid
+                name: App.tr("Library")
                 anchors { fill: parent; rightMargin: -gutter }
                 focus: true
                 visible: count > 0

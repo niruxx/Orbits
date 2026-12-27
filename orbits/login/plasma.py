@@ -171,12 +171,17 @@ class PlasmaLogin(LoginBackend):
         if not path:
             raise RuntimeError("Plasma Login Manager's greeter is not installed")
         spec = self.build_spec(self.render_background())
+        overlays = []
+        if spec["background"]:  # the privileged helper fills these in when settings are applied
+            spec["config"]["Greeter"]["WallpaperPluginId"] = "org.kde.image"
+            spec["config"][IMAGE]["Image"] = "file:///tmp/orbits-background.jpg"
+            overlays.append((spec["background"], "/tmp/orbits-background.jpg"))
         folder = Path(tempfile.mkdtemp(prefix="plasmalogin-", dir=EXPORT_DIR))
         lines = []
         for group, keys in spec["config"].items():
             lines += [f"[{group}]", *(f"{k}={v}" for k, v in keys.items() if v is not None and group != "Autologin")]
         (folder / "plasmalogin.conf").write_text("\n".join(lines) + "\n")
-        overlays = [(folder / "plasmalogin.conf", str(CONF))]
+        overlays.append((folder / "plasmalogin.conf", str(CONF)))
         for name, text in (spec["greeter"] or {}).items():
             (folder / name).write_text(text)
             overlays.append((folder / name, str(Path.home() / ".config" / name)))

@@ -13,10 +13,10 @@ class PreferencesTests(unittest.TestCase):
             import gi
             gi.require_version('Gtk', '4.0')
             gi.require_version('Adw', '1')
-            from gi.repository import Adw, Gtk
+            from gi.repository import Adw, Gdk, Gtk
         except (ImportError, ValueError, AttributeError) as error:
             raise unittest.SkipTest(f'GTK/libadwaita unavailable: {error}')
-        if not Gtk.init_check():
+        if not Gtk.init_check() or Gdk.Display.get_default() is None:
             raise unittest.SkipTest('No GTK display available')
         Adw.init()
         from orbits.ui.preferences import PreferencesDialog

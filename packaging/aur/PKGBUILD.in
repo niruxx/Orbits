@@ -18,6 +18,7 @@ optdepends=('clamav: optional malware scanning and virus definition updates' 'mi
             'qt6ct: colors for Qt apps outside Plasma'
             'gnome-shell: login and lock screen theming'
             'gnome-shell-extensions: User Themes extension for Shell themes'
+            'mutter-devkit: preview of the GDM login screen'
             'plymouth: boot splash themes'
             'xfconf: XFCE appearance support')
 makedepends=('meson' 'ninja' 'gettext')

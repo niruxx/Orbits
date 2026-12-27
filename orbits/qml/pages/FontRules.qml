@@ -12,7 +12,7 @@ Sheet {
     onAboutToShow: { rules = App.fontsPage.rules(); emoji.text = rules.emoji }
     function put(name, list) { rules = Object.assign({}, rules, {[name]: list}) }
     function add(name, family, value) { if (family.trim() && value.trim()) put(name, rules[name].filter(r => r.family !== family.trim()).concat([{family: family.trim(), value: value.trim()}])) }
-    Section { Layout.fillWidth: true; title: App.tr("Emoji Fallback"); SettingRow { first: true; label: App.tr("Emoji family"); subtitle: App.tr("Blank for the system default"); TextBox { id: emoji } } }
+    Section { Layout.fillWidth: true; title: App.tr("Emoji Fallback"); SettingRow { first: true; label: App.tr("Emoji family"); subtitle: App.tr("Blank for the system default"); TextBox { id: emoji; name: App.tr("Emoji family") } } }
     Section {
         Layout.fillWidth: true
         title: App.tr("Per-Family Hinting")

@@ -4,6 +4,7 @@ import QtQuick.Templates as T
 T.TextField {
     id: control
     property bool invalid: false
+    property string name  // for screen readers, when there is no placeholder that says it
     implicitWidth: 240
     implicitHeight: Theme.control
     leftPadding: 12
@@ -15,7 +16,7 @@ T.TextField {
     selectByMouse: true
     verticalAlignment: TextInput.AlignVCenter
     opacity: enabled ? 1 : 0.5
-    Accessible.name: placeholderText
+    Accessible.name: name || placeholderText
     background: Rectangle {
         radius: Theme.radius
         color: Theme.field

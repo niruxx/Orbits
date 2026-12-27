@@ -14,8 +14,8 @@ try:
 except ImportError as error:
     raise unittest.SkipTest("PySide6 is not installed") from error
 
-from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, Qt, QUrl, qInstallMessageHandler
-from PySide6.QtGui import QColor, QKeyEvent, QMouseEvent
+from PySide6.QtCore import QEvent, QMetaObject, QObject, QPoint, QPointF, Qt, QUrl, qInstallMessageHandler
+from PySide6.QtGui import QAccessible, QColor, QKeyEvent, QMouseEvent
 from PySide6.QtQml import QQmlComponent
 
 from orbits import net
@@ -104,8 +104,10 @@ class HelperTests(unittest.TestCase):
             self.assertEqual(application.window_buttons(), {"left": ["close"], "right": ["minimize", "maximize"]})
             layout.update(ButtonsOnLeft="", ButtonsOnRight="")
             self.assertEqual(application.window_buttons(), {"left": [], "right": ["close"]})  # never without a way to close
-        with patch.object(desktop, "detect", return_value="unknown"):
+        with patch.object(desktop, "detect", return_value="unknown"), patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": "", "SWAYSOCK": ""}):
             self.assertEqual(application.window_buttons()["right"], ["minimize", "maximize", "close"])
+            os.environ["XDG_CURRENT_DESKTOP"] = "sway"  # ignores minimizing and maximizing
+            self.assertEqual(application.window_buttons(), {"left": [], "right": ["close"]})
 
     def test_every_component_is_listed_in_the_module(self):
         folder = QML / "Orbits/UI"
@@ -322,6 +324,72 @@ class InterfaceTests(unittest.TestCase):
         self.key(Qt.Key.Key_Escape)
         self.spin(.3)
         self.assertEqual(answers, [])
+
+    def unnamed(self, root):
+        """Visible controls and dialogs a screen reader would announce without a name."""
+        role = QAccessible.Role
+        spoken = {role.Button, role.ButtonMenu, role.CheckBox, role.RadioButton, role.ComboBox, role.EditableText, role.Slider, role.SpinBox,
+                  role.PageTab, role.List, role.ListItem, role.MenuItem, role.Link, role.Dialog}
+        found, pending = [], [root]
+        while pending:
+            item = pending.pop()
+            if not item.isVisible():
+                continue
+            pending.extend(item.childItems())
+            interface = QAccessible.queryAccessibleInterface(item)
+            if interface is None or not interface.isValid():
+                continue
+            if (interface.role() in spoken or item.property("activeFocusOnTab")) and not interface.text(QAccessible.Text.Name).strip():
+                parents, parent = [], item
+                while parent is not None and len(parents) < 5:
+                    parents.append(parent.metaObject().className().split("_QML")[0])
+                    parent = parent.parentItem()
+                found.append(" < ".join(parents))
+        return found
+
+    def test_13_every_control_has_a_name_for_screen_readers(self):
+        for page in (item["id"] for group in application.navigation() for item in group["items"]):
+            with self.subTest(page):
+                self.app.navigate(page)
+                self.spin(.15)
+                self.assertEqual(self.unnamed(self.window.contentItem()), [])
+
+    def test_14_every_control_in_a_sheet_has_a_name(self):
+        for group in application.navigation():  # a page's sheets exist once it has been visited
+            for item in group["items"]:
+                self.app.navigate(item["id"])
+                self.spin(.05)
+        sheets, pending, seen = [], [self.window], []
+        while pending:
+            entry = pending.pop()
+            if entry in seen:
+                continue
+            seen.append(entry)
+            if entry.metaObject().indexOfProperty("preferredWidth") >= 0 and entry.metaObject().indexOfProperty("closePolicy") >= 0:
+                sheets.append(entry)
+            pending.extend(entry.children())
+            pending.extend(entry.childItems() if hasattr(entry, "childItems") else [])
+            if entry is self.window:
+                pending.append(self.window.contentItem())
+        opened = 0
+        for sheet in sheets:
+            # These show one item or question and have no title until they are given one; test_06 leaves an answered question.
+            if not sheet.property("title") or sheet.metaObject().className().startswith("Questions"):
+                continue
+            with self.subTest(sheet.property("title")):
+                if sheet.property("parent").window() is None:  # nested in a sheet that has never been opened
+                    sheet.setProperty("parent", next(s.property("parent") for s in sheets if s.property("parent").window()))
+                QMetaObject.invokeMethod(sheet, "open")
+                content = sheet.property("contentItem")
+                self.spin(2, content.isVisible)
+                self.spin(.1)
+                self.assertTrue(content.isVisible())
+                self.assertEqual(self.unnamed(content.parentItem()), [])
+                opened += 1
+                QMetaObject.invokeMethod(sheet, "close")
+                self.spin(.1)
+        self.assertGreater(opened, 12)
+        self.messages.clear()
 
 
 if __name__ == "__main__":

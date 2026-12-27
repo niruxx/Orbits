@@ -43,6 +43,7 @@ FocusScope {
                 Layout.fillHeight: true
                 CardGrid {
                     id: grid
+                    name: page.themes.title
                     property string mark
                     anchors { fill: parent; rightMargin: -gutter }
                     focus: true

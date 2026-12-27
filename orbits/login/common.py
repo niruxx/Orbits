@@ -130,9 +130,10 @@ def sandboxed_preview(command, *, overlays=()):
         raise RuntimeError("Install bubblewrap to preview login themes safely")
     runtime = os.environ.get("XDG_RUNTIME_DIR", "")
     display = os.environ.get("WAYLAND_DISPLAY", "")
-    argv = ["bwrap", "--ro-bind", "/", "/", "--dev-bind", "/dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
-            "--tmpfs", "/home", "--tmpfs", "/root", "--tmpfs", "/run/user", "--dir", str(Path.home()),
-            "--unshare-net", "--unshare-pid", "--unshare-ipc", "--die-with-parent", "--new-session"]
+    # Replaced by empty folders. The home folder is not always below /home.
+    private = [Path("/tmp"), Path("/home"), Path("/root"), Path("/run/user"), Path.home()]
+    argv = ["bwrap", "--ro-bind", "/", "/", "--dev-bind", "/dev", "/dev", "--proc", "/proc",
+            *(part for folder in private for part in ("--tmpfs", str(folder))), "--unshare-net", "--unshare-pid", "--unshare-ipc", "--die-with-parent", "--new-session"]
     if runtime and display:
         socket = display if display.startswith("/") else os.path.join(runtime, display)
         argv += ["--dir", runtime, "--bind", socket, socket]
@@ -144,7 +145,8 @@ def sandboxed_preview(command, *, overlays=()):
     rebuilt = set()
     for source, destination in overlays:
         parent = os.path.dirname(destination)
-        if not os.path.exists(destination) and parent not in rebuilt:
+        hidden = any(Path(destination).is_relative_to(folder) for folder in private)
+        if not hidden and not os.path.exists(destination) and parent not in rebuilt:
             # The mount point is missing on a read-only tree: rebuild its folder entry by entry.
             rebuilt.add(parent)
             argv += ["--tmpfs", parent]

@@ -20,7 +20,7 @@ Sheet {
         SettingRow { visible: sheet.config.mode === "library"; label: App.tr("Collection"); DropDown { name: App.tr("Collection"); options: [{value: "", label: App.tr("Everything")}].concat(App.libraryPage.collections.map(c => ({value: c, label: c}))); value: sheet.config.collection; onPicked: v => sheet.put("collection", v) } }
         SettingRow { visible: sheet.config.mode === "library"; label: App.tr("Favorites only"); Flip { key: "favorites"; name: App.tr("Favorites only") } }
         SettingRow { visible: sheet.config.mode === "source"; label: App.tr("Source"); DropDown { name: App.tr("Source"); options: App.tools.sources; value: sheet.config.source; onPicked: v => sheet.put("source", v) } }
-        SettingRow { visible: sheet.config.mode === "source"; label: App.tr("Search for"); TextBox { text: sheet.config.query ?? ""; placeholderText: App.tr("Anything"); onTextEdited: sheet.put("query", text) } }
+        SettingRow { visible: sheet.config.mode === "source"; label: App.tr("Search for"); TextBox { name: App.tr("Search for"); text: sheet.config.query ?? ""; placeholderText: App.tr("Anything"); onTextEdited: sheet.put("query", text) } }
     }
     Section {
         Layout.fillWidth: true
