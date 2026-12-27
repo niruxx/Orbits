@@ -193,6 +193,12 @@ class OfflineTests(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError):
                 offline.cached_json(tmp,'key',Mock(side_effect=urllib.error.HTTPError('url',403,'denied',{},None)),ttl=0)
 
+    def test_broken_service_is_not_reported_as_being_offline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for error, text in ((urllib.error.HTTPError('url',503,'down',{},None),'HTTP 503'),(urllib.error.URLError('x'),'You are offline')):
+                with self.subTest(text), self.assertRaisesRegex(offline.OfflineError,text):
+                    offline.cached_json(tmp,'key',Mock(side_effect=error),ttl=0)
+
     def test_corrupt_cache_is_replaced_after_successful_fetch(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/(hashlib.sha256(b'key').hexdigest()+'.json')

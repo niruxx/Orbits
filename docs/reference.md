@@ -123,7 +123,8 @@ to the next wallpaper. It uses a window rather than depending on a tray implemen
 ## Desktop support and translations
 
 - **KDE Plasma 6** uses Plasma's own tools for wallpapers, color schemes, accents, Plasma themes, Global Themes, icons,
-  pointers and fonts. The lock screen has its own page. The login screen is edited through SDDM or Plasma Login Manager.
+  pointers and fonts. Window decorations, desktop effects, KWin scripts, task switchers, splash screens, widgets and wallpaper
+  plugins can be installed from the KDE Store too. Most of these contain code, so Orbits asks before each install. The lock screen has its own page. The login screen is edited through SDDM or Plasma Login Manager.
 - **niri and Hyprland** use a running `swww` or `hyprpaper` for wallpapers and shared GNOME application settings for
   themes and fonts. App Colors can color Qt apps through `qt6ct`.
 - **Budgie** uses shared GNOME desktop settings for wallpaper, GTK themes, icons, cursors, and fonts.
@@ -140,7 +141,7 @@ session locker uses them. Shell themes require GNOME Shell. Login-screen edits r
 When a Look includes a wallpaper or Shell theme that the session cannot apply, Orbits reports it
 and applies the supported parts of the Look.
 
-The UI uses gettext, with an initial Spanish catalogue and English fallback. See
+The UI uses gettext, with a complete Spanish catalogue and English fallback. See
 [po/README.md](../po/README.md) for translation instructions. Icon buttons have descriptive tooltips;
 search results and wallpaper, font, theme and Look grids support keyboard activation. Live screen
 reader behavior and desktop-specific settings still need testing on real installations.

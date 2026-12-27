@@ -11,5 +11,5 @@ It extracts strings from Python and QML, then merges them into every catalogue.
 Add a language to LINGUAS, create its .po file with msginit, and merge updates with
 msgmerge. Validate with `msgfmt --check`. Meson compiles and installs catalogues;
 install.sh installs Spanish when msgfmt is available. ORBITS_LOCALEDIR can select
-a compiled catalogue directory during development. The Spanish catalogue is an
-initial translation, with English fallback for untranslated messages.
+a compiled catalogue directory during development. The Spanish catalogue is
+complete; other gaps fall back to English.

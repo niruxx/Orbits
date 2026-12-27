@@ -145,11 +145,11 @@ def _cached(name, make):
 
 
 def trimmed(data):
-    """Drop fully transparent bands that some stores add to make previews square."""
+    """Drop transparent bands, with their blended edge, that some stores add to make previews square."""
     from io import BytesIO
     from PIL import Image
     with Image.open(BytesIO(data)) as image:  # our own sanitized PNG
-        box = image.getchannel("A").getbbox() if image.mode == "RGBA" else None
+        box = image.getchannel("A").point(lambda a: 255 if a > 250 else 0).getbbox() if image.mode == "RGBA" else None
         if not box or box == (0, 0, *image.size) or (box[2] - box[0]) * (box[3] - box[1]) < image.width * image.height * .3:
             return data
         output = BytesIO()

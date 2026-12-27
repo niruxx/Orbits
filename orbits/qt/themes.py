@@ -475,7 +475,7 @@ class ThemePage(Controller):
             if any(t.name == theme.name for t in themes.installed(kid)):
                 return
             if themes.current(kid) == theme.name and kid != "plymouth":
-                getattr(themes.apply, "__wrapped__", themes.apply)(kid, self.kind.default)
+                getattr(themes.apply, "__wrapped__", themes.apply)(kid, themes.fallback(kid))
             if kid == "gtk" and themes.libadwaita_state()[0] == theme.name:
                 getattr(themes.remove_libadwaita, "__wrapped__", themes.remove_libadwaita)()
             self.manager.forget(theme.name)

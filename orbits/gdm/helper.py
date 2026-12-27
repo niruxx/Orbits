@@ -595,6 +595,8 @@ def validate_theme_file(path, relative, kind):
     text_name = name.startswith(('readme', 'license', 'copying', 'authors', 'ofl', 'changelog', 'copyright')) or name in {'gtkrc', 'metadata', 'theme.txt', 'theme.conf', '.orbits.json'}
     if kind == 'plasma-themes' and name in {'colors', 'plasmarc'}:
         text_name = True
+    if kind == 'plasma-decorations' and re.fullmatch(r'[\w .()+-]+rc', name):
+        text_name = True
     # Cursor files normally have no extension; identify their binary signature.
     if suffix not in TEXT_SUFFIXES | BINARY_SUFFIXES and not text_name and not header.startswith(b'Xcur'):
         raise ValueError(f'Unsupported theme asset type: {relative}')
@@ -919,8 +921,15 @@ def cmd_plymouth_set(name):
     dest = _theme_dest("plymouth", name)
     if not os.path.isdir(dest) or not any(f.endswith(".plymouth") for f in os.listdir(dest)):
         raise FileNotFoundError(f"boot splash {name!r} is not installed")
+    previous = plymouth_default()
     subprocess.run(["plymouth-set-default-theme", name], check=True)
-    rebuild_initramfs()
+    try:
+        rebuild_initramfs()
+    except (RuntimeError, OSError, subprocess.SubprocessError):
+        # The boot image still holds the previous splash, so keep the setting in step with it.
+        if previous and previous != name:
+            subprocess.run(["plymouth-set-default-theme", previous], check=False)
+        raise
     log(f"boot splash set to {name}")
 
 

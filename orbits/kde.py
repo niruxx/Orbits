@@ -317,9 +317,32 @@ def apply_icon_theme(name):
         write("kdeglobals", "Icons", "Theme", name)
 
 
+def cursor_link(name):
+    """(link, theme) for a cursor theme in the user's data folder, where Plasma's cursor tool may not look."""
+    return Path.home() / ".icons" / name, data_home() / "icons" / name
+
+
+def _expose_cursor(name):
+    link, theme = cursor_link(name)
+    if not (theme / "cursors").is_dir() or link.exists():
+        return
+    if link.is_symlink():  # left behind by a removed theme
+        link.unlink()
+    link.parent.mkdir(exist_ok=True)
+    link.symlink_to(theme)
+
+
+def forget_cursor(name):
+    """Remove the link made for a theme that is being uninstalled, and nothing else."""
+    link, theme = cursor_link(name)
+    if link.is_symlink() and Path(os.readlink(link)) == theme:
+        link.unlink()
+
+
 def apply_cursor(name, size=None):
     if not NAME_RE.fullmatch(name):
         raise ValueError("Invalid cursor theme name")
+    _expose_cursor(name)
     argv = ["plasma-apply-cursortheme", *(["--size", str(int(size))] if size else []), "--", name]
     _run(argv)
 

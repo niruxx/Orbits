@@ -102,6 +102,30 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(self.run.call_count, 1)
         self.assertEqual(self.run.call_args.args[0][-1], "one")
 
+    def test_user_cursor_themes_are_visible_to_plasma(self):
+        theme = self.root / "data/icons/Mine"
+        (theme / "cursors").mkdir(parents=True)
+        link = self.root / "home/.icons/Mine"
+        (self.root / "home").mkdir()
+        with patch.object(kde.Path, "home", return_value=self.root / "home"):
+            kde.apply_cursor("Mine")
+            self.assertEqual(link.resolve(), theme.resolve())
+            kde.apply_cursor("Mine")  # already linked
+            kde.apply_cursor("breeze_cursors")  # a system theme needs no link
+            self.assertEqual([p.name for p in link.parent.iterdir()], ["Mine"])
+            kde.forget_cursor("Mine")
+            self.assertFalse(link.is_symlink())
+            link.mkdir()  # the user's own folder is never replaced or removed
+            kde.apply_cursor("Mine")
+            kde.forget_cursor("Mine")
+            self.assertTrue(link.is_dir() and not link.is_symlink())
+
+    def test_removed_themes_fall_back_to_plasmas_own(self):
+        from orbits import themes
+        self.assertEqual([themes.fallback(k) for k in ("gtk", "icons", "cursors")], ["Breeze", "breeze", "breeze_cursors"])
+        with patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": "GNOME"}):
+            self.assertEqual(themes.fallback("cursors"), "Adwaita")
+
     def test_spanning_is_refused(self):
         with self.assertRaises(ValueError):
             kde.set_wallpaper("/tmp/x.png", "spanned")

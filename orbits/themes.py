@@ -516,6 +516,16 @@ class _ShellThemeState:
         pass
 
 
+def fallback(kind_id):
+    """The theme to use when the current one is removed: Plasma ships its own GTK, icon and cursor themes."""
+    from orbits.desktop import detect
+    key = {"gtk": "gtk-theme", "icons": "icon-theme", "cursors": "cursor-theme"}.get(kind_id)
+    if key and detect() == "kde":
+        from orbits.kde import KdeInterface
+        return KdeInterface.defaults[key]
+    return KINDS[kind_id].default
+
+
 @reversible("Default theme restored", extra=lambda kind_id:_ShellThemeState() if kind_id=='shell' else None)
 def restore_default(kind_id):
     """Clear the selected user theme setting and Orbits' GTK4 link override."""
@@ -700,7 +710,7 @@ def gtk_colors(theme_dir: Path):
     colors = []
     for key in ("theme_bg_color", "window_bg_color", "theme_base_color", "theme_selected_bg_color",
                 "accent_bg_color", "theme_fg_color", "headerbar_bg_color"):
-        m = re.search(rf"@define-color\s+{key}\s+(#[0-9a-fA-F]{{3,8}}|rgba?\([^)]*\))", css)
+        m = re.search(rf"@define-color\s+{key}(?:_breeze)?\s+(#[0-9a-fA-F]{{3,8}}|rgba?\([^)]*\))", css)
         if m and m.group(1) not in colors:
             colors.append(m.group(1))
     return colors[:5]
@@ -1035,10 +1045,13 @@ class ThemeManager(GObject.Object):
             if name in active(kind.id):
                 getattr(switch, "__wrapped__", switch)(kind.id,name,False)
         elif name in active(kind.id) and kind.default and kind.id!='plymouth':
-            getattr(apply, "__wrapped__", apply)(kind.id,kind.default)
+            getattr(apply, "__wrapped__", apply)(kind.id,fallback(kind.id))
         if kind.id=='gtk' and libadwaita_state()[0]==name:
             getattr(remove_libadwaita, "__wrapped__", remove_libadwaita)()
         shutil.rmtree(directory)
+        if kind.id=='cursors':
+            from orbits.kde import forget_cursor
+            forget_cursor(name)
         if not any(theme.name == name for theme in installed(kind.id)):
             self.forget(name)
         self.refresh()

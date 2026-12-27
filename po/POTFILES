@@ -127,6 +127,7 @@ orbits/qml/Orbits/UI/Section.qml
 orbits/qml/Orbits/UI/Segmented.qml
 orbits/qml/Orbits/UI/SettingRow.qml
 orbits/qml/Orbits/UI/Sheet.qml
+orbits/qml/Orbits/UI/SmoothWheel.qml
 orbits/qml/Orbits/UI/Spinner.qml
 orbits/qml/Orbits/UI/SpinPart.qml
 orbits/qml/Orbits/UI/Spin.qml
@@ -138,6 +139,9 @@ orbits/qml/Orbits/UI/Thumb.qml
 orbits/qml/Orbits/UI/Tip.qml
 orbits/qml/Orbits/UI/Toggle.qml
 orbits/qml/Orbits/UI/Txt.qml
+orbits/qml/Orbits/UI/WindowButtons.qml
+orbits/qml/Orbits/UI/WindowDrag.qml
+orbits/qml/Orbits/UI/WindowEdges.qml
 orbits/qml/pages/AboutSheet.qml
 orbits/qml/pages/ApplyLookSheet.qml
 orbits/qml/pages/BootPage.qml
@@ -154,7 +158,6 @@ orbits/qml/pages/FontCompare.qml
 orbits/qml/pages/FontInspector.qml
 orbits/qml/pages/FontRules.qml
 orbits/qml/pages/FontsPage.qml
-orbits/qml/pages/GlobalThemesPage.qml
 orbits/qml/pages/Hero.qml
 orbits/qml/pages/HomePage.qml
 orbits/qml/pages/HomeSection.qml
@@ -167,6 +170,7 @@ orbits/qml/pages/LoginPreview.qml
 orbits/qml/pages/LookGallery.qml
 orbits/qml/pages/LookSchedule.qml
 orbits/qml/pages/LooksPage.qml
+orbits/qml/pages/OrbitArt.qml
 orbits/qml/pages/PackageCard.qml
 orbits/qml/pages/Questions.qml
 orbits/qml/pages/RotationSheet.qml
@@ -181,4 +185,3 @@ orbits/qml/pages/ThemesPage.qml
 orbits/qml/pages/Toasts.qml
 orbits/qml/pages/UpdatesPage.qml
 orbits/qml/pages/Welcome.qml
-orbits/qml/Orbits/UI/WindowButtons.qml

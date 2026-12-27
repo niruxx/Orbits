@@ -37,11 +37,30 @@ builds without GLib. Post results with `priority=GLib.PRIORITY_DEFAULT`: at idle
 existing QML property such as `state`, `font` or `enabled`, and do not start a property name with `on`.
 
 **Untrusted content.** QML never opens a downloaded file. The `Preview` type passes images and fonts through the isolated workers and
-returns a clean PNG. Saved API keys reach QML only as "saved" or "not saved". Global Themes and SDDM themes contain code, so
-Orbits lists the installed ones and never downloads them.
+returns a clean PNG. Saved API keys reach QML only as "saved" or "not saved". SDDM themes contain code, so Orbits
+lists the installed ones and never downloads them.
+
+**Plasma add-ons.** `orbits/plasma_addons.py` covers Global Themes, window decorations, KWin effects and scripts, task switchers,
+splash screens, widgets and wallpaper plugins. All but window decorations contain code: `ThemeManager.install` refuses them
+without `consent=True`, which the interface passes only after the user agrees. Compiled programs and links are rejected.
 
 **Forms.** Login, lock screen and settings pages are described as data (`row`, `section`) by their backend and drawn by `FormView`.
 A new option needs no QML.
+
+### Interface conventions
+
+- **Title bar:** there is no separate bar. `Main.qml` makes the window frameless and overlays `WindowButtons`. `PageHeader`
+  reserves space for them through `Theme.controlsInset`, and `WindowDrag` fills its empty space. In windows under 760 px,
+  a slim row holds the menu and the buttons instead.
+- **Button order:** `window_buttons()` in `orbits/qt/app.py` reads the KDE or GNOME setting once per launch.
+- **Scrolling pages:** `PageScroll` pins its `PageHeader` automatically. Pages whose header is inside a `ListView` set
+  `pin: list` themselves and need `z` on the list header (`HomePage`, `FontsPage`).
+- **Header wrapping:** `squeeze` is how far a stretching search field may shrink before the controls wrap.
+- **Sidebar collapse:** the page takes its final width at once and then slides. Do not bind its width to the animated
+  sidebar width; that rearranges the card grid every frame and makes it stutter.
+- **Hover colors:** fade from `Theme.clear(color)`, not `"transparent"`, which passes through gray.
+- **Durations:** use `Theme.fast`, `Theme.normal` and `Theme.slow`; they become 0 when "Reduce motion" is on.
+- **New shared components** must be listed in `orbits/qml/Orbits/UI/qmldir`; a test checks this.
 
 ### Tests
 
@@ -49,10 +68,56 @@ A new option needs no QML.
 tests/run.sh                          # everything, in an isolated profile
 ```
 
+Inside a Flatpak editor, PySide6 is missing: prefix the command with `flatpak-spawn --host --directory=<repo>`.
 `tests/test_qt.py` opens every page without a network and fails on any QML warning. It is skipped when PySide6 is missing.
 
 ### Removing the GTK interface
 
-[FEATURE_PARITY.md](FEATURE_PARITY.md) lists what still needs a check on a real system. Remove `orbits/ui/`,
+[The roadmap](roadmap.md#qt-interface) lists what still needs a check. Remove `orbits/ui/`,
 `orbits/application.py`, `net.cached_texture` and the GTK 4 and libadwaita dependencies once those checks are done.
 `orbits/looks.py` still uses Pango to describe fonts.
+
+## Where the work stands
+
+Written on 27 December 2026 for whoever continues on the `qt6-migration` branch. Open items are in
+[the roadmap](roadmap.md); this section covers what is already done, so it is not repeated.
+
+### Checked and working
+
+Most of these ran in throwaway containers with a real systemd, logind and polkit, and a headless desktop driven by a
+synthetic pointer. They were not run on physical machines.
+
+| Area | Result |
+| --- | --- |
+| GNOME Shell 51.2 | Header and sidebar dragging, resizing, double-click to maximize, button layout, file drops on Library and My Fonts, wallpaper with undo, time-of-day slideshow, per-monitor wallpaper, Shell theme, search provider |
+| X11 with Openbox | Dragging, resizing, maximizing, minimizing, file drop |
+| Plasma, nested Wayland session | Wallpapers, lock screen, rotation, themes, all Plasma add-ons, Looks, fonts, downloads |
+| systemd timers | A scheduled Look and a wallpaper rotation both fired |
+| For all users | Icon theme and font, install and remove |
+| Login screens | GDM and SDDM, apply and reset |
+| Boot splash | Set with mkinitcpio, dracut and Debian's `update-initramfs`; the theme is in the new image |
+| GRUB and rEFInd | Install, apply, default, remove. `grub.cfg` passes `grub-script-check`, but `grub-probe` was a stub and the boot files were made up |
+| Packages | Arch, Debian trixie and Fedora 44: built, installed, `orbits --help` runs |
+| GDM theme, minisign, root permission and HEIF tests | Pass where their tools are installed; skipped elsewhere |
+
+### Not finished
+
+A last round was interrupted and gave no results: accessible names on GNOME, the GTK interface on GNOME, and Sway with
+a virtual pointer. The GDM greeter preview and Plasma Login Manager were next and had not been started.
+
+### Fixed along the way
+
+- A failed initramfs rebuild now puts the previous boot splash back.
+- systemd units accept installation paths with spaces and `%`.
+- Removing an active GTK, icon or cursor theme on Plasma returns to Plasma's own default. Cursor themes are linked into `~/.icons`.
+- Openverse requests stay within its page limit, and an HTTP 5xx error says the service is unavailable.
+- The unused `TopBar.qml` is gone.
+
+### Traps when testing
+
+- GNOME maximizes large new windows by itself. Wait until the window is floating before testing a drag or resize.
+- `Main.overview.hide()` is ignored while the start-up animation runs. Leave the overview before sending pointer input.
+- A new synthetic pointer reaches the window late; move it and wait a second before the first press.
+- Qt reads dropped files through the document portal, which needs `/dev/fuse`. Without it the drop arrives with no files.
+- A container needs `/run/lock` for the privileged helper.
+- Rotation timers can fire up to a minute late, systemd's default accuracy. Wait at least 140 seconds.

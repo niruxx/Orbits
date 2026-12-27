@@ -81,7 +81,7 @@ Orbits validates assets, isolates supported parsers and previews with bubblewrap
 ## 📚 More documentation
 
 - [Orbits reference](docs/reference.md) covers shortcuts, feature settings, file locations, security, and tests.
-- [Migration notes](MIGRATION.md) explain the Qt interface, and [feature parity](FEATURE_PARITY.md) lists what has been verified.
+- [Migration notes](MIGRATION.md) explain the Qt interface.
 - [Packaging guide](packaging/README.md) covers local builds and release artifacts.
 - [Translation guide](po/README.md) explains how to contribute translations.
 - [Roadmap](roadmap.md) tracks planned work.

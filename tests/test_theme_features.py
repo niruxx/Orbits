@@ -253,6 +253,16 @@ class PreviewTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'bubblewrap'):
                 self.helper.plymouth_preview_command('Example',':0','auth','conf')
 
+    def test_failed_initramfs_rebuild_restores_previous_splash(self):
+        h=self.helper; theme=self.root/'plymouth'/'Example'; theme.mkdir(parents=True)
+        (theme/'Example.plymouth').write_text('[Plymouth Theme]\nName=Example\n')
+        h.THEME_BASES['plymouth']=str(theme.parent); calls=[]
+        def run(command,**kwargs):
+            calls.append(command[1:]); return types.SimpleNamespace(returncode=0,stdout='bgrt\n',stderr='')
+        with patch.object(h.subprocess,'run',side_effect=run), patch.object(h,'rebuild_initramfs',side_effect=RuntimeError('no space')):
+            with self.assertRaisesRegex(RuntimeError,'no space'): h.cmd_plymouth_set('Example')
+        self.assertEqual(calls,[[],['Example'],['bgrt']])
+
     def test_preview_temporary_config_and_auth_are_removed(self):
         h=self.helper
         theme=self.root/'themes/Example';theme.mkdir(parents=True)

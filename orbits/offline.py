@@ -43,6 +43,8 @@ def cached_json(directory, key, fetch, offline=False, ttl=900):
         if isinstance(error, urllib.error.HTTPError) and error.code < 500:
             raise
         if cached is None:
+            if isinstance(error, urllib.error.HTTPError):
+                raise OfflineError(f'This service is not available right now (HTTP {error.code}). Try again later.') from error
             raise OfflineError('You are offline. Connect to load this catalogue for the first time.') from error
         _status.cached = True
         return cached['data']

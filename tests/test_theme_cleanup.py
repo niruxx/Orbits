@@ -52,7 +52,7 @@ class ThemeCleanupTests(unittest.TestCase):
         self.assertFalse((self.kind.user_dir/'Dark').exists())
         self.assertEqual(self.manager.items[self.item.key]['names'],['Light'])
         self.assertTrue(all(path.exists() for path in self.artifacts))
-        themes.apply.assert_called_once_with('gtk',self.kind.default)
+        themes.apply.assert_called_once_with('gtk',themes.fallback('gtk'))
         themes.remove_libadwaita.assert_called_once()
         self.manager.uninstall_user('Light')
         self.assertFalse((self.kind.user_dir/'Light').exists())

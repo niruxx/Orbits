@@ -198,7 +198,7 @@ class ThemeActions:
                         remaining = any(t.name == theme.name for t in themes.installed(self.kind.id))
                         if not remaining:
                             if themes.current(self.kind.id)==theme.name and self.kind.id!='plymouth':
-                                getattr(themes.apply,'__wrapped__',themes.apply)(self.kind.id,self.kind.default)
+                                getattr(themes.apply,'__wrapped__',themes.apply)(self.kind.id,themes.fallback(self.kind.id))
                             if self.kind.id=='gtk' and themes.libadwaita_state()[0]==theme.name:
                                 getattr(themes.remove_libadwaita,'__wrapped__',themes.remove_libadwaita)()
                             self.manager.forget(theme.name)

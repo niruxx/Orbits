@@ -68,6 +68,12 @@ class HelperTests(unittest.TestCase):
         from PIL import Image
         with Image.open(BytesIO(core.trimmed(png((100, 100), (0, 20, 100, 80))))) as image:
             self.assertEqual(image.size, (100, 60))
+        with Image.open(BytesIO(png((100, 100), (0, 20, 100, 80)))) as blended:
+            blended.paste((10, 200, 10, 120), (0, 19, 100, 20))
+            output = BytesIO()
+            blended.save(output, "PNG")
+        with Image.open(BytesIO(core.trimmed(output.getvalue()))) as image:
+            self.assertEqual(image.size, (100, 60))
         small = png((100, 100), (40, 40, 60, 60))
         self.assertEqual(core.trimmed(small), small)
 
@@ -297,6 +303,25 @@ class InterfaceTests(unittest.TestCase):
         self.assertEqual(header.mapToScene(QPointF(0, 0)).y(), top)
         scroll.setProperty("contentY", 0)
         self.assertEqual(self.warnings(), [])
+
+    def test_11_addons_with_code_install_only_after_the_user_agrees(self):
+        from orbits import themes
+        for kind in (k for k in themes.ADDON_KINDS if themes.KINDS[k].code):
+            page = self.app.themePage(kind)
+            with self.subTest(kind), patch.object(self.app, "ask") as ask, patch.object(page.manager, "install") as install:
+                page.installFile(QUrl.fromLocalFile("/tmp/example.zip").toString())
+                ask.assert_called_once()
+                install.assert_not_called()
+                ask.call_args.args[3]("ok")
+                self.assertIs(install.call_args.kwargs["consent"], True)
+
+    def test_12_dismissing_a_question_never_counts_as_agreeing(self):
+        answers = []
+        self.app.ask("Install?", "Contains code", [("ok", "Install", "primary")], answers.append)
+        self.spin(.3)
+        self.key(Qt.Key.Key_Escape)
+        self.spin(.3)
+        self.assertEqual(answers, [])
 
 
 if __name__ == "__main__":

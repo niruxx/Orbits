@@ -47,7 +47,7 @@ class OpenverseSource(Source):
 
     def fetch(self, query, sort, category, page):
         data = get_json("https://api.openverse.org/v1/images/", {
-            "q": query or "landscape", "page": page, "page_size": 24, "mature": "false"})
+            "q": query or "landscape", "page": page, "page_size": 20, "mature": "false"})
         items = []
         for rec in data.get("results", []):
             url = rec.get("url", "")

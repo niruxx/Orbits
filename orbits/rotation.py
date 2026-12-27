@@ -22,11 +22,19 @@ def unit_quote(value):
     return '"' + str(value).replace('\\', '\\\\').replace('"', '\\"').replace('%', '%%').replace('\n', '\\n') + '"'
 
 
+def unit_path(value):
+    """A path for WorkingDirectory=, which systemd reads literally: quotes would become part of the path."""
+    value = str(value)
+    if '\n' in value or value.endswith('\\'):
+        raise ValueError("Orbits is in a folder whose name systemd cannot use")
+    return value.replace('%', '%%')
+
+
 def unit_contents(config, python=None, root=None):
     config = validate_config(config)
     root = root or Path(__file__).resolve().parent.parent
     service = ("[Unit]\nDescription=Orbits wallpaper rotation\n\n[Service]\nType=oneshot\n"
-               f"WorkingDirectory={unit_quote(root)}\n"
+               f"WorkingDirectory={unit_path(root)}\n"
                f"ExecStart={unit_quote(python or sys.executable)} -m orbits.rotation\n")
     schedule = "OnCalendar=daily\nPersistent=true" if config.get("daily") else \
         f"OnStartupSec=1min\nOnUnitActiveSec={config['minutes']}min"

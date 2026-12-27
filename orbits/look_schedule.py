@@ -56,10 +56,10 @@ def selection_key(config,now=None):
 
 
 def unit_contents(python=None,root=None):
-    from orbits.rotation import unit_quote
+    from orbits.rotation import unit_path, unit_quote
     root=root or Path(__file__).resolve().parent.parent
     service=("[Unit]\nDescription=Apply the scheduled Orbits Look\n\n[Service]\nType=oneshot\n"
-             f"WorkingDirectory={unit_quote(root)}\nExecStart={unit_quote(python or sys.executable)} -m orbits.look_schedule\nTimeoutStartSec=5min\n")
+             f"WorkingDirectory={unit_path(root)}\nExecStart={unit_quote(python or sys.executable)} -m orbits.look_schedule\nTimeoutStartSec=5min\n")
     timer="[Unit]\nDescription=Check the Orbits Look schedule\n\n[Timer]\nOnStartupSec=20s\nOnCalendar=*-*-* *:*:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n"
     return service,timer
 

@@ -117,12 +117,31 @@ class ScheduleTests(unittest.TestCase):
     def test_timer_is_headless_and_handles_spaces_and_specifiers(self):
         service,timer = rotation.unit_contents({"minutes":15}, python="/tmp/a b/python", root="/tmp/100% Orbits")
         self.assertIn('ExecStart="/tmp/a b/python" -m orbits.rotation',service)
-        self.assertIn('WorkingDirectory="/tmp/100%% Orbits"',service)
+        self.assertIn('WorkingDirectory=/tmp/100%% Orbits\n',service)
         self.assertIn('OnUnitActiveSec=15min',timer)
         self.assertNotIn('OnCalendar',timer)
         _,timer = rotation.unit_contents({"daily":True})
         self.assertIn('OnCalendar=daily',timer)
         self.assertIn('Persistent=true',timer)
+
+    def test_systemd_accepts_the_generated_units(self):
+        import shutil, subprocess, sys
+        from orbits import look_schedule
+        if not shutil.which("systemd-analyze"):
+            self.skipTest("systemd-analyze is required")
+        with tempfile.TemporaryDirectory(prefix="orbits 100% ") as folder:
+            for name, (service, timer) in (("orbits-wallpaper", rotation.unit_contents({"minutes": 15}, root=folder)),
+                                           ("orbits-look", look_schedule.unit_contents(root=folder))):
+                paths = [Path(folder)/f"{name}.service", Path(folder)/f"{name}.timer"]
+                for path, text in zip(paths, (service, timer)):
+                    path.write_text(text)
+                result = subprocess.run(["systemd-analyze", "--user", "verify", *map(str, paths)], capture_output=True, text=True, timeout=30)
+                self.assertNotIn(name, result.stderr)
+
+    def test_folders_systemd_cannot_express_are_refused(self):
+        for root in ("/tmp/a\nExecStart=/bin/false", "/tmp/a\\"):
+            with self.assertRaises(ValueError):
+                rotation.unit_contents({"minutes": 15}, root=root)
 
     def test_rotation_config_rejects_invalid_intervals(self):
         for minutes in (0,-1,10081):
