@@ -99,6 +99,11 @@ class FontToolsTests(unittest.TestCase):
         self.assertEqual(second['family'], 'Second Collection Family')
         self.assertEqual(second['codepoints'], [66])
         self.assertEqual(second['face'], 1)
+        both=['Orbits Fixture', 'Second Collection Family']
+        self.assertEqual(first['families'], both)
+        self.assertEqual(font_tools.prepare_local([collection_path], self.root/'imported')['families'], both)
+        from orbits.fonts import families_in
+        self.assertEqual(families_in([collection_path]), both)
         self.assertTrue(render_font(collection_path, 'B', 24, face=1).startswith(b'\x89PNG'))
         with self.assertRaises(ValueError):font_tools.inspect_font(collection_path, 2)
 

@@ -1,10 +1,12 @@
+# Upstream writes pre-releases as 1.0.0rc1; the tilde sorts them before the final version.
+%global upstream 1.0.0rc1
 Name:           orbits
-Version:        0.3.0
+Version:        1.0.0~rc1
 Release:        1%{?dist}
 Summary:        Desktop appearance and login screen manager
 License:        GPL-3.0-or-later
 URL:            https://github.com/niruxx/Orbits
-Source0:        %{url}/releases/download/v%{version}/orbits-%{version}.tar.xz
+Source0:        %{url}/releases/download/v%{upstream}/orbits-%{upstream}.tar.xz
 BuildArch:      noarch
 BuildRequires:  meson ninja-build gettext python3-devel python3-gobject python3-pillow python3-fonttools
 BuildRequires:  python3-pyside6 qt6-qtdeclarative qt6-qtsvg
@@ -23,7 +25,7 @@ Discover wallpapers, fonts and themes, save desktop Looks and customize the
 login screen.
 
 %prep
-%autosetup
+%autosetup -n orbits-%{upstream}
 
 %build
 %meson
@@ -46,7 +48,6 @@ fi
 %dir %{_pkgdocdir}
 %license %{_pkgdocdir}/LICENSE
 %doc %{_pkgdocdir}/README.md
-%doc %{_pkgdocdir}/MIGRATION.md
 %{_bindir}/orbits
 %{_mandir}/man1/orbits.1*
 /usr/lib/orbits/
@@ -60,5 +61,8 @@ fi
 %dir %{_datadir}/gnome-shell/search-providers
 
 %changelog
+* Sun Dec 27 2026 Orbits maintainers <noreply@github.com> - 1.0.0~rc1-1
+- Package the first release candidate of Orbits 1.0.0.
+
 * Thu Nov 26 2026 Orbits maintainers <noreply@github.com> - 0.3.0-1
 - Package the Orbits 0.3.0 release.

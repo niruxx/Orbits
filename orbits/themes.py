@@ -659,7 +659,8 @@ def remove_libadwaita():
 def plymouth_status():
     """List of human-readable problems that would stop a boot splash from showing."""
     problems = []
-    if not shutil.which("plymouth-set-default-theme"):
+    from orbits.dependencies import which
+    if not which("plymouth-set-default-theme"):
         return ["Plymouth isn't installed"]
     try:
         cmdline = Path("/proc/cmdline").read_text().split()

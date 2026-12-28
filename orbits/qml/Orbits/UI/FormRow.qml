@@ -73,7 +73,7 @@ SettingRow {
             spacing: 8
             IconButton { visible: !!row.value; symbol: "close"; symbolSize: 16; text: App.tr("Clear"); onClicked: row.set("") }
             AppButton { visible: !row.spec.logo; text: App.tr("Library…"); onClicked: libraryPicker.open() }
-            AppButton { text: App.tr("Choose…"); onClicked: Pick.image(row.label, f => row.set(f)) }
+            AppButton { text: App.tr("Choose…"); onClicked: Pick.file(row.label, Pick.logoFilter, f => row.set(f)) }
             LibraryPicker { id: libraryPicker; onPicked: path => row.set(path) }
         }
     }

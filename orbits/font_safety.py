@@ -36,6 +36,9 @@ def inspect_font(path, face=0):
     for key in ('family', 'style', 'full_name', 'version', 'designer', 'license', 'license_url'):
         if not isinstance(result.get(key), str) or len(result[key]) > 12000:
             raise ValueError('Invalid font metadata string')
+    families = result.get('families')
+    if not isinstance(families, list) or not 1 <= len(families) <= 256 or any(not isinstance(n, str) or not n or len(n) > 200 for n in families):
+        raise ValueError('Invalid font families')
     points = result.get('codepoints')
     if not isinstance(points, list) or len(points) > 300000 or any(type(n) is not int or not 0 <= n <= 0x10ffff for n in points):
         raise ValueError('Invalid font codepoints')

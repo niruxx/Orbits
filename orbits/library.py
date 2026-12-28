@@ -2,6 +2,7 @@
 from orbits.undo import reversible, EntryState
 
 import json
+import logging
 import copy
 import fcntl
 import os
@@ -23,7 +24,8 @@ from orbits import net
 from orbits.config import BG_PROPERTIES_DIR, DATA_DIR, download_dir, settings
 from orbits.sources.base import Download, Item
 
-IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".jxl", ".heic", ".heif", ".svg", ".bmp", ".tif", ".tiff"}
+log = logging.getLogger(__name__)
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".jxl", ".heic", ".heif", ".bmp", ".tif", ".tiff"}  # no SVG: the isolated decoder reads pixels only
 ARCHIVE_SUFFIXES = (".zip", ".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2", ".tar.zst")
 MAX_UNPACKED = 1 << 30  # refuse archives that expand past 1 GiB
 LIBRARY_FILE = DATA_DIR / "library.json"
@@ -325,6 +327,8 @@ class Library(GObject.Object):
             unpack = tmp / "unpacked"
             unpack.mkdir()
             from orbits.safe_archive import is_archive
+            if name.lower().endswith((".svg", ".svgz")) or content_type.startswith("image/svg"):
+                raise RuntimeError("SVG wallpapers are not supported; choose a PNG or JPEG version")
             looks_image = _is_image(name) or content_type.startswith("image/")
             if not looks_image and (_is_archive(name) or is_archive(raw)):
                 _safe_extract(raw, unpack)
@@ -338,7 +342,7 @@ class Library(GObject.Object):
             if not variants:
                 raise RuntimeError("No images were found in this download")
             dest_dir.parent.mkdir(parents=True, exist_ok=True)
-            files = []
+            files, failure = [], None
             with tempfile.TemporaryDirectory(prefix=".orbits-wallpaper-", dir=dest_dir.parent) as staged:
                 staged = Path(staged)
                 tree = staged / "ready"
@@ -351,11 +355,22 @@ class Library(GObject.Object):
                         if src is None:
                             rec[kind] = None
                             continue
-                        normalized = normalize_images(src, staged / f'pixels-{i}-{kind}', scan=False)[0]
+                        try:
+                            normalized = normalize_images(src, staged / f'pixels-{i}-{kind}', scan=False)[0]
+                        except (RuntimeError, ValueError) as error:
+                            # One unreadable file must not block the other wallpapers of a pack. It is never installed.
+                            log.warning("Skipped %s: %s", src.name, error)
+                            failure, rec[kind] = error, None
+                            continue
                         name = f"{i:03d}-{kind}-{_slug(v['name'])}.png"
                         shutil.move(normalized, tree / name)
                         rec[kind] = str(dest_dir / name)
-                    files.append(rec)
+                    if rec["light"] is None and rec["dark"] is not None:
+                        rec["light"], rec["dark"] = rec["dark"], None
+                    if rec["light"]:
+                        files.append(rec)
+                if not files:
+                    raise failure
                 from orbits.integrity import record_tree
                 record_tree(tree)
                 backup = staged / "previous"

@@ -111,6 +111,10 @@ class AlternativesModeTests(HelperTestCase):
         link, name = H.ALTERNATIVES[0]
         subprocess.run([H.ALT_CMD, "--install", link, name, str(self.yaru), "10"], check=True)
 
+    def mode(self):
+        out = subprocess.run([H.ALT_CMD, "--query", "gdm-theme.gresource"], capture_output=True, text=True).stdout
+        return out.split("Status: ")[1].split()[0]
+
     def test_apply_registers_alternative_and_restore_switches_back(self):
         mode, link, _name = H.theme_location()
         self.assertEqual(mode, "alternatives")
@@ -134,6 +138,7 @@ class AlternativesModeTests(HelperTestCase):
         self.assertFalse(os.path.exists(H.OUR_DIR))
         out = subprocess.run([H.ALT_CMD, "--list", "gdm-theme.gresource"], capture_output=True, text=True).stdout
         self.assertNotIn(H.OUR_GRES, out)
+        self.assertEqual(self.mode(), "auto", "the system chose the theme before Orbits and must do so again")
 
     def test_restore_returns_to_users_manual_choice(self):
         other = self.tmp / "Other" / "gnome-shell-theme.gresource"
@@ -147,6 +152,7 @@ class AlternativesModeTests(HelperTestCase):
         self.assertIn("/* other */", css_of(H.OUR_GRES))
         H.restore_theme()
         self.assertEqual(os.path.realpath(link), str(other))
+        self.assertEqual(self.mode(), "manual")
 
 
 class ConfigTests(HelperTestCase):

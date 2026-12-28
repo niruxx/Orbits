@@ -151,6 +151,10 @@ generation, and Debian/Fedora packaging files are included. See
 [packaging/README.md](../packaging/README.md) for build and staging commands. Local builds do not
 publish a release or submit an AUR package.
 
+**System Check** lists what works on this system. **Install All** installs the missing packages it names through
+pacman, apt or dnf after a password prompt. It is unavailable on immutable systems. Orbits follows the desktop's
+light or dark style, and uses dark when the desktop states no preference.
+
 ## Requirements
 
 Python 3.11+, PySide6 (Qt 6.8 or newer, with Qt Quick and Qt SVG), PyGObject, GTK ≥ 4.14, libadwaita ≥ 1.7, GNOME desktop GSettings schemas,
@@ -359,8 +363,8 @@ and enabled state.
 Each managed font has a user-level enable switch, **Collections**, and **Font Details & Glyphs**.
 Details include searchable/paginated Unicode coverage, embedded license text, OpenType feature
 preview controls, and sliders for the variable axes actually present in the font. Axis selections
-can be applied to interface, document or monospace roles. TTC/OTC inspection currently shows the
-first face. Fontconfig rules hide disabled files, including an installed system copy, for your
+can be applied to interface, document or monospace roles. TTC/OTC collections list every
+family they contain, and details have a face selector. Fontconfig rules hide disabled files, including an installed system copy, for your
 user without deleting the files or disabling fonts for other users. Selecting a disabled font for
 a desktop role enables it again.
 
@@ -493,7 +497,7 @@ Installation downloads are limited to 512 MiB. Recognized ZIP/tar archives are
 checked before delivery: at most 10,000 entries and 1 GiB of declared expanded
 content; links, special files and encrypted ZIPs are rejected. Downloaded wallpaper
 images must fully decode as a supported single-frame raster image, with at most
-40 megapixels. SVG wallpaper downloads are rejected. These checks do not execute
+40 megapixels. SVG wallpapers are not supported; SVG files and unreadable images inside a pack are skipped. These checks do not execute
 wallpaper QML or installation scripts.
 
 Wallpaper installation, browsing images, local thumbnails, imported wallpaper
@@ -590,7 +594,8 @@ with `.minisig` appended to its path. Redirects do not change which host's keys 
 trusted. Signature verification runs on every use, including cached payloads;
 offline verification needs the cached signature for those exact bytes. Invalid or
 missing signatures for a pinned host block installation. Install `minisign` to
-use this feature.
+use this feature. Only Ed25519 keys and `.minisig` files are accepted. Minisign 2 creates
+another kind of key and `.minisig2` files unless it is run with `-E`; those are not supported.
 
 **Require Verified Publishers for New Installs** additionally rejects sources
 without a configured key. This is optional because most community stores do not
@@ -621,3 +626,15 @@ third-party files as root. Cache refresh remains in the user session or is handl
 lazily by the desktop. Applying an installed font/theme still allows the desktop
 to consume it with that component's privileges; Orbits cannot sandbox GNOME, GDM,
 Plymouth or other applications from inside this installer.
+
+## Known limitations
+
+- User undo lasts until Orbits closes and keeps the latest twenty changes. Undo for system changes keeps ten snapshots.
+- Older installs do not always record which cached files belong to them. Clear those archives with
+  **Downloads → Clear Finished**. Shared variant caches remain until the last installed copy is removed.
+- Cancelled downloads keep their partial data; choose Install again to resume.
+- Enabling or disabling fonts and other font preferences apply to the current user. Running applications may need a restart.
+- Applied desktop themes and fonts are loaded by the desktop, outside Orbits' isolation.
+- Per-monitor backgrounds must be applied again after the display layout changes.
+- GNOME Console has no interface for custom terminal colors.
+- Unsplash and Pexels are not offered, because their API guidelines exclude wallpaper applications.

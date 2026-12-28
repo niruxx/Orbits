@@ -46,6 +46,9 @@ elif cmd == "--remove":
     if alt["manual"] == path:
         alt["manual"] = None
     point(name)
+elif cmd == "--query":
+    print("Name: " + args[0])
+    print("Status: " + ("manual" if state[args[0]]["manual"] else "auto"))
 elif cmd == "--list":
     print("\n".join(state.get(args[0], {}).get("choices", {})))
 save()

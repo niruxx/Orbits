@@ -64,7 +64,7 @@ Use **Undo** when offered, or restore the snapshot saved before applying a Look.
 
 ### Can I still use the previous interface?
 
-Yes. Run `orbits --gtk`. Both interfaces share your library and settings. See the [migration notes](MIGRATION.md).
+Yes. Run `orbits --gtk`. Both interfaces share your library and settings, so you can switch at any time.
 
 ### Can I use Orbits offline?
 
@@ -76,14 +76,14 @@ A `.orbits` export can include its screenshot and wallpaper assets, including fr
 
 ### How does Orbits handle downloaded assets?
 
-Orbits validates assets, isolates supported parsers and previews with bubblewrap, and installs supported theme data without running downloaded installers. Optional ClamAV scanning and trusted-publisher verification are available in **Settings → Protection**. See the [security reference](docs/reference.md#security-and-malware-prevention) for details.
+Orbits validates assets, isolates supported parsers and previews with bubblewrap, and installs supported theme data without running downloaded installers. Optional ClamAV scanning and trusted-publisher verification are available in **Settings → Protection**. Publisher verification accepts Ed25519 Minisign keys and `.minisig` files only; with Minisign 2, publishers need to create their key with `minisign -G -E`. See the [security reference](docs/reference.md#security-and-malware-prevention) for details.
 
 ## 📚 More documentation
 
 - [Orbits reference](docs/reference.md) covers shortcuts, feature settings, file locations, security, and tests.
-- [Migration notes](MIGRATION.md) explain the Qt interface.
+- [Development notes](docs/development.md) explain the code layout, interface conventions, and testing.
 - [Packaging guide](packaging/README.md) covers local builds and release artifacts.
 - [Translation guide](po/README.md) explains how to contribute translations.
-- [Roadmap](roadmap.md) tracks planned work.
+- [Roadmap](roadmap.md) lists what still needs a real machine or a decision.
 
 Orbits is licensed under the [GNU General Public License](LICENSE).

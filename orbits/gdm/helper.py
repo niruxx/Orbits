@@ -265,12 +265,26 @@ def _alt(*args):
     subprocess.run([ALT_CMD, *args], check=True, stdout=subprocess.DEVNULL)
 
 
+def _automatic_marker():
+    return ALT_BASE_FILE + ".auto"
+
+
+def _record_alternative_mode(name):
+    """Remember whether update-alternatives was choosing the theme by itself, so a reset can hand it back."""
+    status = subprocess.run([ALT_CMD, "--query", name], capture_output=True, text=True).stdout
+    if re.search(r"^Status: auto$", status, re.M):
+        atomic_write(_automatic_marker(), b"")
+    elif os.path.exists(_automatic_marker()):
+        os.unlink(_automatic_marker())
+
+
 def _alternative_base(link, name):
     """The distribution theme our alternative is built on (whatever was selected before Orbits)."""
     current = os.path.realpath(link)
     if current != os.path.realpath(OUR_GRES) and os.path.exists(current):
         os.makedirs(OUR_DIR, exist_ok=True)
         atomic_write(ALT_BASE_FILE, current.encode())
+        _record_alternative_mode(name)
         return current
     try:
         with open(ALT_BASE_FILE) as f:
@@ -308,7 +322,7 @@ def restore_theme():
             except FileNotFoundError:
                 pass
             if os.path.realpath(path) == os.path.realpath(OUR_GRES):
-                if base and os.path.exists(base):
+                if base and os.path.exists(base) and not os.path.exists(_automatic_marker()):
                     _alt("--set", name, base)
                 else:
                     _alt("--auto", name)

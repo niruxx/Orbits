@@ -102,7 +102,7 @@ def _prepare_local(paths, destination):
     for path in candidates:
         validate_font(path)
     metadata = [inspect_font(path) for path in candidates]
-    families = list(dict.fromkeys(m["family"] for m in metadata))
+    families = list(dict.fromkeys(name for m in metadata for name in m["families"]))
     digest = hashlib.sha256()
     for path in sorted(candidates):
         digest.update(hashlib.sha256(path.read_bytes()).digest())

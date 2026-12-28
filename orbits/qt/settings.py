@@ -250,9 +250,12 @@ class SystemCheck(Form):
     def __init__(self, app):
         super().__init__(app)
         self._state, self.checks, self._error = "idle", [], ""
+        self._missing, self._installing = [], False
 
     state = Property(str, lambda self: self._state, notify=changed)
     error = Property(str, lambda self: self._error, notify=changed)
+    missing = Property("QStringList", lambda self: self._missing, notify=changed)
+    installing = Property(bool, lambda self: self._installing, notify=changed)
     problems = Property(int, lambda self: sum(not c.ok and c.level != "info" for c in self.checks), notify=changed)
 
     @Property("QVariantList", notify=changed)
@@ -265,14 +268,41 @@ class SystemCheck(Form):
 
     @Slot()
     def shown(self):
+        from orbits import dependencies
         from orbits.system import run_checks
         if self._state == "loading":
             return
         self._state = "loading"
         self.changed.emit()
 
-        def done(checks, error):
-            self.checks, self._error = checks or [], str(error or "")
+        def work():
+            checks = run_checks()
+            return checks, dependencies.missing(checks)
+
+        def done(result, error):
+            self.checks, self._missing = result or ([], [])
+            self._error = str(error or "")
             self._state = "error" if error else "ready"
             self.changed.emit()
-        net.run_async(run_checks, done)
+        net.run_async(work, done)
+
+    @Slot()
+    def installMissing(self):
+        from orbits import dependencies
+        names = list(self._missing)
+        if not names or self._installing:
+            return
+
+        def done(_result, error):
+            self._installing = False
+            self.changed.emit()
+            self.app.toast(str(error) if error else tr("Installed {names}").format(names=", ".join(names)), 6)
+            self.shown()
+
+        def go(_choice):
+            self._installing = True
+            self.changed.emit()
+            net.run_async(lambda: dependencies.install(names), done)
+        self.app.ask(tr("Install Missing Packages?"),
+                     tr("Your package manager will install: {names}. This requires your password.").format(names=", ".join(names)),
+                     [("ok", tr("Install"), "primary")], go)

@@ -1,3 +1,9 @@
+orbits (1.0.0~rc1-1) unstable; urgency=medium
+
+  * First release candidate of Orbits 1.0.0.
+
+ -- Orbits maintainers <noreply@github.com>  Sun, 27 Dec 2026 18:00:00 -0600
+
 orbits (0.3.0-1) unstable; urgency=medium
 
   * Initial Orbits package.

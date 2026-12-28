@@ -1,4 +1,5 @@
 """What this system supports: drives the System Check window and feature warnings."""
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -15,6 +16,7 @@ class Check:
     ok: bool
     detail: str = ""
     level: str = ""   # "" (ok/error by ok flag) or "info" for neutral facts
+    package: str = ""  # key in dependencies.PACKAGES that would satisfy a failed check
 
 
 def os_release():
@@ -57,6 +59,7 @@ def _mkinitcpio_hooks():
 
 
 def run_checks() -> list[Check]:
+    from orbits.dependencies import which
     from orbits.desktop import budgie_wayland, detect
     from orbits.gdm import helper
     from orbits.privileged import POLICY
@@ -72,7 +75,7 @@ def run_checks() -> list[Check]:
         checks.append(Check("General", "GNOME Shell", bool(shell), shell or "Version unavailable"))
     if desktop == "kde":
         missing = [t for t in ("plasma-apply-colorscheme", "plasma-apply-wallpaperimage", "plasma-apply-desktoptheme",
-                               "plasma-apply-cursortheme", "kwriteconfig6") if not shutil.which(t)]
+                               "plasma-apply-cursortheme", "kwriteconfig6") if not which(t)]
         checks.append(Check("General", "Plasma settings tools", not missing,
                             "Missing: " + ", ".join(missing) if missing else "Available"))
     if desktop in ("niri", "hyprland"):
@@ -81,15 +84,15 @@ def run_checks() -> list[Check]:
         checks.append(Check("General", "Wallpaper program", bool(daemon), daemon or
                             "Start swww (or hyprpaper on Hyprland) so Orbits can change the wallpaper"))
     if desktop == "xfce":
-        has_xfconf = bool(shutil.which("xfconf-query"))
+        has_xfconf = bool(which("xfconf-query"))
         checks.append(Check("General", "Xfce settings", has_xfconf, "Install xfconf to apply appearance settings"
-                            if not has_xfconf else "Wallpaper requires monitor settings initialized in Desktop Settings"))
+                            if not has_xfconf else "Wallpaper requires monitor settings initialized in Desktop Settings", package="xfconf"))
     if budgie_wayland():
         checks.append(Check("General", "Budgie wallpaper", True,
                             "Static images only. Spanning and separate dark or lock-screen wallpapers are unavailable.",
                             "info"))
-    checks.append(Check("General", "Administrator access (pkexec)", bool(shutil.which("pkexec")),
-                        "" if shutil.which("pkexec") else "Install polkit to make system-wide changes"))
+    checks.append(Check("General", "Administrator access (pkexec)", bool(which("pkexec")),
+                        "" if which("pkexec") else "Install polkit to make system-wide changes"))
     checks.append(Check("General", "Polkit policy", os.path.exists(POLICY),
                         "Installed — password prompts name Orbits" if os.path.exists(POLICY)
                         else "Not installed (running from source) — prompts mention python3", "info"))
@@ -118,17 +121,17 @@ def run_checks() -> list[Check]:
         else:
             detail = f"{path}" + ("" if os.path.exists(path) else " (missing)")
         checks.append(Check("Login Screen", "Theme location", os.path.exists(os.path.realpath(path)), detail))
-        tool = shutil.which("glib-compile-resources")
+        tool = which("glib-compile-resources")
         checks.append(Check("Login Screen", "glib-compile-resources", bool(tool),
-                            "" if tool else "Needed to build the login theme (glib2 / libglib2.0-bin)"))
-        checks.append(Check("Login Screen", "dconf", bool(shutil.which("dconf")),
-                            "" if shutil.which("dconf") else "Needed for GDM settings"))
+                            "" if tool else "Needed to build the login theme (glib2 / libglib2.0-bin)", package="glib-tools"))
+        checks.append(Check("Login Screen", "dconf", bool(which("dconf")),
+                            "" if which("dconf") else "Needed for GDM settings", package="dconf"))
 
     # boot splash
-    ply = bool(shutil.which("plymouth-set-default-theme"))
-    checks.append(Check("Boot Splash", "Plymouth", ply, "" if ply else "Install plymouth to use boot splashes"))
+    ply = bool(which("plymouth-set-default-theme"))
+    checks.append(Check("Boot Splash", "Plymouth", ply, "" if ply else "Install plymouth to use boot splashes", package="plymouth"))
     if ply:
-        initramfs = next((t for t in ("mkinitcpio", "dracut", "update-initramfs") if shutil.which(t)), None)
+        initramfs = next((t for t in ("mkinitcpio", "dracut", "update-initramfs") if which(t)), None)
         checks.append(Check("Boot Splash", "Initramfs tool", bool(initramfs), initramfs or "None found"))
         if initramfs == "mkinitcpio":
             hooked = "plymouth" in _mkinitcpio_hooks()
@@ -148,13 +151,24 @@ def run_checks() -> list[Check]:
     checks.append(Check("Themes", "User Themes extension", ok and not msg,
                         msg or ("Enabled" if enabled else "Installed — enabled automatically when needed"),
                         "" if desktop == "gnome" else "info"))
-    checks.append(Check("Themes", "Flatpak", bool(shutil.which("flatpak")),
-                        "Can apply app colors to Flatpak apps" if shutil.which("flatpak") else "Not installed",
+    checks.append(Check("Themes", "Flatpak", bool(which("flatpak")),
+                        "Can apply app colors to Flatpak apps" if which("flatpak") else "Not installed",
                         "info"))
 
     # fonts
-    checks.append(Check("Fonts", "fontconfig", bool(shutil.which("fc-cache")),
-                        "" if shutil.which("fc-cache") else "Needed to install fonts"))
+    checks.append(Check("Fonts", "fontconfig", bool(which("fc-cache")),
+                        "" if which("fc-cache") else "Needed to install fonts", package="fontconfig"))
+
+    # downloads and imports
+    sandbox = bool(which("bwrap"))
+    checks.append(Check("Downloads", "Bubblewrap", sandbox, "Opens downloads in isolation" if sandbox
+                        else "Needed to open downloads in isolation", package="bubblewrap"))
+    importlib.invalidate_caches()
+    for title, ok, detail, package in (
+            ("ClamAV", bool(which("clamscan")), "Optional malware scanning", "clamav"),
+            ("Minisign", bool(which("minisign")), "Optional verification of trusted publishers", "minisign"),
+            ("HEIC images", bool(importlib.util.find_spec("pillow_heif")), "Optional import of HEIC and dynamic wallpapers", "heif")):
+        checks.append(Check("Downloads", title, ok, detail, "info" if not ok else "", package))
     return checks
 
 

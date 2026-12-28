@@ -1,8 +1,8 @@
 # Maintainer: niruxx
 # Builds from the local source tree:  cd packaging/arch && makepkg -si
 pkgname=orbits
-pkgver=0.3.0
-pkgrel=18
+pkgver=1.0.0rc1
+pkgrel=1
 pkgdesc="Personalize your Linux desktop: wallpapers, fonts, themes, app colors, Looks and the login screen"
 arch=('any')
 url="https://github.com/niruxx/Orbits"

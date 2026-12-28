@@ -33,6 +33,20 @@ def face_count(path):
     return count
 
 
+def family_names(path, count):
+    """The distinct families of every face, in file order; only the name tables are read."""
+    TTFont = font_class()
+    families = []
+    for face in range(count):
+        with path.open("rb") as stream, TTFont(stream, fontNumber=face, lazy=True) as font:
+            table = font.get("name")
+            family = (table.getDebugName(16) or table.getDebugName(1) or "") if table else ""
+            family = family[:200] or path.stem
+            if family not in families:
+                families.append(family)
+    return families
+
+
 def inspect_font(path, face=0):
     path = Path(path)
     if path.stat().st_size > MAX_FONT:
@@ -62,7 +76,8 @@ def inspect_font(path, face=0):
                         continue
                     axes.append({"tag":axis.axisTag,"name":name(axis.axisNameID) or axis.axisTag,
                                  "min":axis.minValue,"default":axis.defaultValue,"max":axis.maxValue})
-            return {"family":family[:200],"style":name(17) or name(2),"full_name":name(4),
+            families = family_names(path, count) if count > 1 else [family[:200]]
+            return {"family":family[:200],"families":families,"style":name(17) or name(2),"full_name":name(4),
                     "version":name(5),"designer":name(9),"license":name(13),"license_url":name(14),
                     "glyph_count":len(font.getGlyphOrder()),"codepoints":sorted(c for c in cmap if 0 <= c <= 0x10ffff),
                     "features":sorted(features),"axes":axes,"file":str(path),"face":face,"face_count":count,

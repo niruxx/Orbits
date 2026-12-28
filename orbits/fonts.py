@@ -3,7 +3,9 @@ from orbits.undo import reversible, EntryState
 
 import copy
 import fcntl
+import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -16,12 +18,14 @@ import time
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import quote
 
 from gi.repository import Gio, GLib, GObject
 
 from orbits import net
 from orbits.config import CACHE_DIR, CONFIG_DIR, DATA_DIR
 
+log = logging.getLogger(__name__)
 FONT_EXTS = {".ttf", ".otf", ".ttc", ".otc"}
 USER_FONT_DIR = Path(GLib.get_user_data_dir()) / "fonts" / "orbits"
 SYSTEM_FONT_DIR = Path("/usr/share/fonts/orbits")
@@ -212,6 +216,7 @@ class NerdFontsSource(FontSource):
     def catalog(self):
         rel = _cached_json("nerd-fonts-release.json",
                            "https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest", ttl=6 * 3600)
+        previews = self._previews(rel.get("tag_name", ""))
         out = []
         for a in rel.get("assets", []):
             if not a["name"].endswith(".tar.xz"):
@@ -221,10 +226,26 @@ class NerdFontsSource(FontSource):
                 source=self.id, id=base, family=f"{base} Nerd Font", category="monospace",
                 subtitle=f"Nerd Fonts {rel.get('tag_name', '')} · {a['size'] / 1048576:.1f} MB",
                 license="MIT / OFL", page_url="https://www.nerdfonts.com/font-downloads",
+                preview_url=previews.get(base, ""),
                 download=a["browser_download_url"],
                 extra={"modified": rel.get("published_at", ""), "version": rel.get("tag_name", "")},
             ))
         return out
+
+    @staticmethod
+    def _previews(tag):
+        """Archive name -> the regular face before patching, which Nerd Fonts names for previews of that release."""
+        if not re.fullmatch(r"v?[0-9][0-9A-Za-z.-]*", tag):
+            return {}
+        root = f"https://raw.githubusercontent.com/ryanoasis/nerd-fonts/{tag}/"
+        try:
+            fonts = _cached_json(f"nerd-fonts-list-{tag}.json", root + "bin/scripts/lib/fonts.json")["fonts"]
+            return {font["folderName"]: root + "src/unpatched-fonts/" + quote(font["imagePreviewFontSource"]) for font in fonts
+                    if font.get("imagePreviewFontSource") and ".." not in font["imagePreviewFontSource"]
+                    and Path(font["imagePreviewFontSource"]).suffix.lower() in FONT_EXTS}
+        except Exception as error:  # the fonts can still be browsed and installed without samples
+            log.warning("Nerd Fonts previews are unavailable: %s", error)
+            return {}
 
     def download_files(self, item, dest, progress):
         archive = dest / "font.tar.xz"
@@ -272,7 +293,9 @@ def preview_font_file(item: FontItem):
     """Download the small preview TTF (worker thread). Returns its path or None."""
     if not item.preview_url:
         return None
-    path = PREVIEW_DIR / (slugify(item.id) + ".ttf")
+    # Two sources can offer the same family, and other releases of it can look different.
+    unique = "" if item.source == "google-fonts" else "-" + hashlib.sha1(item.preview_url.encode()).hexdigest()[:12]
+    path = PREVIEW_DIR / (slugify(item.id) + unique + ".ttf")
     if not path.exists():
         data = net.get_bytes(item.preview_url, timeout=20)
         path.write_bytes(data)
@@ -305,9 +328,9 @@ def families_in(files):
     from orbits.font_safety import inspect_font
     families = []
     for path in files:
-        family = inspect_font(path)['family']
-        if family not in families:
-            families.append(family)
+        for family in inspect_font(path)['families']:
+            if family not in families:
+                families.append(family)
     return families
 
 

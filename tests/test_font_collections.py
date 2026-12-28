@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def metadata(face=0, count=2):
-    return dict(family=f'Family {face}', style='Regular', full_name=f'Face {face}',
+    return dict(family=f'Family {face}', families=[f'Family {n}' for n in range(2)], style='Regular', full_name=f'Face {face}',
                 version='', designer='', license='', license_url='', glyph_count=1,
                 codepoints=[65+face], features=[], axes=[], face=face, face_count=count)
 
@@ -66,6 +66,9 @@ class CollectionDirectoryTests(unittest.TestCase):
     def test_parent_rejects_invalid_worker_counts(self):
         for count in (0, 257, True, '2', None):
             with self.subTest(count=count), patch.object(font_safety, '_process', return_value=metadata(count=count)):
+                with self.assertRaises(ValueError):font_safety.inspect_font(self.path)
+        for families in (None, [], [''], [1], ['x'*201], ['Family']*257):
+            with self.subTest(families=families), patch.object(font_safety, '_process', return_value=metadata() | {'families': families}):
                 with self.assertRaises(ValueError):font_safety.inspect_font(self.path)
         with patch.object(font_safety, '_process', return_value=metadata(count=1)):
             with self.assertRaises(ValueError):font_safety.inspect_font(self.path, 1)

@@ -26,6 +26,8 @@ jobs:
         with:
           pattern: orbits-*
           path: dist/packages
-      - run: gh release create "$GITHUB_REF_NAME" dist/*.tar.xz dist/*.sha256 dist/packages/*/* --generate-notes
+      - run: |
+          case "$GITHUB_REF_NAME" in *rc*) prerelease=--prerelease ;; *) prerelease= ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/*.tar.xz dist/*.sha256 dist/packages/*/* --generate-notes $prerelease
         env:
           GH_TOKEN: ${{ github.token }}

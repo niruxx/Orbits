@@ -33,7 +33,7 @@ def build(root=ROOT, output=None):
     timestamp = release_time(root)
     excluded = {'.git', '__pycache__', 'dist', 'build', '_build', '.venv', '.pytest_cache'}
     allowed = {
-        'orbits', 'tests', 'data', 'po', 'packaging', 'docs', '.github', 'README.md', 'MIGRATION.md',
+        'orbits', 'tests', 'data', 'po', 'packaging', 'docs', '.github', 'README.md',
         'LICENSE', 'meson.build', 'orbits-run', 'install.sh', 'roadmap.md',
         '.gitignore', '.gitattributes',
     }

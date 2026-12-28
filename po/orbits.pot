@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 12:47-0600\n"
+"POT-Creation-Date: 2026-12-27 18:29-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -69,7 +69,7 @@ msgid "Discover wallpapers and fonts, and make your login screen your own."
 msgstr ""
 
 #: orbits/qt/app.py:37 orbits/qml/pages/BootPage.qml:37
-#: orbits/qml/pages/Welcome.qml:15
+#: orbits/qml/pages/Welcome.qml:20
 msgid "Themes"
 msgstr ""
 
@@ -80,11 +80,11 @@ msgstr ""
 #: orbits/qt/app.py:41 orbits/ui/boot_page.py:59 orbits/ui/themes_page.py:35
 #: orbits/qml/pages/BootPage.qml:22 orbits/qml/pages/Catalogue.qml:53
 #: orbits/qml/pages/ThemesPage.qml:23 orbits/qml/pages/ThemesPage.qml:81
-#: orbits/qml/pages/Welcome.qml:12
+#: orbits/qml/pages/Welcome.qml:17
 msgid "Discover"
 msgstr ""
 
-#: orbits/qt/app.py:42 orbits/qml/pages/Welcome.qml:49
+#: orbits/qt/app.py:42 orbits/qml/pages/Welcome.qml:184
 msgid "Wallpapers"
 msgstr ""
 
@@ -94,8 +94,8 @@ msgstr ""
 msgid "Collection"
 msgstr ""
 
-#: orbits/qt/app.py:45 orbits/qml/pages/Welcome.qml:14
-#: orbits/qml/pages/Welcome.qml:50
+#: orbits/qt/app.py:45 orbits/qml/pages/Welcome.qml:19
+#: orbits/qml/pages/Welcome.qml:185
 msgid "Fonts"
 msgstr ""
 
@@ -160,7 +160,7 @@ msgstr ""
 #: orbits/qml/pages/FontApply.qml:10 orbits/qml/pages/LibraryPage.qml:59
 #: orbits/qml/pages/LooksPage.qml:37 orbits/qml/pages/PackageCard.qml:49
 #: orbits/qml/pages/SwitcherSheet.qml:18 orbits/qml/pages/ThemesPage.qml:70
-#: orbits/qml/pages/Welcome.qml:13 orbits/qml/pages/Welcome.qml:14
+#: orbits/qml/pages/Welcome.qml:18 orbits/qml/pages/Welcome.qml:19
 msgid "Apply"
 msgstr ""
 
@@ -937,6 +937,31 @@ msgstr ""
 msgid "This publisher key is already trusted"
 msgstr ""
 
+#: orbits/qt/settings.py:299
+#, python-brace-format
+msgid "Installed {names}"
+msgstr ""
+
+#: orbits/qt/settings.py:306
+msgid "Install Missing Packages?"
+msgstr ""
+
+#: orbits/qt/settings.py:307
+#, python-brace-format
+msgid ""
+"Your package manager will install: {names}. This requires your password."
+msgstr ""
+
+#: orbits/qt/settings.py:308 orbits/qt/themes.py:281 orbits/ui/browse.py:190
+#: orbits/ui/fonts_browse.py:34 orbits/ui/fonts_browse.py:324
+#: orbits/qml/pages/Catalogue.qml:75 orbits/qml/pages/Catalogue.qml:116
+#: orbits/qml/pages/Catalogue.qml:139 orbits/qml/pages/FontBrowsePage.qml:71
+#: orbits/qml/pages/FontBrowsePage.qml:108 orbits/qml/pages/Hero.qml:55
+#: orbits/qml/pages/ItemDetail.qml:25 orbits/qml/pages/ItemDetail.qml:57
+#: orbits/qml/pages/PackageCard.qml:49 orbits/qml/pages/Welcome.qml:18
+msgid "Install"
+msgstr ""
+
 #: orbits/qt/themes.py:124
 #, python-brace-format
 msgid "{n} installed · export a palette for your terminal"
@@ -1043,16 +1068,6 @@ msgstr ""
 
 #: orbits/qt/themes.py:280
 msgid "an unknown author"
-msgstr ""
-
-#: orbits/qt/themes.py:281 orbits/ui/browse.py:190 orbits/ui/fonts_browse.py:34
-#: orbits/ui/fonts_browse.py:324 orbits/qml/pages/Catalogue.qml:75
-#: orbits/qml/pages/Catalogue.qml:116 orbits/qml/pages/Catalogue.qml:139
-#: orbits/qml/pages/FontBrowsePage.qml:71
-#: orbits/qml/pages/FontBrowsePage.qml:108 orbits/qml/pages/Hero.qml:55
-#: orbits/qml/pages/ItemDetail.qml:25 orbits/qml/pages/ItemDetail.qml:57
-#: orbits/qml/pages/PackageCard.qml:49 orbits/qml/pages/Welcome.qml:13
-msgid "Install"
 msgstr ""
 
 #: orbits/qt/themes.py:292
@@ -1554,7 +1569,7 @@ msgid "Your apps"
 msgstr ""
 
 #: orbits/ui/colors_page.py:150 orbits/ui/welcome.py:84
-#: orbits/qml/pages/Welcome.qml:27
+#: orbits/qml/pages/Welcome.qml:125
 msgid "Back"
 msgstr ""
 
@@ -1933,7 +1948,7 @@ msgid "Previous"
 msgstr ""
 
 #: orbits/ui/font_tools.py:85 orbits/ui/welcome.py:89
-#: orbits/qml/pages/FontInspector.qml:84 orbits/qml/pages/Welcome.qml:57
+#: orbits/qml/pages/FontInspector.qml:84 orbits/qml/pages/Welcome.qml:193
 msgid "Next"
 msgstr ""
 
@@ -2117,7 +2132,7 @@ msgstr ""
 
 #: orbits/ui/gdm_controls.py:96 orbits/ui/gdm_page.py:63
 #: orbits/ui/preferences.py:183 orbits/qml/pages/ColorsPage.qml:24
-#: orbits/qml/pages/Welcome.qml:16
+#: orbits/qml/pages/Welcome.qml:21
 msgid "Style"
 msgstr ""
 
@@ -2312,7 +2327,7 @@ msgstr ""
 
 #: orbits/ui/gdm_page.py:31 orbits/ui/gdm_page.py:55
 #: orbits/qml/pages/LoginPage.qml:27 orbits/qml/pages/LoginPage.qml:34
-#: orbits/qml/pages/Welcome.qml:16 orbits/qml/pages/Welcome.qml:51
+#: orbits/qml/pages/Welcome.qml:21 orbits/qml/pages/Welcome.qml:186
 msgid "Login Screen"
 msgstr ""
 
@@ -3223,7 +3238,7 @@ msgstr ""
 msgid "Tint Color"
 msgstr ""
 
-#: orbits/ui/welcome.py:80 orbits/qml/pages/Welcome.qml:28
+#: orbits/ui/welcome.py:80 orbits/qml/pages/Welcome.qml:126
 msgid "Skip"
 msgstr ""
 
@@ -4213,6 +4228,18 @@ msgstr ""
 msgid "All Orbits features are available on this system."
 msgstr ""
 
+#: orbits/qml/pages/SystemCheckPage.qml:22
+msgid "Missing packages"
+msgstr ""
+
+#: orbits/qml/pages/SystemCheckPage.qml:23
+msgid "Installing…"
+msgstr ""
+
+#: orbits/qml/pages/SystemCheckPage.qml:23
+msgid "Install All"
+msgstr ""
+
 #: orbits/qml/pages/ThemesPage.qml:15
 msgid "Export Terminal Colors"
 msgstr ""
@@ -4249,124 +4276,124 @@ msgstr ""
 msgid "Looks for newer versions of installed items once a day"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:11
+#: orbits/qml/pages/Welcome.qml:16
 msgid "Welcome to Orbits"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:11
+#: orbits/qml/pages/Welcome.qml:16
 msgid ""
 "Your desktop, beautifully curated. Discover wallpapers, build a collection "
 "and make your login screen your own."
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:12
+#: orbits/qml/pages/Welcome.qml:17
 msgid "Browse thousands of wallpapers from the community."
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:12
+#: orbits/qml/pages/Welcome.qml:17
 msgid "The same catalogue Plasma's “Get New Wallpapers” uses"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:12
+#: orbits/qml/pages/Welcome.qml:17
 msgid "Hand-picked, high resolution, searchable"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:12
+#: orbits/qml/pages/Welcome.qml:17
 msgid "A stunning new photograph every day"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:13
+#: orbits/qml/pages/Welcome.qml:18
 msgid "Your Library"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:13
+#: orbits/qml/pages/Welcome.qml:18
 msgid "Install and uninstall with one click."
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:13
+#: orbits/qml/pages/Welcome.qml:18
 msgid "Packages are unpacked, light and dark variants detected"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:13
+#: orbits/qml/pages/Welcome.qml:18
 msgid "Set your desktop wallpaper from the Library"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:14
+#: orbits/qml/pages/Welcome.qml:19
 msgid "Find the perfect typeface and use it everywhere."
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:14
+#: orbits/qml/pages/Welcome.qml:19
 msgid "2,000+ open-source families with live previews"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:14
+#: orbits/qml/pages/Welcome.qml:19
 msgid "Icon-patched developer fonts for your terminal"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:14
+#: orbits/qml/pages/Welcome.qml:19
 msgid "Interface, documents, monospace — and the login screen"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:15
+#: orbits/qml/pages/Welcome.qml:20
 msgid "Restyle every corner of your desktop — from boot to apps."
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:15
+#: orbits/qml/pages/Welcome.qml:20
 msgid "Apps and desktop"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:15
+#: orbits/qml/pages/Welcome.qml:20
 msgid "GTK, Plasma and GNOME Shell themes and colors"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:15
+#: orbits/qml/pages/Welcome.qml:20
 msgid "Icons and Cursors"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:15
+#: orbits/qml/pages/Welcome.qml:20
 msgid "Previewed with real icons and pointers before you apply"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:15
+#: orbits/qml/pages/Welcome.qml:20
 msgid "Boot Splash"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:15
+#: orbits/qml/pages/Welcome.qml:20
 msgid "Plymouth animations, with the initramfs rebuilt for you"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:16
+#: orbits/qml/pages/Welcome.qml:21
 msgid "Customize GDM, SDDM or Plasma Login Manager with a live preview."
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:16
+#: orbits/qml/pages/Welcome.qml:21
 msgid "Backgrounds"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:16
+#: orbits/qml/pages/Welcome.qml:21
 msgid "Images with blur and dim, or solid colors"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:16
+#: orbits/qml/pages/Welcome.qml:21
 msgid "Accent color, fonts, icons, pointers and clock"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:16
+#: orbits/qml/pages/Welcome.qml:21
 msgid "Safe"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:16
+#: orbits/qml/pages/Welcome.qml:21
 msgid "Originals are backed up; one click restores them"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:17
+#: orbits/qml/pages/Welcome.qml:22
 msgid "You're All Set"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:17
+#: orbits/qml/pages/Welcome.qml:22
 msgid "Where would you like to start?"
 msgstr ""
 
-#: orbits/qml/pages/Welcome.qml:57
+#: orbits/qml/pages/Welcome.qml:193
 msgid "Get Started"
 msgstr ""

@@ -32,8 +32,10 @@ case "$target" in
         cp -- "$work"/*.pkg.tar.* "$output/"
         ;;
     debian)
+        # Debian sorts 1.0.0~rc1 before 1.0.0.
+        upstream=$(printf '%s' "$version" | sed 's/rc/~rc/')
         cp -a "$source/packaging/debian" "$source/debian"
-        cp -- "$archive" "$work/orbits_${version}.orig.tar.xz"
+        cp -- "$archive" "$work/orbits_${upstream}.orig.tar.xz"
         cd "$source"
         dpkg-buildpackage -us -uc
         cp -- "$work"/*.deb "$work"/*.buildinfo "$work"/*.changes \

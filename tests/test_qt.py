@@ -170,10 +170,13 @@ class InterfaceTests(unittest.TestCase):
             self.qt.sendEvent(self.window, QMouseEvent(kind, point, point, Qt.MouseButton.LeftButton, held, Qt.KeyboardModifier.NoModifier))
         self.spin(.1)
 
-    def items(self, name):
+    def items(self, name, hidden=False):
+        """Visible items of a component; with `hidden`, also those hidden themselves inside a visible parent."""
         found, pending = [], [self.window.contentItem()]
         while pending:
             item = pending.pop()
+            if hidden and not item.isVisible() and item.metaObject().className().startswith(name + "_QML"):
+                found.append(item)
             if item.isVisible():
                 if item.metaObject().className().startswith(name + "_QML"):
                     found.append(item)
@@ -346,6 +349,91 @@ class InterfaceTests(unittest.TestCase):
                     parent = parent.parentItem()
                 found.append(" < ".join(parents))
         return found
+
+    def test_15_large_grids_stay_virtual_and_follow_the_keyboard(self):
+        """Thousands of rows create only the cards near the viewport, before and after scrolling to the end."""
+        seen = set()
+        for page in (item["id"] for group in application.navigation() for item in group["items"]):
+            self.app.navigate(page)
+            self.spin(.1)
+            for grid in self.items("CardGrid", hidden=True):  # an empty grid is hidden
+                model = grid.property("model")
+                if not isinstance(model, core.RowModel):
+                    continue
+                kind = (grid.property("itemWidth"), *sorted(bytes(name) for name in model.roleNames().values()))
+                if kind in seen:
+                    continue  # one page of each kind is enough
+                before = [dict(row) for row in model.rows]
+                sample = before[0] if before else {}
+                with self.subTest(page):
+                    try:
+                        model.set_rows([{**sample, "key": f"row-{n}", "name": f"row-{n}", "title": f"Row {n}"} for n in range(5000)])
+                        self.spin(.3)
+                        columns = grid.property("columns")
+                        limit = 200  # the viewport, a screen of cache on each side, and reused cards
+                        self.assertLess(len(grid.property("contentItem").childItems()), limit)
+                        grid.forceActiveFocus()
+                        grid.setProperty("currentIndex", 0)
+                        self.key(Qt.Key.Key_Down)
+                        self.assertEqual(grid.property("currentIndex"), columns)
+                        self.key(Qt.Key.Key_Right)
+                        self.assertEqual(grid.property("currentIndex"), columns + 1)
+                        for index in range(0, 5000, 250):
+                            grid.setProperty("currentIndex", index)
+                            self.spin(.01)
+                        grid.setProperty("currentIndex", 4999)
+                        self.spin(1, lambda: grid.property("contentY") + grid.height() >= 4999 // columns * grid.property("cellHeight"))
+                        self.assertGreaterEqual(grid.property("contentY") + grid.height(), 4999 // columns * grid.property("cellHeight"))
+                        self.assertLess(len(grid.property("contentItem").childItems()), limit)
+                        seen.add(kind)
+                    finally:
+                        model.set_rows(before)
+                        self.spin(.05)
+        self.assertEqual({width for width, *_ in seen}, {196, 250, 320})  # wallpapers, themes, fonts
+        self.assertGreaterEqual(len(seen), 4)
+
+    def test_17_welcome_tour_moves_and_finishes(self):
+        for reduced in (True, False):
+            with self.subTest(reduce_motion=reduced):
+                settings.set("reduce_motion", reduced)
+                self.app.appearanceChanged.emit()
+                self.app.welcomeRequested.emit()
+                self.spin(.4)
+                tour = next(i for i in self.items("AppButton") if i.property("kind") == "primary")
+                while tour.metaObject().indexOfProperty("shownStep") < 0:
+                    tour = tour.parentItem()
+                for step in range(1, 7):
+                    QMetaObject.invokeMethod(tour, "next")
+                    self.spin(2, lambda: tour.property("shownStep") == step)
+                    self.assertEqual(tour.property("shownStep"), step)
+                self.key(Qt.Key.Key_Left)
+                self.spin(2, lambda: tour.property("shownStep") == 5)
+                self.assertEqual(tour.property("shownStep"), 5)
+                QMetaObject.invokeMethod(tour, "next")
+                QMetaObject.invokeMethod(tour, "next")
+                self.spin(2, lambda: not any(i.property("text") == "Get Started" for i in self.items("AppButton")))
+                self.assertFalse(any(i.property("text") == "Get Started" for i in self.items("AppButton")))
+                self.assertEqual(self.warnings(), [])
+        settings.set("reduce_motion", True)
+        self.app.appearanceChanged.emit()
+
+    def test_16_scrolled_cards_do_not_draw_over_the_header(self):
+        self.app.navigate("library")
+        self.spin(.3)
+        model = self.app.library.model
+        before = [dict(row) for row in model.rows]
+        try:
+            model.set_rows([{"key": str(n), "title": str(n), "subtitle": "", "image": "", "current": False, "favorite": False, "count": 1} for n in range(200)])
+            self.spin(.5)
+            grid = self.items("CardGrid")[0]
+            top = int(grid.mapToScene(QPointF(0, 0)).y())
+            header = self.window.grabWindow().copy(0, 0, self.window.width(), top)
+            for offset in (150, 190, 215, 420):  # the last rows above the view are fully clipped at these positions
+                grid.setProperty("contentY", offset)
+                self.spin(.2)
+                self.assertEqual(self.window.grabWindow().copy(0, 0, self.window.width(), top), header, offset)
+        finally:
+            model.set_rows(before)
 
     def test_13_every_control_has_a_name_for_screen_readers(self):
         for page in (item["id"] for group in application.navigation() for item in group["items"]):

@@ -7,7 +7,7 @@ QtObject {
     id: theme
 
     readonly property SystemPalette system: SystemPalette {}
-    readonly property bool systemDark: Qt.styleHints.colorScheme === Qt.ColorScheme.Unknown ? luminance(system.window) < 0.4 : Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    readonly property bool systemDark: Qt.styleHints.colorScheme !== Qt.ColorScheme.Light  // dark when the desktop states no preference
     onSystemDarkChanged: App.setSystemDark(systemDark)
     Component.onCompleted: App.setSystemDark(systemDark)
 

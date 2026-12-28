@@ -1,4 +1,4 @@
-project('orbits', version: '0.3.0', meson_version: '>= 0.63.0', license: 'GPL-3.0-or-later')
+project('orbits', version: '1.0.0rc1', meson_version: '>= 0.63.0', license: 'GPL-3.0-or-later')
 python = import('python').find_installation('python3')
 i18n = import('i18n')
 app_root = get_option('prefix') / 'lib' / 'orbits'
@@ -24,8 +24,8 @@ install_data('data/io.github.niruxx.Orbits.metainfo.xml', install_dir: get_optio
 install_data('data/icons/hicolor/scalable/apps/io.github.niruxx.Orbits.svg',
   install_dir: get_option('datadir') / 'icons/hicolor/scalable/apps')
 install_man('data/orbits.1')
-install_data('README.md', 'MIGRATION.md', 'LICENSE', install_dir: get_option('datadir') / 'doc/orbits')
+install_data('README.md', 'LICENSE', install_dir: get_option('datadir') / 'doc/orbits')
 subdir('po')
 test('core', python, args: ['-m', 'unittest', 'tests.test_good_to_haves', 'tests.test_gdm_features',
   'tests.test_fonts_looks', 'tests.test_theme_features', 'tests.test_wallpaper_tools',
-  'tests.test_download_security', 'tests.test_image_safety', 'tests.test_remaining_security', 'tests.test_final_security', 'tests.test_wallpaper_state', 'tests.test_preview_loading', 'tests.test_ui_models', 'tests.test_font_collections', 'tests.test_theme_preview_security', 'tests.test_preferences', 'tests.test_preview_performance', 'tests.test_clamav', 'tests.test_boot_imports', 'tests.test_boot_errors', 'tests.test_theme_cleanup', 'tests.test_theme_defaults', 'tests.test_malware_rejection', 'tests.test_kde', 'tests.test_login', 'tests.test_platform_colors', 'tests.test_plasma_addons', 'tests.test_helper', 'tests.test_qt'], workdir: meson.current_source_dir(), timeout: 120)
+  'tests.test_download_security', 'tests.test_image_safety', 'tests.test_remaining_security', 'tests.test_final_security', 'tests.test_wallpaper_state', 'tests.test_preview_loading', 'tests.test_ui_models', 'tests.test_font_collections', 'tests.test_theme_preview_security', 'tests.test_preferences', 'tests.test_preview_performance', 'tests.test_clamav', 'tests.test_boot_imports', 'tests.test_boot_errors', 'tests.test_theme_cleanup', 'tests.test_theme_defaults', 'tests.test_malware_rejection', 'tests.test_kde', 'tests.test_login', 'tests.test_platform_colors', 'tests.test_plasma_addons', 'tests.test_helper', 'tests.test_dependencies', 'tests.test_wallpaper_packs', 'tests.test_nerd_fonts', 'tests.test_qt'], workdir: meson.current_source_dir(), timeout: 120)

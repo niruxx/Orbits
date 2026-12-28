@@ -8,7 +8,8 @@ QtObject {
     id: pick
     property Window window: null
     property var done: null
-    readonly property var imageFilter: [App.tr("Images") + " (*.png *.jpg *.jpeg *.webp *.avif *.jxl *.bmp *.tif *.tiff *.heic *.heif *.svg)"]
+    readonly property var imageFilter: [App.tr("Images") + " (*.png *.jpg *.jpeg *.webp *.avif *.jxl *.bmp *.tif *.tiff *.heic *.heif)"]
+    readonly property var logoFilter: [App.tr("Images") + " (*.png *.svg *.jpg *.jpeg *.webp *.avif *.jxl *.bmp *.tif *.tiff *.heic *.heif)"]
 
     function files(title, filters, multiple, callback) { done = callback; fileDialog.title = title; fileDialog.nameFilters = filters; fileDialog.fileMode = multiple ? FileDialog.OpenFiles : FileDialog.OpenFile; fileDialog.open() }
     function file(title, filters, callback) { files(title, filters, false, list => callback(list[0])) }

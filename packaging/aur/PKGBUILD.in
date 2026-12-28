@@ -1,7 +1,7 @@
 # Generated from the release archive by packaging/build-release.py.
 pkgname=orbits
 pkgver=@VERSION@
-pkgrel=18
+pkgrel=1
 pkgdesc="Personalize your Linux desktop: wallpapers, fonts, themes, app colors, Looks and the login screen"
 arch=('any')
 url="https://github.com/niruxx/Orbits"
