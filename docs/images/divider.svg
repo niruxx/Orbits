@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="40" viewBox="0 0 1200 40" aria-hidden="true">
+  <style>
+    .dot { offset-path: path("M20 20Q310 2 600 20T1180 20"); offset-rotate: 0deg; offset-distance: 50%; animation: go 12s ease-in-out infinite alternate; }
+    .b { offset-distance: 30%; animation-duration: 17s; } .c { offset-distance: 72%; animation-duration: 21s; }
+    @keyframes go { from { offset-distance: 2%; } to { offset-distance: 98%; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="1200"><stop stop-color="#8f74e0" stop-opacity="0"/><stop offset=".3" stop-color="#8f74e0"/><stop offset=".7" stop-color="#dc6a93"/><stop offset="1" stop-color="#dc6a93" stop-opacity="0"/></linearGradient></defs>
+  <path d="M20 20Q310 2 600 20T1180 20" fill="none" stroke="url(#g)" stroke-width="2"/>
+  <circle class="dot" r="7" fill="#f08a84"/><circle class="dot b" r="4" fill="#8f74e0"/><circle class="dot c" r="3" fill="#5c9fe0"/>
+</svg>

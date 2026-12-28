@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+  <style>
+    .d { animation: type 5s linear infinite; }
+    .ring { animation: ring 5s ease-in-out infinite; }
+    @keyframes type { 0%, 8% { opacity: 0; } 10%, 72% { opacity: 1; } 75%, 100% { opacity: 0; } }
+    @keyframes ring { 0%, 45%, 85%, 100% { stroke-opacity: .35; } 58%, 70% { stroke-opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#241a4d"/><stop offset="1" stop-color="#5b2f6d"/></linearGradient>
+    <clipPath id="tile"><rect width="96" height="96" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path fill="url(#bg)" d="M0 0h96v96H0z"/>
+    <circle class="ring" cx="48" cy="36" r="19" fill="#1b1830" stroke="#a6e3b8" stroke-width="3" stroke-opacity=".6"/>
+    <circle cx="48" cy="31" r="6.5" fill="#f3e8ff"/><path d="M36 47q2-9 12-9t12 9q-5 5-12 5t-12-5z" fill="#f3e8ff"/>
+    <rect x="20" y="60" width="56" height="18" rx="9" fill="#1b1830" stroke="#c3b0f5" stroke-width="2"/>
+    <g fill="#fff"><circle class="d" cx="33" cy="69" r="3" style="animation-delay:0.00s"/><circle class="d" cx="43" cy="69" r="3" style="animation-delay:0.35s"/><circle class="d" cx="53" cy="69" r="3" style="animation-delay:0.70s"/><circle class="d" cx="63" cy="69" r="3" style="animation-delay:1.05s"/></g>
+  </g>
+</svg>
