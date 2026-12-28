@@ -36,6 +36,7 @@ def css_of(path, name="gnome-shell.css"):
 
 class HelperTestCase(unittest.TestCase):
     def setUp(self):
+        self.addCleanup(os.umask, os.umask(0o022))  # the helper refuses group-writable files
         self.tmp = Path(tempfile.mkdtemp(prefix="orbits-test-"))
         self._saved = {k: getattr(H, k) for k in ("SHELL_DIR", "GRESOURCE", "BACKUP", "ALTERNATIVES", "ALT_CMD",
                                                     "OUR_DIR", "OUR_GRES", "ALT_BASE_FILE", "GDM_CONF_CANDIDATES",
@@ -302,6 +303,24 @@ class BootloaderTests(HelperTestCase):
     def tearDown(self):
         H.GRUB_DEFAULT, H.ESP_CANDIDATES, H.GRUB_DIRS, H.grub_mkconfig = self._boot
         super().tearDown()
+
+    def test_files_writable_by_the_users_own_group_can_be_installed(self):
+        from orbits import privileged
+        for path in (self.src, *self.src.iterdir()):
+            path.chmod(0o775 if path.is_dir() else 0o664)
+        with self.assertRaises(PermissionError):
+            H.cmd_boot_theme_install("refind", str(self.src), "shared")
+        with patch.object(privileged.Gio.Subprocess, "new", side_effect=privileged.GLib.Error("stopped here")):
+            privileged.run_helper(["boot-theme-install", "refind", str(self.src), "shared"], lambda *_: None)
+        H.cmd_boot_theme_install("refind", str(self.src), "shared")
+        self.assertEqual((self.src / "bg.png").stat().st_mode & 0o777, 0o644)
+
+    def test_files_writable_by_everyone_are_still_refused(self):
+        from orbits import privileged
+        (self.src / "bg.png").chmod(0o666)
+        privileged.drop_group_write(self.src)
+        with self.assertRaises(PermissionError):
+            H.cmd_boot_theme_install("refind", str(self.src), "shared")
 
     def test_refind_staging_discards_repository_metadata_before_helper_install(self):
         from orbits.boot import stage_boot_theme

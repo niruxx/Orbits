@@ -15,7 +15,9 @@ jobs:
       - name: Install integration dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bubblewrap python3-pil python3-fonttools python3-gi clamav minisign meson ninja-build gettext libglib2.0-bin fontconfig
+          sudo apt-get install -y bubblewrap python3-pil python3-fonttools python3-gi clamav minisign meson ninja-build gettext libglib2.0-bin fontconfig gsettings-desktop-schemas gir1.2-gtk-4.0 gir1.2-adw-1 python3-pip libegl1 libgl1 libxkbcommon0 libdbus-1-3
+          # Ubuntu 24.04 packages no PySide6; the checks run with the system Python.
+          sudo /usr/bin/python3 -m pip install --break-system-packages 'PySide6-Essentials>=6.8'
       - name: Permit isolated user namespaces on this disposable runner
         run: |
           if test -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns; then

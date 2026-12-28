@@ -165,6 +165,7 @@ class IntegrityAndPolicyTests(unittest.TestCase):
 
 class HelperStagingTests(unittest.TestCase):
     def setUp(self):
+        self.addCleanup(os.umask, os.umask(0o022))  # the helper refuses group-writable files
         self.temporary = tempfile.TemporaryDirectory(); self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         repository = types.SimpleNamespace(Gio=Mock(), GLib=Mock())

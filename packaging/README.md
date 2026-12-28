@@ -8,6 +8,8 @@ Choose the package for your distribution. From the directory containing the pack
 | Debian 13 (trixie) | `sudo apt install ./orbits_1.0.0~rc1-1_all.deb` |
 | Fedora 44 | `sudo dnf install ./orbits-1.0.0~rc1-1.fc44.noarch.rpm` |
 
+GitHub shows the `~` in the Debian and Fedora file names as a dot, so a package downloaded from the release page is called `orbits_1.0.0.rc1-1_all.deb` or `orbits-1.0.0.rc1-1.fc44.noarch.rpm`.
+
 After installing, launch Orbits from your app grid or run `orbits`. On removal, the package restores the login screen and clears Orbits-managed greeter settings. System-wide fonts and themes installed through Orbits are kept.
 
 ## Build from a checkout
