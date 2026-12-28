@@ -1,4 +1,4 @@
-project('orbits', version: '1.0.0rc1', meson_version: '>= 0.63.0', license: 'GPL-3.0-or-later')
+project('orbits', version: '1.0.0rc2', meson_version: '>= 0.63.0', license: 'GPL-3.0-or-later')
 python = import('python').find_installation('python3')
 i18n = import('i18n')
 app_root = get_option('prefix') / 'lib' / 'orbits'

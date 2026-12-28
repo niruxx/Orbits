@@ -25,5 +25,5 @@ What is left needs physical hardware, an account or a person. Known limitations 
 
 ## Release
 
-- Try release candidate 1.0.0 RC1, then publish 1.0.0 and submit the AUR package.
+- Try release candidate 1.0.0 RC2, then publish 1.0.0 and submit the AUR package.
 - Have a Spanish speaker proofread the catalogue.

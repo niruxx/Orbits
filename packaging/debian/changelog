@@ -1,3 +1,10 @@
+orbits (1.0.0~rc2-1) unstable; urgency=medium
+
+  * Install system fonts, themes and boot themes when the user's files are
+    group-writable.
+
+ -- Orbits maintainers <noreply@github.com>  Mon, 28 Dec 2026 00:30:00 +0000
+
 orbits (1.0.0~rc1-1) unstable; urgency=medium
 
   * First release candidate of Orbits 1.0.0.
