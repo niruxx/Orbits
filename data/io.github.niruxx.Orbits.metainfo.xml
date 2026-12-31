@@ -14,6 +14,7 @@
   <url type="homepage">https://github.com/niruxx/Orbits</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="2026.12" type="stable" date="2026-12-31"/>
     <release version="1.0.0~rc2" type="development" date="2026-12-28"/>
     <release version="1.0.0~rc1" type="development" date="2026-12-27"/>
     <release version="0.3.0" date="2026-11-03"/>

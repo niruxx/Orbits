@@ -1,7 +1,7 @@
 # Upstream writes pre-releases as 1.0.0rc1; the tilde sorts them before the final version.
-%global upstream 1.0.0rc2
+%global upstream 2026.12
 Name:           orbits
-Version:        1.0.0~rc2
+Version:        2026.12
 Release:        1%{?dist}
 Summary:        Desktop appearance and login screen manager
 License:        GPL-3.0-or-later
@@ -61,6 +61,9 @@ fi
 %dir %{_datadir}/gnome-shell/search-providers
 
 %changelog
+* Thu Dec 31 2026 Orbits maintainers <noreply@github.com> - 2026.12-1
+- Publish the stable December release using calendar versioning.
+
 * Mon Dec 28 2026 Orbits maintainers <noreply@github.com> - 1.0.0~rc2-1
 - Install system fonts and themes when the user's files are group-writable.
 

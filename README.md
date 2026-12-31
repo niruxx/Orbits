@@ -77,13 +77,13 @@ Orbits targets **KDE Plasma 6** and **GNOME 47+**, and supports selected appeara
 
 ### Install a package
 
-Download the file for your distribution from the [v1.0.0rc2 release](https://github.com/niruxx/Orbits/releases/tag/v1.0.0rc2), then run the matching command in your download folder. This is a release candidate for 1.0.0.
+Download the file for your distribution from the [v2026.12 release](https://github.com/niruxx/Orbits/releases/tag/v2026.12), then run the matching command in your download folder.
 
 | Distribution | Command |
 | --- | --- |
-| Arch Linux | `sudo pacman -U ./orbits-1.0.0rc2-1-any.pkg.tar.zst` |
-| Debian 13 | `sudo apt install ./orbits_1.0.0.rc2-1_all.deb` |
-| Fedora 44 | `sudo dnf install ./orbits-1.0.0.rc2-1.fc44.noarch.rpm` |
+| Arch Linux | `sudo pacman -U ./orbits-2026.12-1-any.pkg.tar.zst` |
+| Debian 13 | `sudo apt install ./orbits_2026.12-1_all.deb` |
+| Fedora 44 | `sudo dnf install ./orbits-2026.12-1.fc44.noarch.rpm` |
 
 Open Orbits from your app grid. **System Check** in the sidebar shows what works on your system and can install missing packages.
 

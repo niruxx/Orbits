@@ -1,3 +1,9 @@
+orbits (2026.12-1) unstable; urgency=medium
+
+  * Publish the stable December release using calendar versioning.
+
+ -- Orbits maintainers <noreply@github.com>  Thu, 31 Dec 2026 07:00:00 +0000
+
 orbits (1.0.0~rc2-1) unstable; urgency=medium
 
   * Install system fonts, themes and boot themes when the user's files are

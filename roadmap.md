@@ -22,8 +22,3 @@ What is left needs physical hardware, an account or a person. Known limitations 
 ## Sources
 
 - Browse NASA APOD (its service answers HTTP 503) and Reddit (needs an access token).
-
-## Release
-
-- Try release candidate 1.0.0 RC2, then publish 1.0.0 and submit the AUR package.
-- Have a Spanish speaker proofread the catalogue.
